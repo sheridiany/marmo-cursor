@@ -2,7 +2,7 @@
 const $=s=>document.getElementById(s),{clamp,labels}=Kit,room=$('room'),stage=$('stage'),ctx=stage.getContext('2d'),orbit=$('orbit').getContext('2d')
 const draw=marmotRenderer(MarmoMesh),pet=Kit.create(),SPAN=4,CENTER=1.33,TILT=.29
 const dock=['tap','trick','dig','hop','munch','type','talk','cute','dance','wave','look','sleep'],all=['follow','waddle','dash',...Kit.actions]
-const still={trick:.37,follow:.2,waddle:.12,dash:.2,tap:.26,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,type:.5,talk:.3,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
+const still={trick:.37,follow:.2,waddle:.12,dash:.2,tap:.20,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,type:.5,talk:.3,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
 let conf={coat:-1,sound:false};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
 conf.coat=Kit.preference(conf)
 const requested=new URLSearchParams(location.search).get('pet')
@@ -26,7 +26,7 @@ function portrait(cv,kind,opt={}){
   Kit.sample(kind,opt.u??still[kind],yaw,opt.coat??conf.coat);g.clearRect(0,0,n,cv.height)
   const c=draw(Kit.matrices,{size:n,span:opt.span||2.75,center:opt.center||.95,tilt:TILT,coat:opt.coat??conf.coat});g.drawImage(c,0,(cv.height-n)/2)
 }
-const look=k=>/hop|scream|cute|talk|trick/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
+const look=k=>k==='tap'?{yaw:-.96}:/hop|scream|cute|talk|trick/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c}
 Kit.styleOrder.forEach(i=>{const name=MarmoRig.names[i],b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{selectCoat(i);save();act('trick')});else act('trick')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
 for(const k of dock){const b=button($('dock'),'',()=>act(b.dataset.k));b.dataset.k=k;b.title=dock.indexOf(k)<10?'按 '+((dock.indexOf(k)+1)%10):'';b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,b.dataset.k,look(b.dataset.k));hot=null};b.append(canvas(200,172),labels[k])}
@@ -68,46 +68,77 @@ function selectCoat(i){
 }
 Kit.watchStyle(i=>{if(i!==conf.coat)selectCoat(i)})
 function act(k){if(paused)pause();Kit.play(pet,k);pet.auto=false}
-function pause(){paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'继续':'暂停');$('pause').querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause')}
+function pause(){Kit.up(pet);paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'继续':'暂停');$('pause').querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause')}
 $('pause').onclick=pause
 $('sound').onclick=()=>{conf.sound=!conf.sound;save();refresh();if(conf.sound)act('trick')}
-function go(x,y){touched=true;Kit.aim(pet,clamp(x,tall*.35,w-tall*.35),clamp(y,ceilingY,floorY))}
+function go(x,y,press=pet.held){
+  touched=true
+  // Walking stays on the lawn. A press can reach the entire play surface.
+  if(press)Kit.aim(pet,clamp(x,0,w),clamp(y,0,h))
+  else Kit.aim(pet,clamp(x,tall*.35,w-tall*.35),clamp(y,ceilingY,floorY))
+}
 room.onpointermove=e=>{if(!paused&&!toss)go(e.clientX,e.clientY)}
+Kit.releases(pet)
 room.onpointerdown=e=>{
-  if(paused||toss&&!toss.done||e.target.closest('button'))return
-  go(e.clientX,e.clientY);if(e.button===1)e.preventDefault()
-  act(e.button===2?'dig':e.button===1?'wave':'tap')
+  if(e.isPrimary===false||paused||toss&&!toss.done||e.target.closest('button,a,dialog,input'))return
+  if(toss)resetFood()
+  go(e.clientX,e.clientY,e.button===0);if(e.button===1)e.preventDefault()
+  Kit.down(pet,e.button,e.clientX>w-tall*.64?-1:1);pet.auto=false
 }
 room.ondblclick=e=>{
   if(!paused&&(!toss||toss.done)&&!e.target.closest('button'))Kit.doubleClick(pet)
 }
 room.oncontextmenu=e=>e.preventDefault()
-let wheel=0;room.onwheel=()=>{const t=performance.now();if(!paused&&t-wheel>1000&&!['dig','scream','trick'].includes(pet.kind)){wheel=t;act('hop')}}
+room.onwheel=e=>{if(!paused&&!toss&&!e.target.closest('dialog,#coats,#dock'))Kit.wheel(pet,Kit.wheelDelta(e))}
 addEventListener('keydown',e=>{if($('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'&&e.target===document.body){e.preventDefault();pause()}if(/^\d$/.test(e.key))act(dock[(+e.key+9)%10]);else if(e.code!=='Space'&&(e.key.length===1||e.key==='Process'))Kit.press(pet)})
 function snack(){
-  const food=['<path fill="#62abdb" d="M13 24 29 34Q46 12 69 40Q46 68 29 46L13 56Z"/><circle cx="54" cy="37" r="3"/>','<path stroke="#cf782c" stroke-width="14" d="M23 40H57"/><g fill="#cf782c"><circle cx="22" cy="33" r="10"/><circle cx="22" cy="47" r="10"/><circle cx="58" cy="33" r="10"/><circle cx="58" cy="47" r="10"/></g>','<circle cx="40" cy="40" r="26" fill="#f5b859"/><g fill="#854523"><circle cx="31" cy="30" r="5"/><circle cx="51" cy="38" r="5"/><circle cx="35" cy="51" r="5"/></g>'][pet.pet]
+  const food=['<path fill="#239eaf" d="M13 24 29 34Q46 12 69 40Q46 68 29 46L13 56Z"/><circle cx="54" cy="37" r="3"/>','<path stroke="#d48740" stroke-width="14" d="M23 40H57"/><g fill="#d48740"><circle cx="22" cy="33" r="10"/><circle cx="22" cy="47" r="10"/><circle cx="58" cy="33" r="10"/><circle cx="58" cy="47" r="10"/></g>','<circle cx="40" cy="40" r="26" fill="#f5b859"/><g fill="#854523"><circle cx="31" cy="30" r="5"/><circle cx="51" cy="38" r="5"/><circle cx="35" cy="51" r="5"/></g>'][pet.pet]
   $('cookie').innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/>'+food+'</svg>'
   $('cookie').setAttribute('aria-label','投喂'+['小鱼','骨头','饼干'][pet.pet])
 }
 // Throw the cookie: he runs over and eats it.
-$('cookie').onclick=()=>{if(toss||paused)return;const c=$('cookie'),x=c.offsetLeft+30,y=c.offsetTop+30,to=x>w/2?w*.27:w*.73;go(to,h*.66);toss={x,y,to:pet.tx,ty:pet.ty,t:0}}
+$('cookie').onclick=()=>{if(toss||paused)return;const c=$('cookie'),r=c.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,to=x>w/2?w*.27:w*.73;go(to,h*.66);toss={x,y,to:pet.tx,ty:pet.ty,t:0}}
 function resetFood(){
   const c=$('cookie')
+  pet.gx=pet.gy=0
   c.style.left=toss.to<w/2?'22%':'78%'
   c.style.top='';c.style.opacity='';c.style.transform='';toss=null
 }
-function fly(dt){
-  if(!toss)return;const c=$('cookie'),u=clamp((toss.t+=dt)/.8),x=toss.x+(toss.to-toss.x)*u,y=toss.y+(toss.ty-toss.y)*u-h*.3*4*u*(1-u)
-  c.style.left=x+'px';c.style.top=y+'px';c.style.transform=`rotate(${u*360}deg)`
-  if(u>=1&&!toss.done){toss.done=true;c.style.opacity=0;act('munch')}
-  if(toss.done&&pet.kind!=="munch")resetFood()
+// Let the food meet the actual moving hands. The screen-space snack and
+// its skinned counterpart share one point for the final part of the throw.
+function trackFood(dt){
+  if(!toss)return
+  toss.t+=dt
+  if(!toss.caught&&toss.t>=.60){toss.caught=true;act('munch')}
+  if(toss.caught&&pet.kind!=='munch'){resetFood();return}
+  const look=Math.sin(Math.PI*clamp(toss.t/.78))
+  pet.gx=clamp((toss.x-pet.x)/tall,-1,1)*look
+  pet.gy=.87*look
+}
+function fly(unit,tx,tz){
+  if(!toss||toss.done)return
+  const c=$('cookie'),u=clamp(toss.t/.80)
+  let x=toss.to,y=toss.ty-.32*tall
+  if(toss.caught&&pet.t>.06){
+    const [a,b,d]=Kit.jointPoint('Snack'),join=Kit.ease((pet.t-.06)/.108)
+    x=Kit.mix(x,pet.x+(a-tx)*unit,join)
+    y=Kit.mix(y,pet.y+((d-tz)*Math.sin(TILT)-b*Math.cos(TILT))*unit,join)
+  }
+  const arc=4*u*(1-u)*Math.min(h*.28,Math.min(toss.y,y)-45)
+  c.style.left=Kit.mix(toss.x,x,u)+'px';c.style.top=(Kit.mix(toss.y,y,u)-arc)+'px'
+  c.style.transform='rotate('+360*u+'deg) scale('+Kit.mix(1,.33*unit/40,Kit.ease(u))+')'
+  c.style.opacity=1-Kit.ease((u-.87)/.13)
+  if(u>=1)toss.done=true
 }
 function frame(dt){
   if(hot){const k=hot.dataset.k;hotAt+=dt;portrait(hot.firstChild,k,{...look(k),u:hotAt/(Kit.clip(k,pet.pet).length/60)%1})}
-  fly(dt);Kit.advance(pet,dt,tall);Kit.draw(pet)
+  trackFood(dt)
+  Kit.edge(pet,(pet.ty-Math.max(0,ceilingY-tall*.96))/tall,pet.tx>w-tall*.64?-1:1)
+  Kit.advance(pet,dt,tall);Kit.draw(pet)
   for(const s of pet.sounds.splice(0))if(conf.sound){voices[s].currentTime=0;voices[s].play().catch(()=>{})}
-  // 2.1 units tall on screen; feet stay on the pointer
+  // The anchor follows the paw during a press and the feet at rest.
   const unit=tall/2.1,side=SPAN*unit,[tx,tz]=Kit.toes(pet),n=Math.min(1600,Math.round(side*ratio))
+  fly(unit,tx,tz)
   const c=draw(Kit.matrices,{size:n,span:SPAN,center:CENTER,tilt:TILT,coat:conf.coat,shadow:Kit.shade(pet,pet.c)})
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h)
   ctx.drawImage(c,pet.x-tx*unit-side/2,pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT))*unit-side/2,side,side)

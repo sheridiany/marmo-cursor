@@ -20,6 +20,9 @@ fragment float4 bodyFragment(Varying v [[stage_in]], constant float4 *palette [[
         float k=saturate(dot(n,float3(-.42,.76,.5))*.6f+.5f),facing=abs(dot(n,float3(0,view.y,view.w)));
         c*=mix(float3(.90,.865,.875),float3(1.025,1.02,1.01),smoothstep(.12f,.62f,k));
         c*=mix(float3(.89,.81,.77),float3(1),smoothstep(.03f,.27f,facing));
+        float rim=(1.f-smoothstep(.06f,.54f,facing))*smoothstep(-.3f,.75f,n.y);
+        c=mix(c,float3(1,.965,.91),.18f*rim);
+        c*=.92f+.08f*smoothstep(0.f,.26f,v.height);
     }
     return float4(min(c,1.f),1);
 }

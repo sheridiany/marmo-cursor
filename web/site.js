@@ -20,25 +20,27 @@ function heroFrame(dt){
   Kit.advance(hero,dt,300);
   Kit.draw(hero);hero.sounds.length=0;$('#poster')?.remove();blit(heroView,large(Kit.matrices,{size:px,span:2.75,center:1.0,tilt:TILT,coat:worn,shadow:Kit.shade(hero,hero.c)}),px)
 }
-heroView.onpointerdown=()=>Kit.play(hero,'tap')
+heroView.onpointerdown=e=>{if(e.button===0)Kit.down(hero)}
+Kit.releases(hero)
 
 // ---- the small one follows the pointer, just like the app
 const TALL=92,SPAN=4,CENTER=1.33,unit=TALL/2.1,side=SPAN*unit,pet=Kit.create(0,0,coat),petView=$('#pet'),dot=$('#dot')
-pet.glued=fine;petView.style.width=petView.style.height=side+'px'
+pet.glued=fine;pet.pointer=true;Kit.releases(pet);petView.style.width=petView.style.height=side+'px'
 let home=true
 function aim(x,y){mouse=[x,y];if(calm)return;if(home){home=false;pet.x=pet.tx=x;pet.y=pet.ty=y;document.documentElement.classList.add('haspet');if(fine)document.documentElement.classList.add('mouse')}Kit.aim(pet,x,y)}
 function leave(){home=true;document.documentElement.classList.remove('haspet','mouse')}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.clientY)})
-addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.play(pet,e.button===2?'dig':e.button===1?'wave':'tap')})
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.down(pet,e.button,e.clientX>innerWidth-TALL*.78?-1:1)},{capture:true,passive:true})
 addEventListener('dblclick',()=>Kit.doubleClick(pet))
 document.documentElement.addEventListener('pointerleave',leave)
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.key.length>1&&e.key!=='Process')return;Kit.press(hero);Kit.press(pet)})
-let hopped=0;addEventListener('wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream','trick'].includes(pet.kind)){hopped=t;Kit.play(pet,'hop')}},{passive:true})
+addEventListener('wheel',e=>Kit.wheel(pet,Kit.wheelDelta(e)),{passive:true})
 function petFrame(dt){
-  if(home)return;Kit.advance(pet,dt,TALL);Kit.draw(pet);pet.sounds.length=0
-  const [tx,tz]=Kit.toes(pet),below=pet.y<TALL*1.05?1:0;pet.below=Kit.mix(pet.below||0,below,1-Math.exp(-dt*13)) // under the top edge he hangs below the pointer
-  const x=pet.x-tx*unit*(1-pet.below)-side/2,y=pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT)*(1-pet.below))*unit-side/2+pet.below*TALL*1.02
+  if(home)return;Kit.edge(pet,pet.ty/TALL,pet.tx>innerWidth-TALL*.78?-1:1);Kit.advance(pet,dt,TALL);Kit.draw(pet);pet.sounds.length=0
+  const [tx,tz]=Kit.toes(pet)
+  const x=pet.x-tx*unit-side/2,y=pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT))*unit-side/2
   blit(petView,small(Kit.matrices,{size:SMALL,span:SPAN,center:CENTER,tilt:TILT,coat,shadow:Kit.shade(pet,pet.c)}),Math.round(side*dpr))
+  dot.style.opacity=Kit.marker(pet)
   petView.style.transform=`translate(${x}px,${y}px)`;dot.style.transform=`translate(${pet.tx}px,${pet.ty}px)`
 }
 
@@ -89,14 +91,14 @@ function choose(i,persist=true){
 }
 
 // ---- what he does: plays one after another until somebody picks
-const moves=[['tap','点左键','拍爪','跟着你的点击，抬爪拍一下。'],['cute','双击','撒娇','捂着脸，冒两颗小心心。'],['dig','点右键','钻洞','刨个坑钻进去，再从里面冒出来。'],['hop','滚动滚轮','蹦跳','一边滚，一边蹦。'],['type','打字','敲键盘','掏出小键盘，跟着你一起敲。'],['talk','用麦克风','碎碎念','Mac 使用麦克风时，它会跟着动嘴，不出声。'],['trick','连点七下','绝活','演个拿手好戏。'],['dash','快速移动','飞奔','四条腿一起倒腾，脚下带土。'],['dizzy','左右猛晃','转晕','眼睛转圈，头上冒星星。'],['munch','停一会儿','吃零食','掏出最爱的零食。'],['look','再停一会儿','放哨','站直了，左看看右看看。'],['sleep','很久不动','打盹','趴下就睡，一碰就惊醒。']]
+const moves=[['tap','点左键','拍爪','轻点拍一下，按住拖动，它也跟着按住。'],['cute','双击','撒娇','捂着脸，冒两颗小心心。'],['dig','点右键','钻洞','刨个坑钻进去，再从里面冒出来。'],['hop','滚动滚轮','蹦跳','轻滚小跳，快滚蹦高。'],['type','打字','敲键盘','掏出小键盘，跟着你一起敲。'],['talk','用麦克风','碎碎念','Mac 使用麦克风时，它会跟着动嘴，不出声。'],['trick','连点七下','绝活','演个拿手好戏。'],['dash','快速移动','飞奔','四条腿一起倒腾，脚下带土。'],['dizzy','左右猛晃','转晕','眼睛转圈，头上冒星星。'],['munch','停一会儿','吃零食','掏出最爱的零食。'],['look','再停一会儿','放哨','站直了，左看看右看看。'],['sleep','很久不动','打盹','趴下就睡，一碰就惊醒。']]
 const demo=$('#demo'),acts=$('.acts');let act=0,time=0,picked=false
 moves.forEach(([kind,how,label],i)=>{const b=button(acts,`<b>${how}</b><span>${label}</span>`,()=>{picked=true;pick(i)});b.dataset.k=kind})
 function pick(i){act=i;time=0;press(acts,i);[...acts.children].forEach(b=>b.style.removeProperty('--done'));$('#note').textContent=moves[i][3]}
 function demoFrame(dt){
   const kind=moves[act][0],n=Kit.clip(kind,MarmoRig.pet[coat]).length/60,runs=Math.max(1,Math.round(3.2/n));time+=dt
   if(!picked&&!calm){acts.children[act].style.setProperty('--done',Math.min(1,time/n/runs));if(time>n*runs)return pick((act+1)%moves.length)}
-  Kit.sample(kind,calm?.35:time/n%1,kind==='dash'?-.95:kind==='sleep'?-.7:-.28,coat)
+  Kit.sample(kind,calm?.35:time/n%1,kind==='tap'||kind==='dash'?-.95:kind==='sleep'?-.7:-.28,coat)
   const px=Math.round(Math.min(1200,demo.clientWidth*dpr));blit(demo,large(Kit.matrices,{size:px,span:3.5,center:1.3,tilt:TILT,coat}),px)
 }
 // two that keep the page company
@@ -134,6 +136,7 @@ function updateMoves(){
     button.dataset.k=key
     button.lastChild.textContent=Kit.label(key,coat)
     row[3]= ({
+      tap:['用翅尖轻轻一点，拖动时贴着光标。','一只前爪撑住，另一只按下去。','伸出小爪按住，松手再收回来。'][species],
       scream:'深吸一口气，啊——！',
       trick:['趴下，贴着冰面转两圈。','扭扭屁股，给你看一颗小爱心。'][species],
       munch:['一口叼住小鱼。','抱着骨头慢慢啃。','捧着小饼干，咔嚓咔嚓。'][species],

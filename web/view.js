@@ -31,6 +31,9 @@ void main(){
     float facing=abs(dot(n,vec3(0.,view.y,view.w)));
     c*=mix(vec3(.90,.865,.875),vec3(1.025,1.02,1.01),smoothstep(.12,.62,k));
     c*=mix(vec3(.89,.81,.77),vec3(1.),smoothstep(.03,.27,facing));
+    float rim=(1.-smoothstep(.06,.54,facing))*smoothstep(-.3,.75,n.y);
+    c=mix(c,vec3(1.,.965,.91),.18*rim);
+    c*=.92+.08*smoothstep(.0,.26,height);
   }
   result=vec4(min(c,1.),1.);
 }`

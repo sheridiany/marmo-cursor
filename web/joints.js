@@ -42,5 +42,8 @@ for(let i=0;i<2;i++)add('Heart'+i,'World',0,0,0)
 add('Shout','World',0,0,0)
 add('Keyboard','World',0,0,0)
 add('Speech','World',0,0,0)
+// Keys travel separately from the case. Three little contact rays share the sticker outline.
+for(const s of [-1,1])add('Key'+s,'World',0,0,0)
+for(let i=0;i<3;i++)add('Tick'+i,'World',0,0,0)
 g.Joints={list,id}
 })(globalThis)

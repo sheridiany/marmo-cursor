@@ -2,7 +2,7 @@ import AppKit
 import MetalKit
 import JavaScriptCore
 
-struct Beat { var kind="follow", toe=CGPoint.zero, sound="", idle=0.0 }
+struct Beat { var kind="follow", toe=CGPoint.zero, sound="", idle=0.0, contact=0.0 }
 
 // JavaScriptCore runs the same rig.js as the playground. Joint matrices live in
 // one shared typed array, so no numbers are boxed on the way to the GPU.
@@ -52,11 +52,11 @@ final class Marmot {
             shadow=[0.5+v[0]/k,0.5+(Marmot.center*cs+v[1]*sn)/k,v[2]/k,v[3]/k,v[4]]
         }
     }
-    func step(_ p:CGPoint,_ dt:Double,_ h:Double,_ action:String,_ reset:Bool,_ naps:Bool,_ typing:Bool=false,_ talking:Bool=false)->Beat? {
-        guard !gpuError,let a=frame.call(withArguments:[p.x,-p.y,dt,h,action,reset,naps,typing,talking,coat]),a.isArray,
+    func step(_ p:CGPoint,_ dt:Double,_ h:Double,_ action:String,_ reset:Bool,_ naps:Bool,_ typing:Bool=false,_ talking:Bool=false,held:Bool=false,side:Int=1,scroll:Double=100,clearance:Double=2)->Beat? {
+        guard !gpuError,let a=frame.call(withArguments:[p.x,-p.y,dt,h,action,reset,naps,typing,talking,coat,held,side,scroll,clearance]),a.isArray,
               let kind=a.atIndex(0)?.toString(),let x=a.atIndex(1)?.toDouble(),let z=a.atIndex(2)?.toDouble(),x.isFinite,z.isFinite else {return nil}
         fetch()
-        return Beat(kind:kind,toe:CGPoint(x:x,y:z),sound:a.atIndex(3)?.toString() ?? "",idle:a.atIndex(4)?.toDouble() ?? 0)
+        return Beat(kind:kind,toe:CGPoint(x:x,y:z),sound:a.atIndex(3)?.toString() ?? "",idle:a.atIndex(4)?.toDouble() ?? 0,contact:a.atIndex(5)?.toDouble() ?? 0)
     }
     func encode(_ pass:MTLRenderPassDescriptor)->MTLCommandBuffer? {
         guard let target=pass.colorAttachments[0].resolveTexture,let cmd=queue.makeCommandBuffer() else {return nil}

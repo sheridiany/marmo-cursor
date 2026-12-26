@@ -9,7 +9,7 @@ function create({coat='penguin',size=92,mode='follow',target,cursor='hide'}={}){
   if(!MODES.includes(mode))throw Error(`unknown mode "${mode}", use one of: ${MODES.join(', ')}`)
   const host=mode==='inline'?(typeof target==='string'?document.querySelector(target):target):document.body
   if(!host)throw Error(`target "${target}" not found`)
-  let skin=coatOf(coat),tall=sizeOf(size),last=0,raf=0,home=true,below=0,hopped=0
+  let skin=coatOf(coat),tall=sizeOf(size),last=0,raf=0,home=true
   const follow=mode==='follow',still=calm(),fine=matchMedia('(hover:hover) and (pointer:fine)').matches,off=new AbortController()
   const pet=Kit.create(0,0,skin),draw=marmotRenderer(MarmoMesh),box=document.createElement('div'),nodes=[box]
   const on=(e,n,f,o)=>e.addEventListener(n,f,{passive:true,signal:off.signal,...o})
@@ -22,16 +22,16 @@ function create({coat='penguin',size=92,mode='follow',target,cursor='hide'}={}){
 
   if(follow){
     if(still)return {play(){},set(){},destroy(){}} // reduced motion: the page keeps its own arrow
-    pet.glued=fine;css(box,'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483646;visibility:hidden')
+    pet.glued=fine;pet.pointer=true;Kit.releases(pet,off.signal);css(box,'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483646;visibility:hidden')
     dot=css(document.createElement('i'),'position:fixed;left:-6px;top:-6px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#33231a;border:2px solid #fffdf5;pointer-events:none;z-index:2147483647;visibility:hidden')
     const rule=document.createElement('style');rule.textContent='html.marmo-on,html.marmo-on *:not(input,textarea,select,[contenteditable]){cursor:none!important}';nodes.push(dot,rule)
     for(const n of [box,dot])n.setAttribute('aria-hidden','true')
     const show=v=>{box.style.visibility=dot.style.visibility=v?'visible':'hidden';document.documentElement.classList.toggle('marmo-on',v&&fine&&cursor==='hide')}
     const aim=(x,y)=>{if(home){home=false;pet.x=pet.tx=x;pet.y=pet.ty=y;show(true)}Kit.aim(pet,x,y)}
     on(window,'pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.clientY)})
-    on(window,'pointerdown',e=>{aim(e.clientX,e.clientY);play(e.button===2?'dig':e.button===1?'wave':'tap')},{capture:true})
+    on(window,'pointerdown',e=>{if(e.isPrimary===false)return;aim(e.clientX,e.clientY);Kit.down(pet,e.button,e.clientX>innerWidth-tall*.78?-1:1)},{capture:true})
     on(window,'dblclick',()=>Kit.doubleClick(pet),{capture:true})
-    on(window,'wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream','trick'].includes(pet.kind)){hopped=t;play('hop')}})
+    on(window,'wheel',e=>Kit.wheel(pet,Kit.wheelDelta(e)))
     on(document.documentElement,'pointerleave',()=>{home=true;show(false)})
   }else{
     Object.assign(pet,{glued:true,naps:false,gaze:1e9})
@@ -50,9 +50,11 @@ function create({coat='penguin',size=92,mode='follow',target,cursor='hide'}={}){
 
   function frame(t){
     raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;if(dt<=0||follow&&home)return
+    if(follow)Kit.edge(pet,pet.ty/tall,pet.tx>innerWidth-tall*.78?-1:1)
     Kit.advance(pet,dt,tall);picture();if(!follow)return
-    const unit=tall/2.1,[tx,tz]=Kit.toes(pet);below=Kit.mix(below,pet.y<tall*1.05?1:0,1-Math.exp(-dt*13)) // under the top edge he hangs below the pointer
-    cv.style.transform=`translate(${pet.x-tx*unit*(1-below)-side/2}px,${pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT)*(1-below))*unit-side/2+below*tall*1.02}px)`
+    const unit=tall/2.1,[tx,tz]=Kit.toes(pet)
+    cv.style.transform='translate('+(pet.x-tx*unit-side/2)+'px,'+(pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT))*unit-side/2)+'px)'
+    dot.style.opacity=Kit.marker(pet)
     dot.style.transform=`translate(${pet.tx}px,${pet.ty}px)`
   }
   if(!still){if(!follow)play('dig');raf=requestAnimationFrame(frame)}

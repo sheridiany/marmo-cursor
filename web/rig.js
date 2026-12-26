@@ -31,7 +31,8 @@ const C={
   lx:[.25,7,.62],ly:[.92,7,.62],lz:[.54,7,.62],rx:[.25,7,.62],ry:[.92,7,.62],rz:[.54,7,.62],
   open:[1,15,.85],happy:[0,15,.9],doze:[0,9,1],swirl:[0,13,.9],gx:[0,13,.85],gy:[0,13,.85],wide:[0,9,.6],
   brow:[0,9,.6],tilt:[0,9,.7],mouth:[0,13,.62],grin:[0,9,.7],puff:[0,8,.5],
-  keys:[0,6,.82],talk:[0,6,.8],ear:[0,8,.38],tail:[0,4,.5],wag:[0,5,.6],lie:[0,4,.85],slide:[0,6,.85],spin:[0,2.6,1]
+  perch:[0,8,.88],liftL:[0,14,.94],liftR:[0,14,.94],reachL:[0,17,1],reachR:[0,17,1],
+  keyL:[0,12,.86],keyR:[0,12,.86],keys:[0,6,.82],talk:[0,6,.8],ear:[0,8,.38],tail:[0,4,.5],wag:[0,5,.6],lie:[0,4,.85],slide:[0,6,.85],spin:[0,2.6,1]
 }
 const names=Object.keys(C),rest=()=>{const c={};for(const n of names)c[n]=C[n][0];return c}
 
@@ -46,17 +47,36 @@ function use(k=0){
   peekSink=B('Eye1')[1]-.345
 }
 use(0)
+const boardZ=()=>body.slide?.565:.69
 const at=y=>1.22+(y-B('Chest')[1])/body.arm[1] // channel value that puts a hand at height y
 // ---- actions ------------------------------------------------------------------
-const lengths={tap:.46,wave:1.75,cute:2.1,scream:2.15,dig:2.7,hop:.82,munch:3.9,look:2.9,sniff:1.5,scratch:1.9,dance:2.8,yawn:2.5,type:3.4,talk:3.6,trick:2.9,sleep:6,dizzy:2.6,startle:.75}
+const lengths={tap:.52,wave:1.75,cute:2.1,scream:2.15,dig:2.7,hop:.82,munch:3.9,look:2.9,sniff:1.5,scratch:1.9,dance:2.8,yawn:2.5,type:3.4,talk:3.6,trick:2.9,sleep:6,dizzy:2.6,startle:.75}
 const labels={follow:'跟随',tap:'拍爪',scream:'尖叫',dig:'钻洞',hop:'蹦跳',munch:'啃饼干',cute:'撒娇',type:'敲键盘',talk:'碎碎念',dance:'摇摆',wave:'招手',look:'放哨',scratch:'挠肚皮',sniff:'闻一闻',yawn:'打哈欠',sleep:'打盹',dizzy:'转晕',startle:'惊醒',waddle:'蹒跚',dash:'飞奔',trick:'绝活'}
 const sits=['wave','cute','scream','munch','type','scratch','dance','look'] // a four-legged animal sits up when it needs its paws
 const act={
-  tap(c,t,o){ // whole body behind the paw; sides alternate on quick clicks
-    const w=ease(t/.05)*(1-ease((t-.05)/.05)),s=t<.07?0:bump(t,.06,.10,.17,.40),a=o.hand>0?'r':'l'
-    c[a+'x']=mix(.24,.16,s);c[a+'y']+=.34*w-.44*s;c[a+'z']+=.05*w+.17*s
-    c.bend+=-.09*w+.34*s;c.crouch+=.42*s;c.sq+=.08*w-.13*s;c.twist+=-.30*o.hand*s;c.hp+=-.08*w+.14*s;c.brow+=.5*w-.3*s;c.ear+=.7*s
-    c.gy-=.7*s
+  tap(c,t,o){
+    // The shoulder takes the weight a beat after the palm lands.
+    const h=o.hand,up=bump(t,0,.037,.044,.10),lean=bump(t,.022,.115,.185,.34)
+    const push=bump(t,.073,.123,.146,.24),back=bump(t,.21,.28,.30,.42)
+    const paw=h>0?'R':'L',other=h>0?'l':'r'
+    // Lean around the click when there isn't enough headroom to stand over it.
+    c.perch=h*(o.edge||0)*bump(t,0,.11,.197,.38)
+    c['lift'+paw]=bump(t,0,.046,.19,.34)
+    c['reach'+paw]=bump(t,.035,.109,.193,.321)
+    c.twist-=h*(body.four?.12:body.slide?.21:.24)*lean
+    c.side+=h*(body.slide?.17:.08)*lean;c.sway+=h*.035*lean
+    c.bend+=(body.four?.10:body.slide?.38:.32)*lean-.07*up-.048*back
+    c.crouch+=(body.four?.17:.38)*lean;c.sq+=.045*up-.058*push+.027*back
+    c.hp+=.12*lean-.025*up-.042*back;c.gy=-.94*bump(t,0,.045,.226,.36)
+    c.hy=h*(.23-.10*lean);c.gx=-.46*h;c.brow=.5*up-.24*lean
+    c.open*=1-.97*bump(o.pressAge,.085,.126,.156,.218)
+    c.ear+=.62*bump(o.pressAge,.095,.147,.16,.23)-.32*bump(t,.21,.27,.29,.39)
+    c.wag+=.55*back;c.tail+=.16*bump(t,.085,.18,.21,.36)
+    if(!body.four){
+      c[other+'x']+=(body.slide?.31:.08)*lean
+      c[other+'y']+=(body.slide?.13:.20)*lean
+      c[other+'z']-=(body.slide?.21:.145)*lean
+    }
   },
   wave(c,t){
     const a=bump(t,.08,.30,1.38,1.68),h=sin((t-.25)*TAU*2.6)
@@ -93,16 +113,18 @@ const act={
       c.mouth+=.8*joy;c.happy=bump(t,1.72,1.8,2.25,2.35);c.grin=joy
     }
   },
-  hop(c,t){
+  hop(c,t,o){
     const p=bump(t,0,.10,.13,.20),u=clamp((t-.16)/.36),f=4*u*(1-u)
     c.crouch+=.95*p;c.sq+=-.17*p+.18*bump(t,.15,.2,.27,.4)-.22*hit(t,.52,.08);c.crouch+=.75*hit(t,.52,.09)
-    c.y+=.66*f;c.bend+=.16*p-.10*f;c.hp+=-.14*f;c.ear+=-.9*f;c.tail+=.8*f
+    c.y+=.66*f*(o.jump??1);c.bend+=.16*p-.10*f;c.hp+=-.14*f;c.ear+=-.9*f;c.tail+=.8*f
     for(const [s,d] of [['l',-1],['r',1]]){c[s+'x']+=.34*f;c[s+'y']+=.50*f-.12*p;c[s+'z']-=.12*f}
     c.happy=bump(t,.18,.24,.44,.52);c.mouth+=.6*f;c.brow+=.6*f
   },
   munch(c,t){
-    const a=bump(t,.10,.38,3.35,3.7),stop=bump(t,1.62,1.70,2.25,2.33),b=a*(1-stop),h=sin(t*TAU*6.2)
-    for(const s of 'lr'){c[s+'x']=mix(c[s+'x'],.175,a);c[s+'y']=mix(c[s+'y'],at(mix(1.35,1.29,stop)+face0)+.018*h*b,a);c[s+'z']=mix(c[s+'z'],.70,a)}
+    const a=bump(t,.025,.31,3.35,3.7),stop=bump(t,1.62,1.70,2.25,2.33),b=a*(1-stop),h=sin(t*TAU*6.2)
+    for(const s of 'lr'){c[s+'x']=mix(c[s+'x'],body.four?.236:.175,a);c[s+'y']=mix(c[s+'y'],at(mix(body.four?1.29:1.35,1.24,stop)+face0)+.018*h*b,a);c[s+'z']=mix(c[s+'z'],.70,a)}
+    const nibble=bump(t,.21,.36,3.21,3.42)*(1-stop)
+    c.gy-=.72*a*(1-stop);c.hf+=.022*h*nibble
     c.hp+=.10*a+.045*h*b-.08*stop;c.mouth+=b*(.13+.12*h);c.puff+=a*(.55+.35*sin(t*TAU*3.1)*(1-stop))+.25*stop;c.ear+=.16*h*b
     c.hy+=stop*mix(-.55,.5,ease((t-1.92)/.14));c.gx+=stop*mix(-1,1,ease((t-1.88)/.10));c.wide+=.4*stop;c.crouch+=.18*a;c.brow+=.45*stop
     c.happy=bump(t,2.6,2.7,3.2,3.3)+bump(t,.75,.85,1.35,1.45);c.sq+=.012*h*b
@@ -129,7 +151,7 @@ const act={
     c.ry=mix(c.ry,at(1.54+face0),a);c.rx=mix(c.rx,.14,a);c.rz=mix(c.rz,.80,a);c.lx+=.25*a;c.ly+=.52*a;c.lz-=.2*a;c.open=mix(c.open,.55,ease((t-1.8)/.3));c.brow+=.6*a
   },
   sleep(c,t){
-    const a=ease(t/.7),b=sin(t*TAU*.33);c.lie=a;c.quad=body.four?1:a;c.doze=ease((t-.12)/.3);c.hp+=-.10*a+.025*b;c.hr+=.13*a;c.sq+=.022*b*a;c.ear+=.45*a;c.tail-=.3*a;c.mouth+=.07*max(0,b)*a;c.puff+=.12*b*a
+    const a=ease(t/.7),b=sin(t*TAU*.33);c.lie=a;c.quad=body.four?1:a;c.doze=ease((t-.12)/.3);c.hp+=-.10*a+.025*b;c.hr+=.13*a;c.sq+=.022*b*a;c.ear+=.45*a;c.tail-=.3*a;c.ear+=.33*bump(t%5.8,3.1,3.17,3.19,3.36)*a;c.mouth+=.07*max(0,b)*a;c.puff+=.12*b*a
   },
   dizzy(c,t){
     const a=bump(t,0,.12,2.0,2.4),p=t*TAU*1.05
@@ -147,7 +169,10 @@ const act={
     }
   },
   type(){},talk(){}, // posed in targets(), because real input can start them at any time
-  startle(c,t){const a=bump(t,0,.05,.32,.6);c.y+=.36*bump(t,.0,.09,.12,.28);c.sq+=.18*a-.12*hit(t,.3,.08);c.wide+=1.2*a;c.brow+=1.4*a;c.ear-=1.2*a;c.lx+=.28*a;c.rx+=.28*a;c.ly+=.36*a;c.ry+=.36*a;c.mouth+=.4*a}
+  startle(c,t){
+    c.open*=1-.76*bump(t,.19,.235,.25,.325)
+    c.hr+=.11*bump(t,.12,.28,.32,.56);c.ear+=.64*bump(t,.24,.32,.39,.57)
+    const a=bump(t,0,.05,.32,.6);c.y+=.36*bump(t,.0,.09,.12,.28);c.sq+=.18*a-.12*hit(t,.3,.08);c.wide+=1.2*a;c.brow+=1.4*a;c.ear-=1.2*a;c.lx+=.28*a;c.rx+=.28*a;c.ly+=.36*a;c.ry+=.36*a;c.mouth+=.4*a}
 }
 // Target channels for this instant.
 function targets(o){
@@ -167,13 +192,13 @@ function targets(o){
   if(o.kind&&act[o.kind])act[o.kind](c,o.t,o)
   if(body.four){c.y+=.025*abs(cos(p))*go*(1-o.run);c.twist+=.055*sin(p)*go*(1-o.run)}
   if(body.slide&&o.kind==='sleep'){c.lie=c.quad=0;c.hp=.24+.04*b;c.hr=.10;c.side+=.05*sin(T*.8)} // penguins nod off standing
-  if(body.four&&o.kind==='tap')c.quad=mix(1,.42,bump(o.t,0,.05,.07,.14))
   const typing=keys,talking=o.kind==='talk'||!o.kind&&o.talking
   if(typing && go<.15){
     const p=TAU*3.65*T+.48*sin(T*8),beat=sin(p)
     c.keys=1;c.hp+=.16;c.gy=-.82;c.bend+=.055;c.hr+=.045*beat;c.brow+=.32
     c.lx=c.rx=.245+.04*sin(5*T);c.lz=c.rz=.70
     c.ly=1.05+.15*beat;c.ry=1.05-.15*beat
+    c.keyL=ease((-.08-beat)/.71);c.keyR=ease((beat-.08)/.71)
     c.ear+=.18*cos(p);c.sq+=.018*cos(2*p);c.wag+=.32*sin(T*6)
   }
   if(talking){
@@ -261,8 +286,29 @@ function solve(c,o){
       const [hc,hr]=body.head,l=rot(inv(nq),sub(air,P[id.Head])),v=sub(l,sub(hc,B('Head'))),n=hypot(v[0]/hr[0],v[1]/hr[1],v[2]/hr[2])
       if(n<1){const w=mul(v,1/max(n,.2)-1),u=rot(nq,w);air[0]+=u[0];air[1]+=u[1];air[2]+=u[2]}
     }
-    const target=lerp(air,ground,ease(quad)),q=qm(between(rot(cq,off['Hand'+s]),sub(target,P[id['Arm'+s]])),cq)
-    limb('Arm'+s,'Fore'+s,'Hand'+s,target,lerp([s*.85,-.65,-.25],[s*.35,.1,-1],quad),quad>.5?slerp(q,euler(-.35+.6*max(0,sin(f))*r,0,0),ease(quad*2-1)):null,cq,1.4/body.arm[1])
+    let target=lerp(air,ground,ease(quad))
+    if(c.keys>.001){
+      // Aim the pads at the two moving caps in keyboard coordinates. Undo
+      // squash first so chest motion cannot pull the wrists through the keys.
+      const press=clamp(s<0?c.keyL:c.keyR),scale=sqrt(1+c.sq)
+      const keyY=.208+.092-.012-.039*press,palm=four?.092:body.slide?.074:.09
+      const pos=[s*.26*scale,(keyY+palm+.147*(1-press))/(1+c.sq),(boardZ()+.08)*scale]
+      target=lerp(target,pos,clamp(c.keys))
+    }
+    const raised=clamp(s>0?c.liftR:c.liftL),reach=clamp(s>0?c.reachR:c.reachL)
+    if(four)target[2]-=.10*clamp(s>0?c.liftL:c.liftR)
+    if(raised||reach){
+      // Independent targets keep the palm above the renderer's clipping plane.
+      const up=four?[s*.30,.34,.45]:body.slide?[s*.57,.58,.54]:[s*.34,.58,.65]
+      const pad=four?[s*.28,.131,.743]:body.slide?[s*.31,.102,.75]:[s*.26,.113,.83]
+      const edge=abs(c.perch)
+      const overhead=ease((edge-.53)/.47)
+      pad[1]+=.32*edge-.12*overhead
+      pad[0]-=s*.115*overhead;pad[2]+=(four?.39:.37)*overhead
+      target=lerp(lerp(target,up,raised),pad,reach)
+    }
+    const q=qm(between(rot(cq,off['Hand'+s]),sub(target,P[id['Arm'+s]])),cq)
+    limb('Arm'+s,'Fore'+s,'Hand'+s,target,lerp([s*.85,-.65,-.25],[s*.35,.1,-1],quad),quad>.5?slerp(q,euler(-.35+.6*max(0,sin(f))*r,0,0),ease(quad*2-1)):null,cq,(1.4+.83*abs(c.perch)*reach)/body.arm[1])
     child('Leg'+s,hq)
     const fb=B('Foot'+s),wp=phase+(s>0?0:PI),lift=max(0,sin(wp)),gp=four?phase+(s>0?mix(0,.6,run2):mix(PI,0,run2))+mix(1,-1.15,run2):phase+(s>0?.65:0)-1.15
     const walk=[fb[0]*s*s,fb[1]+.15*body.k*lift*w,fb[2]-.17*body.k*cos(wp)*w],bound=[fb[0]*1.08,fb[1]+.22*body.k*max(0,sin(gp))*r,(-.42-.27*r-.50*cos(gp)*r+.16*lie)*body.k]
@@ -282,6 +328,7 @@ function solve(c,o){
   P[id.World]=[0,0,0];P[id.Root]=[0,c.y-c.sink,0];R[id.Root]=yaw;S[id.Root]=[sx,sy,sx]
   // body space -> world, through yaw and the volume preserving squash
   const cy=cos(o.yaw),ny=sin(o.yaw)
+  const angle=c.perch*1.36,ca=cos(angle),sa=sin(angle)
   matrices.fill(0)
   for(let i=0;i<N;i++){
     const body=i>=2&&i<=id.Tail3,p=P[i]||[0,0,0],q=R[i],s=S[i]||[1,1,1],[x,y,z,ww]=q,j=i*16,b=list[i].bind
@@ -290,7 +337,12 @@ function solve(c,o){
     const t=[p[0]-m0[0]*b[0]-m0[3]*b[1]-m0[6]*b[2],p[1]-m0[1]*b[0]-m0[4]*b[1]-m0[7]*b[2],p[2]-m0[2]*b[0]-m0[5]*b[1]-m0[8]*b[2]]
     for(let k=0;k<4;k++){
       let X=k<3?m0[k*3]:t[0],Y=k<3?m0[k*3+1]:t[1],Z=k<3?m0[k*3+2]:t[2]
-      if(body){X*=sx;Y*=sy;Z*=sx;const a=cy*X+ny*Z;Z=-ny*X+cy*Z;X=a;if(k===3)Y+=c.y-c.sink}
+      if(body){X*=sx;Y*=sy;Z*=sx;const a=cy*X+ny*Z;Z=-ny*X+cy*Z;X=a;if(k===3)Y+=c.y-c.sink
+        if(abs(angle)>.001){
+          const pivot=k===3?.72:0,x=X*ca+(Y-pivot)*sa
+          Y=(Y-pivot)*ca-X*sa+pivot*(1+.43*abs(sa));X=x
+        }
+      }
       matrices[j+k*4]=X;matrices[j+k*4+1]=Y;matrices[j+k*4+2]=Z
     }
     matrices[j+15]=1
@@ -313,15 +365,36 @@ function prop(n,p,s,z=0,q){
   matrices.set([(1-2*(y*y+k*k))*a[0],2*(x*y+k*w)*a[0],2*(x*k-y*w)*a[0],0,2*(x*y-k*w)*a[1],(1-2*(x*x+k*k))*a[1],2*(y*k+x*w)*a[1],0,2*(x*k+y*w)*a[2],2*(y*k-x*w)*a[2],(1-2*(x*x+y*y))*a[2],0,...p,1],j)
 }
 const pop=(t,a,b)=>{const x=(t-a)/.2;return t<a||t>b?0:(x<1?1+2.2*pow(x-1,3)+1.2*pow(x-1,2):1)*(1-ease((t-b+.16)/.16))}
+function jointPoint(name){
+  const i=id[name],j=i*16,q=list[i].bind,m=matrices
+  return [0,1,2].map(k=>m[j+k]*q[0]+m[j+4+k]*q[1]+m[j+8+k]*q[2]+m[j+12+k])
+}
+// Return the pad in the same ground-projected coordinates as toes(), after solving.
+function padPoint(hand){
+  const [x,y,z]=jointPoint('Hand'+hand)
+  return [x-hand*(body.four?.035:.048),z+((body.four?.040:.071)-y*cos(.29))/sin(.29)]
+}
 function handMid(){const a=id['Hand-1'],b=id.Hand1,f=(i,k)=>{const j=i*16,q=list[i].bind;return matrices[j+k]*q[0]+matrices[j+4+k]*q[1]+matrices[j+8+k]*q[2]+matrices[j+12+k]};return [0,1,2].map(k=>(f(a,k)+f(b,k))/2)}
 function effects(o,c){
   const k=o.kind,t=o.t,cy=cos(o.yaw),sy=sin(o.yaw)
   const none=n=>prop(n,[0,0,0],0)
   if(c.talk>.012)prop('Speech',[-.83-.044*c.mouth,.95+.04*sin(o.T*8),.28],c.talk*(.48+.56*c.mouth),PI)
   else none('Speech')
-  if(c.keys>.012)prop('Keyboard',[sy*.69,.208-.12*(1-c.keys),cy*.69],c.keys,0,euler(.17,o.yaw))
-  else none('Keyboard')
-  if(k==='munch'){const h=handMid(),e=1-.42*ease((t-.6)/2.6);prop('Snack',add(h,[sy*.14,body.slide?.005:.045,cy*.14]),t>3.4?0:pop(t,.16,3.42)*e,0,qm(euler(0,o.yaw),euler(-.12,0,t*.4)))}else none('Snack')
+  if(c.keys>.012){
+    const p=[sy*boardZ(),.208-.12*(1-c.keys),cy*boardZ()],q=euler(.17,o.yaw)
+    prop('Keyboard',p,c.keys,0,q)
+    for(const h of [-1,1]){
+      const depth=.039*clamp(h<0?c.keyL:c.keyR)*c.keys
+      prop('Key'+h,add(p,rot(q,[0,-depth,0])),c.keys,0,q)
+    }
+  }else {none('Keyboard');none('Key1');none('Key-1')}
+  if(k==='munch'){
+    const pause=bump(t,1.62,1.70,2.25,2.33),bite=bump(t,.21,.41,3.25,3.45)*(1-pause)
+    const hand=add(handMid(),[sy*.11,body.slide?.005:.035,cy*.11])
+    const lip=add(jointPoint('Mouth'),[sy*.118,-.086-.016*sin(t*TAU*6.2),cy*.118])
+    const amount=(body.four?1.16:1)-.17*ease((t-.82)/.2)-.13*ease((t-1.35)/.18)-.20*ease((t-2.66)/.25)
+    prop('Snack',lerp(hand,lip,.68*bite),pop(t,.055,3.41)*amount,0,qm(euler(0,o.yaw),euler(-.12,0,.12*sin(6*t))))
+  }else none('Snack')
   if(k==='dig'){
     const s=ease((t-.22)/.3)*(1-ease((t-2.28)/.3)),w=1+.03*sin(t*50)*bump(t,.85,.95,1.08,1.15);prop('Hole',[0,.0,0],[max(.001,s*w),max(.001,s*(2-w)),max(.001,s*w)],0,Q)
   }else none('Hole')
@@ -341,8 +414,15 @@ function effects(o,c){
   for(let i=0;i<3;i++){
     if(k==='sleep'&&t>1){const u=((t-1)*.38+i/3)%1;prop('Zed'+i,[.50+.38*u+.07*sin(u*9+i),1.28+.6*(body.top-2.07)+.95*u,.3],(.42+.62*u)*min(1,u*7)*(1-ease((u-.8)/.2)),.16*sin(u*8+i))}else none('Zed'+i)
     if(k==='dizzy'){const a=t*TAU*.85+i*TAU/3,s=pop(t,.05+i*.05,2.2);prop('Star'+i,[cos(a)*.62,body.top+.27+.06*sin(t*6+i),sin(a)*.42],s*(.9+.14*sin(a)),t*3+i)}
-    else if(k==='tap'&&t>.09){const u=(t-.09)/.32,a=-.9+i*.9+PI/2;prop('Star'+i,[sy*.75+cos(a)*(.30+.32*u),.12+sin(a)*(.10+.32*u),cy*.75+.1],u<1?.52*sin(PI*min(1,u*1.05+.12)):0,u*2+i)}
     else none('Star'+i)
+    const u=((o.pressAge??t)-.12)/.21,h=c.reachR>c.reachL?1:-1
+    if(k==='tap'&&u>0&&u<.84){
+      const [x,z]=padPoint(h),a=(i-1)*.78-.34+1.36*abs(c.perch),r=.22+.18*ease(u)
+      // Keep a nonzero stroke width even on the smallest cursor. Otherwise
+      // the silhouette pass breaks a fading stroke into white speckles.
+      const length=sin(PI*sqrt(u/.84))
+      prop('Tick'+i,[x-h*cos(a)*r,sin(a)*r+.28,z+.28*cos(.29)/sin(.29)],[.45+.70*length,.84,.84],-h*a)
+    }else none('Tick'+i)
   }
   for(let i=0;i<2;i++){if(k==='cute'){const u=clamp((t-.32-i*.42)/1.15);prop('Heart'+i,[(i?.92+body.out:-.90-body.out)+.09*sin(u*8+i*2),1.62+.8*(body.top-2.07)+.78*u,.25],u<=0||u>=1?0:(.9-.2*i)*min(1,u*7)*(1-ease((u-.72)/.28)),(i?-.2:.2)+.14*sin(u*9))}else none('Heart'+i)}
   if(k==='scream'){const s=pop(t,.33,1.42),z=sin(t*TAU*16)*.018;prop('Shout',[.93+body.out*1.3+z,body.top+.11-z,.25],[s*(1+.05*sin(t*30)),s,s],-.10+z)}
@@ -354,29 +434,62 @@ const floorf=Math.floor
 // ---- live character ---------------------------------------------------------------
 function create(x=0,y=0,coat=0){
   const v={};for(const n of names)v[n]=0
-  return {x,y,tx:x,ty:y,vx:0,vy:0,T:0,c:rest(),v,kind:'',t:0,hand:1,seed:0,phase:0,go:0,run:0,yaw:-.32,yv:0,heading:0,speed:0,idle:0,next:3.2,blinkAt:1.6,blink:0,gx:0,gy:0,gaze:1,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,tp:0,ty2:0,tv:0,tw:0,ax:0,az:0,ly:0,clicks:[],turns:[],coat,sounds:[],glued:false,naps:true,last:'',until:0,pet:rig.pet[coat]}
+  return {x,y,tx:x,ty:y,vx:0,vy:0,T:0,c:rest(),v,kind:'',t:0,hand:1,bias:1,held:false,pressAge:0,side:1,contact:0,seed:0,phase:0,go:0,run:0,yaw:-.32,yv:0,heading:0,speed:0,idle:0,next:3.2,blinkAt:1.6,blink:0,gx:0,gy:0,gaze:1,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,tp:0,ty2:0,tv:0,tw:0,ax:0,az:0,ly:0,clicks:[],turns:[],coat,sounds:[],glued:false,naps:true,last:'',until:0,pet:rig.pet[coat]}
 }
 function dress(s,coat){
   // Keep the pointer and momentum, but don't transfer a slide, dive or spin
   // to an animal with a different resting pose.
   if(s.pet!==rig.pet[coat]){
-    s.pet=rig.pet[coat];s.kind='';s.t=0;s.idle=0;s.c=rest()
+    s.held=false;s.contact=0;s.pet=rig.pet[coat];s.kind='';s.t=0;s.idle=0;s.c=rest()
     s.c.quad=rig.pets[s.pet].body?.four?1:s.run
     for(const n of names)s.v[n]=0
     s.clicks=[];s.sounds=[];s.turns=[];s.shake=0;s.shakeEdge=s.tx
   }
   s.coat=coat
 }
+// Only actual primary pointer presses may hold the pose. Animation previews remain one-shots.
+function down(s,button=0,side=1){
+  if(button!==0){play(s,button===2?'dig':'wave');return}
+  s.side=side
+  play(s,'tap')
+  s.held=s.kind==='tap'
+}
+function up(s){s.held=false}
+// Capture the release even over a child control. Never take pointer capture or
+// prevent default: links, text selection and drag & drop belong to the page.
+function releases(s,signal){
+  const on=(target,type,fn)=>target.addEventListener(type,fn,{capture:true,passive:true,signal})
+  const release=()=>up(s)
+  on(window,'pointerup',e=>{if(e.button===0&&e.isPrimary!==false)release()})
+  on(window,'pointercancel',release)
+  on(window,'blur',release)
+  on(document,'visibilitychange',release)
+  on(document.documentElement,'pointerleave',release)
+  on(window,'pointermove',e=>{if(s.held&&e.pointerType==='mouse'&&!(e.buttons&1))release()})
+}
+function marker(s){return 1-.96*s.contact}
+function edge(s,clearance,side=1){
+  s.pointer=true
+  if(s.kind!=='tap')s.side=side
+  const head=s.pet===1?1.02:.88
+  const t=clamp((head-clearance)/(head-.14),0,1.12)
+  s.edge=t+.085*sin(PI*min(1,t))
+}
+function wheelDelta(e){return hypot(e.deltaY,e.deltaX)*(e.deltaMode===1?22:e.deltaMode===2?100:1)}
+function wheel(s,delta){
+  if(s.held||['dig','scream','trick'].includes(s.kind)||s.T-(s.lastWheel??-2)<.78)return
+  s.lastWheel=s.T;play(s,'hop');s.jump=.45+.55*clamp(abs(delta)/100)
+}
 function play(s,kind){
-  if(kind==='follow'){s.kind='';s.idle=0;return}
+  if(kind==='follow'){s.held=false;s.kind='';s.idle=0;return}
   if(kind!=="double"&&!act[kind])return
   if(kind==="double"||kind==="tap"){
-    s.clicks=s.clicks.filter(t=>s.T-t<1.7);s.clicks.push(s.T);s.hand=-s.hand
+    s.clicks=s.clicks.filter(t=>s.T-t<1.7);s.clicks.push(s.T);s.hand=s.side
     if(['scream','trick','dig'].includes(s.kind))return
     if(s.clicks.length>=7){s.clicks=[];kind="trick"}else kind=kind==="double"?"cute":"tap" // poke him too much and he snaps
   }
   if(kind==='trick'&&rig.pets[s.pet].key==='marmot')kind='scream'
-  s.kind=kind;s.t=0;s.idle=0;s.seed=s.T*7;s.cued=false
+  s.jump=1;s.held=false;s.pressAge=0;s.kind=kind;s.t=0;s.idle=0;s.seed=s.T*7;s.cued=false
 }
 // Browser dblclick follows two pointerdowns. Both presses have already been counted.
 function doubleClick(s){
@@ -389,6 +502,7 @@ function aim(s,x,y){
   if(s.shakeEdge===undefined)s.shakeEdge=s.tx
   const dx=x-s.shakeEdge
   s.tx=x;s.ty=y
+  if(s.held){s.idle=0;s.shakeEdge=x;s.turns=[];return}
   if(sign(dx)===s.shake)s.shakeEdge=x
   else if(abs(dx)>=48){
     s.shake=sign(dx);s.shakeEdge=x
@@ -406,8 +520,15 @@ function advance(s,dt,h){
   dt=clamp(dt,0,.1);if(!dt)return s
   const px=s.x,py=s.y
   s.T+=dt;s.t+=dt;s.idle+=dt
-  if(s.glued){s.x=s.tx;s.y=s.ty}else{ // playground: chase the pointer with a critically damped run-up
-    const w=11,k=dt*w,e=1/(1+k+.48*k*k+.235*k*k*k)
+  s.bias=mix(s.bias??s.side,s.side,1-exp(-dt*14))
+  if(s.kind==='tap'){
+    s.pressAge+=dt
+    if(s.held){s.t=min(s.t,.181);s.idle=0}
+  }
+  if(s.glued||(s.kind==='tap'&&s.t>=.128&&s.t<=.21)){
+    s.x=s.tx;s.y=s.ty;s.vx=s.vy=0
+  }else{ // playground: chase the pointer with a critically damped run-up
+    const w=s.kind==='tap'&&s.t<.21?47:11,k=dt*w,e=1/(1+k+.48*k*k+.235*k*k*k)
     for(const [p,q,v] of [['x','tx','vx'],['y','ty','vy']]){const d=s[p]-s[q],t=(s[v]+w*d)*dt;s[v]=(s[v]-w*t)*e;s[p]=s[q]+(d+t)*e}
   }
   const ux=(s.x-px)/dt/h,uy=(s.y-py)/dt/h,f=1-exp(-dt*16),wx=s.wx||0,wy=s.wy||0
@@ -415,18 +536,21 @@ function advance(s,dt,h){
   if(s.speed>.25)s.heading=atan2(s.wx,s.wy)
   if(s.kind&&s.t>=lengths[s.kind]&&s.kind!=='sleep'){const k=s.kind;s.kind='';s.t=0;if(k==='yawn'&&s.auto&&s.naps)play(s,'sleep');else s.auto=false}
   // two gaits with hysteresis; actions in place win over feet
-  const busy=['dig','scream','trick','dizzy','cute','startle','dance'].includes(s.kind),moving=s.speed>(s.go>.3?.22:.45)&&!busy
+  const busy=s.kind==='tap'||['dig','scream','trick','dizzy','cute','startle','dance'].includes(s.kind),moving=s.speed>(s.go>.3?.22:.45)&&!busy
+  // Preserve the last heading while braking instead of turning on the spot.
+  if(!moving&&s.go>.66&&!s.kind){s.brakeAt=s.T;s.brakeSpeed=s.run;s.faceUntil=s.T+.18}
   const dash=moving&&s.speed>(s.run>.5?2.0:3.6)
   if(moving&&['wave','look','munch'].includes(s.kind)&&s.speed>3.6&&s.t>.1)s.kind=''
   s.go=mix(s.go,moving?1:0,1-exp(-dt*(moving?20:11)));s.run=mix(s.run,dash?1:0,1-exp(-dt*(dash?22:9)));if(s.run<.002)s.run=0
   s.phase+=dt*mix(9+min(6,s.speed*2.2),14+min(9,s.speed*.7),s.run)*(moving||s.go>.05?1:0)
   if(moving)s.faceUntil=s.T+.16
-  const want=moving||(!s.kind&&s.T<s.faceUntil)?s.heading:s.kind==='sleep'?-.95:s.kind==='dig'?-.12:-.30,d=atan2(sin(want-s.yaw),cos(want-s.yaw))
-  const yf=TAU*(moving?2.5:1.7);let left=dt;while(left>0){const q=min(left,1/240);left-=q;const e=atan2(sin(want-s.yaw),cos(want-s.yaw));s.yv+=(e*yf*yf-2*.74*yf*s.yv)*q;s.yaw+=s.yv*q}
+  const want=s.kind==='tap'?-s.hand*(s.pet===0?.96:s.pet===1?1:1.05):moving||(!s.kind&&s.T<s.faceUntil)?s.heading:s.kind==='sleep'?-.95:s.kind==='dig'?-.12:s.pointer?-.57*s.side:-.30
+  const yf=TAU*(s.kind==='tap'?5.6:moving?2.5:1.7);let left=dt;while(left>0){const q=min(left,1/240);left-=q;const e=atan2(sin(want-s.yaw),cos(want-s.yaw));s.yv+=(e*yf*yf-2*.74*yf*s.yv)*q;s.yaw+=s.yv*q}
   // idle life
   if(s.T>s.blinkAt){const u=(s.T-s.blinkAt)/.15;s.blink=u<1?sin(PI*u):0;if(u>=1)s.blinkAt=s.T+(random()<.2?.12:1.6+random()*3)}
   if(s.T>s.gaze){s.gaze=s.T+.7+random()*2.2;const q=random();s.gx=q<.5?0:(random()*2-1)*.9;s.gy=q<.5?0:(random()*2-1)*.6}
   if(moving){s.gx=mix(s.gx,0,f);s.gy=mix(s.gy,0,f)}
+  if(s.kind==='tap')s.auto=false
   if(s.typing||s.talking||s.T<s.until){
     s.idle=0
     if(s.auto){s.kind='';s.auto=false}
@@ -440,12 +564,24 @@ function advance(s,dt,h){
   if(['cute','wave','trick'].includes(s.kind)&&!s.cued&&s.t>=.2){s.cued=true;s.sounds.push('chirp')}
   if(s.kind==='dig'&&!s.cued&&s.t>=1.64){s.cued=true;s.sounds.push('chirp')}
   const target=targets(s)
+  if(!moving&&!s.kind&&s.brakeAt!==undefined){
+    const t=s.T-s.brakeAt,r=.4+.6*s.brakeSpeed
+    const stop=bump(t,0,.065,.086,.19)*r,rebound=bump(t,.10,.21,.22,.34)*r
+    target.crouch+=.52*stop;target.sq+=-.095*stop+.039*rebound
+    target.hp+=.113*stop-.056*rebound;target.ear+=.52*(stop-rebound)
+    target.tail+=.38*bump(t,.04,.12,.16,.31)*r
+  }
+  if(moving)s.brakeAt=undefined
+  if(s.kind==='tap'&&s.held){
+    target.hr+=.052*clamp(s.wx,-1,1);target.tail+=.12*clamp(s.wy,-1,1)
+  }
   // Resolve completed turns before applying spring force. Otherwise two full
   // turns generate an enormous backwards impulse on the first idle frame.
   if(!target.spin&&abs(s.c.spin)>PI)s.c.spin-=TAU*Math.round(s.c.spin/TAU)
   // acceleration, seen from the body, pushes on trunk, belly and tail
   const ax=clamp((s.wx-wx)/dt,-45,45),ay=clamp((s.wy-wy)/dt,-45,45),cy=cos(s.yaw),sy=sin(s.yaw),fwd=ax*sy+ay*cy,lat=ax*cy-ay*sy
-  target.bend+=clamp(fwd*.016,-.35,.35);target.side+=clamp(lat*.014,-.3,.3)
+  const inertia=s.kind==='tap'?.12:1
+  target.bend+=inertia*clamp(fwd*.016,-.35,.35);target.side+=inertia*clamp(lat*.014,-.3,.3)
   left=dt
   while(left>0){
     const q=min(left,1/240);left-=q
@@ -459,9 +595,29 @@ function advance(s,dt,h){
   return s
 }
 let rnd=12345;const random=()=>{rnd=(rnd*1103515245+12345)&0x7fffffff;return rnd/0x7fffffff}
-function draw(s){return solve(s.c,{pet:s.pet,T:s.T,t:s.t,kind:s.kind,phase:s.phase,go:s.go,run:s.run,yaw:s.yaw,seed:s.seed||0,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})}
-// The hot spot sits on the ground right in front of the toes (or front paws).
-function toes(s){use(s.pet);const r=body.four?body.toe:mix(body.toe,.98*body.k,clamp(s.c.quad));return [sin(s.yaw)*r,cos(s.yaw)*r]}
+function draw(s){
+  const result=solve(s.c,{hand:s.hand,pressAge:s.pressAge,pet:s.pet,T:s.T,t:s.t,kind:s.kind,phase:s.phase,go:s.go,run:s.run,yaw:s.yaw,seed:s.seed||0,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})
+  const reach=max(s.c.reachR,s.c.reachL)
+  s.contact=ease((reach-.52)/.45)
+  if(reach>.001||s.c.liftL>.001||s.c.liftR>.001)s.pad=padPoint(s.c.reachR>s.c.reachL?1:-1)
+  return result
+}
+// The anchor transfers from the feet to the projected pad as the fingers land.
+function toes(s){
+  use(s.pet)
+  const r=body.four?body.toe:mix(body.toe,.98*body.k,clamp(s.c.quad))
+  let x=sin(s.yaw)*r,z=cos(s.yaw)*r
+  if(s.pointer){
+    x-=.20*s.bias*(1-s.go)
+    // Keep the character visible without decoupling the paw from the cursor.
+    z-=6.9*(s.edge||0)
+  }
+  if(s.pad){
+    const blend=clamp(max(s.c.reachR,s.c.reachL)+.15*max(s.c.liftL,s.c.liftR))
+    x=mix(x,s.pad[0],blend);z=mix(z,s.pad[1],max(s.contact,clamp(max(s.c.reachR,s.c.reachL))))
+  }
+  return [x,z]
+}
 
 // ---- recorded clips: gallery, icons, film and GLB all sample the same simulation ----
 const cache={}
@@ -470,21 +626,32 @@ function clip(kind,pet=0){
   const keep=rnd;rnd=777
   const s=create();s.pet=pet;s.glued=true;s.naps=false;s.blinkAt=99;s.gaze=99
   const loco=kind==='waddle'||kind==='dash',v=kind==='dash'?6:1.1,dur=kind==='follow'?4:loco?1.6:lengths[kind],frames=[]
-  const run=(n,on)=>{for(let i=0;i<n;i++){s.next=1e9;if(loco){s.tx+=0;s.ty+=v*100/120}advance(s,1/120,100);if(on&&i%2===1)frames.push(JSON.parse(JSON.stringify({pet,c:s.c,T:s.T,t:s.t,kind:s.kind,phase:s.phase,go:s.go,run:s.run,seed:s.seed,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})))}}
+  const run=(n,on)=>{for(let i=0;i<n;i++){s.next=1e9;if(loco){s.tx+=0;s.ty+=v*100/120}advance(s,1/120,100);if(on&&i%2===1)frames.push(JSON.parse(JSON.stringify({pet,c:s.c,T:s.T,t:s.t,pressAge:s.pressAge,kind:s.kind,phase:s.phase,go:s.go,run:s.run,seed:s.seed,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})))}}
   run(loco?160:kind==='sleep'?0:60,false);if(!loco&&kind!=='follow'){play(s,kind);s.auto=false}
   run(Math.round(dur*120),true);if(!loco&&kind!=='follow'&&kind!=='sleep')run(30,true)
   rnd=keep;return cache[key]=frames
 }
 function sample(kind,u,yaw=-.3,coat=0){const f=clip(kind,rig.pet[coat]);return solve(f[min(f.length-1,floorf(clamp(u)*f.length))].c,{...f[min(f.length-1,floorf(clamp(u)*f.length))],yaw})}
 // Ground shadow in world units: x, z, radii, strength. Shrinks as he leaves the floor.
-function shade(o,c){use(o.pet);const q=clamp(c.quad),h=clamp(1-c.y*.75,.35,1),k=clamp(1-c.sink*1.2),a=abs(sin(o.yaw)),b=abs(cos(o.yaw));return [.13+sin(o.yaw)*.12*q,.10+cos(o.yaw)*.12*q,(.70+.42*q*a)*h*mix(1,body.k,.45),(.25+.13*q*b)*h*mix(1,body.k,.45),.27*h*k]}
+function shade(o,c){
+  use(o.pet)
+  const q=clamp(c.quad),h=clamp(1-c.y*.75,.35,1),k=clamp(1-c.sink*1.2),a=abs(sin(o.yaw)),b=abs(cos(o.yaw))
+  const press=clamp(max(c.reachL,c.reachR)),lean=.12*q+.17*press
+  return [.065+sin(o.yaw)*lean,.10+cos(o.yaw)*lean,(.70+.42*q*a+.09*press)*h*mix(1,body.k,.45),(.25+.13*q*b+.06*press)*h*mix(1,body.k,.45),(.29+.07*press)*h*k*(1-ease(abs(c.perch)*2.4))]
+}
 let pet
-function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0){
+function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0,held=false,side=1,scroll=100,clearance=2){
   if(!pet||reset){pet=create(x,y,coat);pet.glued=true}
   if(pet.coat!==coat)dress(pet,coat)
   pet.typing=typing;pet.talking=talking
-  pet.naps=naps!==false;aim(pet,x,y);if(action)play(pet,action);advance(pet,dt,h);draw(pet)
-  const [tx,tz]=toes(pet);return [pet.kind||'follow',tx,tz,pet.sounds.shift()||'',pet.idle]
+  pet.naps=naps!==false;edge(pet,clearance,side)
+  aim(pet,x,y)
+  if(action==='tap')down(pet,0,side)
+  else if(action==='scroll')wheel(pet,scroll)
+  else if(action)play(pet,action)
+  if(!held)up(pet)
+  advance(pet,dt,h);draw(pet)
+  const [tx,tz]=toes(pet);return [pet.kind||'follow',tx,tz,pet.sounds.shift()||'',pet.idle,pet.contact]
 }
 const press=s=>{s.until=s.T+.85} // a key went down
 // The website presents the marmots first. Keep mesh indices and saved IDs stable.
@@ -507,5 +674,5 @@ function watchStyle(apply){
   addEventListener('pageshow',sync)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }
-g.Kit={styleOrder,preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
+g.Kit={edge,jointPoint,down,up,wheel,wheelDelta,marker,releases,styleOrder,preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
 })(globalThis)

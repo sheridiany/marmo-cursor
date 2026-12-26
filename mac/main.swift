@@ -15,8 +15,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     var item:NSStatusItem!, shortcut:Shortcut?, link:CADisplayLink?, monitor:Any?, voices=[String:NSSound](), signals=[DispatchSourceSignal]()
     var size=1, sound=false, replace=true, naps=true, paused=false, away=Set<String>(), menuOpen=false, failed=false
     var activity=Activity(), keys=true, mic=true
-    var fallback=false, fresh=true, below:CGFloat=0, action="", beat=Beat()
-    var last=0.0, checkAt=0.0, retryAt=0.0, wheel=0.0, missed=0, retries=0, pace=[Double](), point=CGPoint(x:-1e4,y:0)
+    var fallback=false, fresh=true, action="", beat=Beat()
+    var last=0.0, checkAt=0.0, retryAt=0.0, wheel=0.0,scroll=100.0, missed=0, retries=0, pace=[Double](), point=CGPoint(x:-1e4,y:0)
     var active:Bool {!paused && away.isEmpty && !menuOpen && !failed}
     var height:Double {sizes[size].1}
     func now()->Double {ProcessInfo.processInfo.systemUptime}
@@ -53,7 +53,11 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
             case .leftMouseDown:self.action=e.clickCount==2 ? "double":"tap"
             case .rightMouseDown:self.action="dig"
             case .otherMouseDown:self.action="wave"
-            case .scrollWheel:if self.now()-self.wheel>1.1 && e.momentumPhase.isEmpty && !["dig","scream","trick"].contains(self.beat.kind) {self.wheel=self.now();self.action="hop"}
+            case .scrollWheel:
+                if self.action.isEmpty && self.now()-self.wheel>0.78 && e.momentumPhase.isEmpty && !["dig","scream","trick","tap"].contains(self.beat.kind) {
+                    self.wheel=self.now();self.action="scroll"
+                    self.scroll=Double(hypot(e.scrollingDeltaY,e.scrollingDeltaX))*(e.hasPreciseScrollingDeltas ? 6:25)
+                }
             default:break
             }
         }
@@ -77,7 +81,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         guard active,link==nil else {return}
         let side=ceil(CGFloat(Marmot.span)*height/2);panel.setContentSize(CGSize(width:side,height:side))
         activity=Activity()
-        fresh=true;last=0;fallback=false;missed=0;retries=0;retryAt=0;point=CGPoint(x:-1e4,y:0)
+        fresh=true;dot.alphaValue=1;last=0;fallback=false;missed=0;retries=0;retryAt=0;point=CGPoint(x:-1e4,y:0)
         let l=view.displayLink(target:self,selector:#selector(tick));l.preferredFrameRateRange=CAFrameRateRange(minimum:30,maximum:120,preferred:120)
         panel.orderFrontRegardless();link=l;l.add(to:.main,forMode:.common);tick()
         guard active else {return}
@@ -108,15 +112,18 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let b=screen?.frame ?? CGRect(x:p.x-1000,y:p.y-1000,width:2000,height:2000),px=screen?.backingScaleFactor ?? 2
         let dt=fresh ? 1/60.0:t-last
         if !testing {activity.sample(t,keys:keys,mic:mic)}
-        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking) else {failed=true;stop();rebuild();return}
+        // Poll button state so releasing over another app cannot leave a paw latched.
+        let held=(NSEvent.pressedMouseButtons & 1) != 0
+        let side=p.x>b.maxX-height*0.80 ? -1:1
+        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking,held:held,side:side,scroll:scroll,clearance:(b.maxY-p.y)/height) else {failed=true;stop();rebuild();return}
         beat=r;action="";if testing {pace.append(dt)}
         if sound,let v=voices[r.sound] {v.stop();v.play()}
         let unit=height/2,s=Double(sin(Marmot.tilt)),c=Double(cos(Marmot.tilt))
-        // No headroom under the menu bar: he slides below the pointer instead.
-        let head=2.45*unit,want:CGFloat=p.y>b.maxY-head-(below>0.5 ? 26:6) ? 1:0
-        below+=(want-below)*(fresh ? 1:1-exp(-dt*13));fresh=false;last=t
-        let ground=p.y-below*(head+8)+r.toe.y*s*unit*(1-below)
-        let x=min(b.maxX-0.55*unit,max(b.minX+0.55*unit,p.x-r.toe.x*unit)),y=ground+Double(Marmot.center)*c*unit,f=panel.frame
+        fresh=false;last=t
+        let marker=1-0.95*r.contact
+        if abs(dot.alphaValue-marker)>0.001 {dot.alphaValue=marker}
+        let ground=p.y+r.toe.y*s*unit
+        let x=p.x-r.toe.x*unit,y=ground+Double(Marmot.center)*c*unit,f=panel.frame
         panel.setFrameOrigin(CGPoint(x:((x-f.width/2)*px).rounded()/px,y:((y-f.height/2)*px).rounded()/px))
         if !panel.isVisible {panel.orderFrontRegardless()}
         view.draw()
@@ -161,7 +168,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         marmot.coat=coat
         for (k,_) in moves + [("typing",""),("talking",""),("both","")] {
             let typing=k=="typing" || k=="both", talking=k=="talking" || k=="both"
-            _=marmot.step(.zero,0.016,96,"",true,false);for i in 0..<(talking ? 31 : 34) {_=marmot.step(.zero,1/60.0,96,i==0 && !typing && !talking ? k:"",false,false,typing,talking)}
+            _=marmot.step(.zero,0.016,96,"",true,false);for i in 0..<(k=="tap" ? 10:talking ? 31 : 34) {_=marmot.step(.zero,1/60.0,96,i==0 && !typing && !talking ? k:"",false,false,typing,talking)}
             let r=marmot.snapshot();check("Metal renders "+marmot.names[coat]+k,r != nil)
             if let dir {try? r?.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:dir).appendingPathComponent((coat==0 ? "":String(coat)+"-")+k+".png"))}
         }
@@ -176,6 +183,19 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         check("typing: one key no, two keys yes, rests, switch turns it off",!lone && burst && !rest && !a.typing)
         check("sounds loaded",voices.count==2);check("windows let clicks through",panel.ignoresMouseEvents && dot.ignoresMouseEvents)
         renderAll(check)
+        for coat in [8,0,4] {
+            marmot.coat=coat
+            var contact=false
+            for frame in 0..<36 {
+                let result=marmot.step(CGPoint(x:frame*3,y:0),1.0/60,84,frame==0 ? "tap":"",frame==0,false,held:true)
+                if frame==35 {contact=result?.kind=="tap" && (result?.contact ?? 0)>0.97}
+            }
+            check("native tap and hold "+marmot.names[coat],contact)
+            for _ in 0..<30 {_=marmot.step(.zero,1.0/60,84,"",false,false)}
+            let up=marmot.step(.zero,1.0/60,84,"",false,false)
+            check("native release "+marmot.names[coat],up?.kind=="follow" && up?.contact==0)
+        }
+        marmot.coat=8
         start()
         let steps:[()->Void]=[
             {[self] in check("marmot and marker on screen",panel.isVisible && dot.isVisible && marmot.submitted>0);check("arrow hidden from background",cursor.held && !cursor.arrowVisible && !NSApp.isActive)

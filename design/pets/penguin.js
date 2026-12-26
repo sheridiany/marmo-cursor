@@ -3,7 +3,7 @@ const {egg,join,crisp}=require('./shape.js'),features=require('../face.js'),{PI,
 const o={ex:.225,ey:1.105,ew:.088,eh:.122,eye:'shine',brow:0,ear:[],cy:.955,bx:.385,blush:[.088,.056],my:.96}
 module.exports={key:'penguin',label:'企鹅',names:['企鹅'],bg:['#ffb45c'],
   //          fur     belly    beret    orange   face     ink      keys     shine    mouth    tongue   -        fish     iris     snow     hole     star     accent   heart    blush    beak
-  palettes:[['8db7ea','fff8ea','ffd24d','ff9f38','fffaf0','25304f','fffaf2','ffffff','a5434f','ff8f8f','fffef9','7fa6d8','4a6fae','e4f3ff','5d97c9','ffc94d','ffd24d','f4766c','ffa9ab','ff9f38']],
+  palettes:[['8db7ea','fff8ea','ffd24d','ff9f38','fffaf0','25304f','fffaf2','ffffff','a5434f','ff8f8f','fffef9','239eaf','4a6fae','e4f3ff','5d97c9','ffc94d','ffd24d','f4766c','ffa9ab','ff9f38']],
   words:{dash:'肚皮滑',dig:'钻冰洞',munch:'吃小鱼',scratch:'拍肚皮',trick:'转圈滑'},
   body:{k:.72,arm:[.98,.72,.80],hip:[.33,.33],top:1.62,out:.12,toe:.40,chin:.60,head:[[0,1.08,.02],[.60,.54,.56]],slide:1,rest:[.40,.80,.22]},
   snack(S){ // a small fish

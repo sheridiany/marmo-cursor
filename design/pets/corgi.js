@@ -3,7 +3,7 @@ const {egg,join,crisp}=require('./shape.js'),features=require('../face.js'),{PI,
 const o={ex:.205,ey:1.425,ew:.080,eh:.100,eye:'shine',brow:1,browSlot:12,ear:[],cy:1.285,bx:.340,blush:[.078,.050],my:1.255,mouth:.085,nose:[.068,.045,.042],tooth:0}
 module.exports={key:'corgi',label:'柯基',names:['柯基'],bg:['#59b8f0'],
   //          fur     belly    scarf    paws     face     ink      keys     shine    mouth    tongue   tooth    bone     iris     dirt     hole     star     accent   heart    blush    ear
-  palettes:[['f5a94a','fff6e6','28b18a','fff3e0','fff8ec','3a231a','fffaf2','ffffff','a5434f','ff8c96','fffef9','fff1d6','8a4a22','a9784f','6b4632','ffc94d','28b18a','f4766c','ff9f98','ff9fa0']],
+  palettes:[['f5a94a','fff6e6','28b18a','fff3e0','fff8ec','3a231a','fffaf2','ffffff','a5434f','ff8c96','fffef9','d48740','8a4a22','a9784f','6b4632','ffc94d','28b18a','f4766c','ff9f98','ff9fa0']],
   words:{waddle:'小跑',dash:'狂奔',dig:'刨坑',munch:'啃骨头',trick:'扭屁股'},
   body:{k:.80,arm:[.74,.70,.92],hip:[.50,.30],top:1.98,out:.10,toe:.44,chin:1.10,head:[[0,1.38,.08],[.52,.44,.50]],four:1,pitch:.22,reach:[.205,.34],stand:[.205,-.49],back:-.42},
   snack(S){S.tube('Snack',[[-.10,0,0],[.10,0,0]],.040,11);for(const x of [-1,1])for(const y of [-1,1])S.ball('Snack',[x*.125,y*.040,0],[.055,.052,.046],11)},
