@@ -1,7 +1,7 @@
 // Public API of marmo.js. scripts/embed.cjs wraps this file together with the rig, the mesh and the renderer.
 const KEYS=MarmoRig.keys,MODES=['follow','corner','inline'],TILT=.29,SPAN=4,CENTER=1.33
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-const coatOf=v=>{const i=KEYS.indexOf(['lemon','sky','milk','grape','mint','peach','orange','berry'].includes(v)?'penguin':v);if(i<0)throw Error(`unknown coat "${v}", use one of: ${KEYS.join(', ')}`);return i}
+const coatOf=v=>{const i=KEYS.indexOf(v);if(i<0)throw Error(`unknown coat "${v}", use one of: ${KEYS.join(', ')}`);return i}
 const sizeOf=v=>{const n=Number(v);if(!(n>=40&&n<=400))throw Error(`size must be 40 to 400, got "${v}"`);return n}
 const css=(e,s)=>{e.style.cssText=s;return e}
 

@@ -375,6 +375,7 @@ function play(s,kind){
     if(['scream','trick','dig'].includes(s.kind))return
     if(s.clicks.length>=7){s.clicks=[];kind="trick"}else kind=kind==="double"?"cute":"tap" // poke him too much and he snaps
   }
+  if(kind==='trick'&&rig.pets[s.pet].key==='marmot')kind='scream'
   s.kind=kind;s.t=0;s.idle=0;s.seed=s.T*7;s.cued=false
 }
 function aim(s,x,y){
@@ -473,7 +474,7 @@ function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0){
 const press=s=>{s.until=s.T+.85} // a key went down
 function preference(conf){
   const i=rig.keys.indexOf(conf.style)
-  return i>=0?i:conf.coat===9?4:0
+  return i>=0?i:conf.coat===9?4:conf.coat>=0&&conf.coat<8?8+conf.coat:0
 }
-g.Kit={preference,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:()=>Object.keys(act),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
+g.Kit={preference,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
 })(globalThis)
