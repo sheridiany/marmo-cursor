@@ -7,6 +7,7 @@ try{
  await settle()
  await p.mouse.move(300,560);await p.mouse.move(980,600,{steps:12});await wait(900)
  check('follows the mouse',await p.evaluate(()=>Math.hypot(pet.x-980,pet.y-600)<4));await shot('follow')
+ await p.mouse.dblclick(980,600);check('double click cuddles, counting exactly two presses',await kind()==='cute'&&await p.evaluate(()=>pet.clicks.length===2));await settle()
  await p.mouse.click(980,600);check('left click taps',await kind()==='tap');await settle()
  await p.mouse.click(980,600,{button:'right'});check('right click digs',await kind()==='dig');await settle()
  await p.mouse.wheel(0,120);await wait(60);check('wheel hops',await kind()==='hop');await settle();await wait(1800)

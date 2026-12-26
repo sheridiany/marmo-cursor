@@ -363,7 +363,7 @@ function dress(s,coat){
     s.pet=rig.pet[coat];s.kind='';s.t=0;s.idle=0;s.c=rest()
     s.c.quad=rig.pets[s.pet].body?.four?1:s.run
     for(const n of names)s.v[n]=0
-    s.clicks=[];s.sounds=[]
+    s.clicks=[];s.sounds=[];s.turns=[];s.shake=0;s.shakeEdge=s.tx
   }
   s.coat=coat
 }
@@ -378,11 +378,26 @@ function play(s,kind){
   if(kind==='trick'&&rig.pets[s.pet].key==='marmot')kind='scream'
   s.kind=kind;s.t=0;s.idle=0;s.seed=s.T*7;s.cued=false
 }
+// Browser dblclick follows two pointerdowns. Both presses have already been counted.
+function doubleClick(s){
+  if(!['scream','trick','dig'].includes(s.kind)){play(s,'cute');s.auto=false}
+}
 function aim(s,x,y){
   if(x===s.tx&&y===s.ty)return
-  const d=x-s.tx;s.tx=x;s.ty=y
-  // rapid left-right shaking makes him dizzy
-  if(abs(d)>1){const g=sign(d);if(g!==s.shake){s.shake=g;s.turns=s.turns.filter(t=>s.T-t<1.15);s.turns.push(s.T);if(s.turns.length>=8&&s.speed>4&&s.kind!=='dizzy'){s.turns=[];s.run=0;play(s,'dizzy')}}}
+  // Measure the pointer's travel from the last extreme. A chasing pet's
+  // smoothed velocity can be nearly zero just when the pointer reverses.
+  if(s.shakeEdge===undefined)s.shakeEdge=s.tx
+  const dx=x-s.shakeEdge
+  s.tx=x;s.ty=y
+  if(sign(dx)===s.shake)s.shakeEdge=x
+  else if(abs(dx)>=48){
+    s.shake=sign(dx);s.shakeEdge=x
+    s.turns=s.turns.filter(t=>s.T-t<1.15)
+    s.turns.push(s.T)
+    if(s.turns.length>=8&&s.kind!=='dizzy'){
+      s.turns=[];s.run=0;play(s,'dizzy')
+    }
+  }
   s.idle=0
   if(['look','sniff','scratch','munch','yawn'].includes(s.kind)&&s.auto){s.kind='';s.auto=false}
   if(s.kind==='sleep'){play(s,'startle')}
@@ -476,5 +491,18 @@ function preference(conf){
   const i=rig.keys.indexOf(conf.style)
   return i>=0?i:conf.coat===9?4:conf.coat>=0&&conf.coat<8?8+conf.coat:0
 }
-g.Kit={preference,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
+// Only the website and playground opt in. The Mac runtime has no DOM.
+// Re-read the latest value on restore, including a page from the back/forward cache.
+function watchStyle(apply){
+  const sync=()=>{
+    let saved
+    try{saved=JSON.parse(localStorage.marmo)}catch{return}
+    const i=rig.keys.indexOf(saved?.style)
+    if(i>=0)apply(i,saved)
+  }
+  addEventListener('storage',e=>{if(e.key==='marmo')sync()})
+  addEventListener('pageshow',sync)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+}
+g.Kit={preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
 })(globalThis)

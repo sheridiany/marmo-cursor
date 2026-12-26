@@ -29,7 +29,8 @@ function create({coat='penguin',size=92,mode='follow',target,cursor='hide'}={}){
     const show=v=>{box.style.visibility=dot.style.visibility=v?'visible':'hidden';document.documentElement.classList.toggle('marmo-on',v&&fine&&cursor==='hide')}
     const aim=(x,y)=>{if(home){home=false;pet.x=pet.tx=x;pet.y=pet.ty=y;show(true)}Kit.aim(pet,x,y)}
     on(window,'pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.clientY)})
-    on(window,'pointerdown',e=>{aim(e.clientX,e.clientY);play(e.button===2?'dig':e.button===1?'wave':e.detail===2?'cute':'tap')},{capture:true})
+    on(window,'pointerdown',e=>{aim(e.clientX,e.clientY);play(e.button===2?'dig':e.button===1?'wave':'tap')},{capture:true})
+    on(window,'dblclick',()=>Kit.doubleClick(pet),{capture:true})
     on(window,'wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream','trick'].includes(pet.kind)){hopped=t;play('hop')}})
     on(document.documentElement,'pointerleave',()=>{home=true;show(false)})
   }else{

@@ -20,7 +20,27 @@ try{
  check('install command matches coat',await p.locator('#command').textContent()==='curl -fsSL https://marmo.oofy.si/i | sh -s penguin-night');
  check('preview strolls by itself',await inner.waitForFunction(()=>document.documentElement.classList.contains('marmo-on'),null,{timeout:4000}).then(()=>true,()=>false));await shot('8-stroll')
  const box=await p.locator('#try').boundingBox();await p.mouse.move(box.x+260,box.y+300,{steps:12});await wait(700);check('one marmot at a time',await p.evaluate(()=>home));await inner.locator('.ok').click();check('preview button works',/1/.test(await inner.locator('.ok').textContent()));await p.mouse.move(box.x+300,box.y+300,{steps:5});await wait(500);await shot('8-use')
- check('original creator only',await p.evaluate(()=>document.querySelectorAll('a[href="https://cat-cursor-xi.vercel.app/"]').length>=4&&!/github|开源|代码全部公开|MIT 许可/i.test(document.documentElement.outerHTML)))
+ check('support and purchase open the product page',await p.evaluate(()=>['.author','.credit .btn'].every(s=>document.querySelector(s)?.href==='https://www.catcursor.space/')))
+ check('attribution and trial open the playground',await p.evaluate(()=>['.origin a','.credit p a'].every(s=>document.querySelector(s)?.href==='https://cat-cursor-xi.vercel.app/')&&!/github|开源|代码全部公开|MIT 许可/i.test(document.documentElement.outerHTML)))
+ // Separate file: documents need not share an origin. Exercise live storage events over HTTP.
+ if(/^https?:/.test(base)){
+   await p.locator('#pickSize button').last().click()
+   await p.locator('#pickMode button').nth(1).click()
+   const room=await p.context().newPage()
+   await room.goto(base+'play.html?pet=penguin')
+   await room.click('#coats button[aria-label="柠檬土拨鼠"]')
+   await room.waitForFunction(()=>conf.style==='lemon')
+   await p.bringToFront()
+   await p.waitForFunction(()=>document.querySelector('#command').textContent.endsWith(' -s lemon'))
+   check('cross-tab companion, command, prompt, code and preview stay in sync',await p.evaluate(()=>
+     document.querySelector('#installPet').value==='8'&&['ask','code','snippet'].every(id=>document.getElementById(id).textContent.includes('lemon'))&&
+     document.querySelector('#code').textContent.includes('data-size="140" data-mode="corner"')&&hero.coat===8&&pet.coat===8))
+   await p.selectOption('#installPet','4')
+   await room.bringToFront()
+   await room.waitForFunction(()=>conf.style==='corgi')
+   check('playground receives the new selection without reloading',await room.evaluate(()=>pet.coat===4))
+   await room.close()
+ }
  const q=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});q.on('pageerror',e=>errors.push('phone '+e));await q.goto(base+'index.html');await q.waitForTimeout(3200)
  for(const width of [320,360,390,768,820]){await q.setViewportSize({width,height:844});await q.waitForTimeout(150);check('no sideways scroll at '+width,await q.evaluate(()=>{scrollTo(50,0);const x=scrollX;scrollTo(0,0);return !x&&document.documentElement.scrollWidth<=innerWidth}))}await q.setViewportSize({width:390,height:844});if(dir){await q.screenshot({path:path.join(dir,'5-phone.png')});await q.evaluate(()=>document.querySelector('#coats').scrollIntoView({behavior:'instant'}));await q.waitForTimeout(500);await q.touchscreen.tap(120,500);await q.waitForTimeout(500);await q.screenshot({path:path.join(dir,'6-phone.png')});await q.evaluate(()=>document.querySelector('#moves').scrollIntoView({behavior:'instant'}));await q.waitForTimeout(600);await q.screenshot({path:path.join(dir,'7-phone.png')});await q.evaluate(()=>document.querySelector('#use').scrollIntoView({behavior:'instant'}));await q.waitForTimeout(1200);await q.screenshot({path:path.join(dir,'9-phone.png')})}
  check('no page errors',!errors.length,errors.join('|'))

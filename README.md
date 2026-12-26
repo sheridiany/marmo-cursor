@@ -6,7 +6,7 @@ Marmo（中文名「鼠标小队」）是一款 3D 交互式鼠标伙伴应用�
 
 [官网](https://marmo.oofy.si/) · [在线试玩](https://marmo.oofy.si/play.html) · [Agent 接入指南](https://marmo.oofy.si/ai)
 
-Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢那只追着鼠标跑的小猫，欢迎前往原作官网购买，支持原作者继续创作。
+Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢那只追着鼠标跑的小猫，欢迎[前往原作官网购买](https://www.catcursor.space/)，支持原作者继续创作。
 
 - 桌面版：macOS 14 以上，Apple 芯片。`⌃⌥⌘M` 随时暂停并恢复箭头。
 - 你打字，它也敲键盘；你用麦克风，它也动嘴，不出声。只看按键次数和麦克风开没开，不读内容，不录音，菜单栏里可以关。

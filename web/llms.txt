@@ -3,7 +3,7 @@
 > 让 3D 动物伙伴跟随鼠标。土拨鼠有八种配色，企鹅和柯基各有四种。这份说明写给替用户动手的 AI Agent。
 
 有两种用法：放进网页（一行代码），或装到 Mac 桌面。用户没说清楚时先问是哪一种。
-灵感来自 Cat cursor，欢迎购买支持原作者：https://cat-cursor-xi.vercel.app/ 。
+灵感来自 Cat cursor。欢迎到 https://cat-cursor-xi.vercel.app/ 试玩，或到 https://www.catcursor.space/ 购买原作，支持作者。
 
 ## 一、放进网页
 

@@ -29,8 +29,8 @@ let home=true
 function aim(x,y){mouse=[x,y];if(calm)return;if(home){home=false;pet.x=pet.tx=x;pet.y=pet.ty=y;document.documentElement.classList.add('haspet');if(fine)document.documentElement.classList.add('mouse')}Kit.aim(pet,x,y)}
 function leave(){home=true;document.documentElement.classList.remove('haspet','mouse')}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.clientY)})
-addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.play(pet,e.button===2?'dig':e.button===1?'wave':e.detail===2?'double':'tap')})
-addEventListener('dblclick',()=>{if(!['scream','trick'].includes(pet.kind))Kit.play(pet,'cute')})
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.play(pet,e.button===2?'dig':e.button===1?'wave':'tap')})
+addEventListener('dblclick',()=>Kit.doubleClick(pet))
 document.documentElement.addEventListener('pointerleave',leave)
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.key.length>1&&e.key!=='Process')return;Kit.press(hero);Kit.press(pet)})
 let hopped=0;addEventListener('wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream','trick'].includes(pet.kind)){hopped=t;Kit.play(pet,'hop')}},{passive:true})
@@ -74,9 +74,14 @@ function syncChoice(){
 $('#installPet').onchange=e=>choose(+e.target.value)
 $('#signature').onclick=()=>{worn=coat;Kit.dress(hero,coat);Kit.play(hero,'trick')}
 const press=(box,i)=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
-function choose(i){
-  if(i!==coat){coat=i;Kit.dress(pet,i);updateMoves();conf.coat=i;theme();try{localStorage.marmo=JSON.stringify(conf)}catch{};worn=i;Kit.dress(hero,i);Kit.play(hero,'wave')}
-  if(!home)Kit.play(pet,'cute');syncChoice();choice.coat=keys[i];press($('#pickCoat'),i);install();show()
+function choose(i,persist=true){
+  if(i!==coat){
+    coat=i;Kit.dress(pet,i);updateMoves();conf.coat=i;theme()
+    if(persist)try{localStorage.marmo=JSON.stringify(conf)}catch{}
+    worn=i;Kit.dress(hero,i);Kit.play(hero,'wave')
+  }
+  if(persist&&!home)Kit.play(pet,'cute')
+  syncChoice();choice.coat=keys[i];press($('#pickCoat'),i);install();show()
 }
 
 // ---- what he does: plays one after another until somebody picks
@@ -135,6 +140,10 @@ function updateMoves(){
   pick(act)
 }
 updateMoves();syncChoice();pick(0);install();show()
+Kit.watchStyle((i,saved)=>{
+  conf=saved
+  if(i!==coat)choose(i,false)
+})
 
 for(const e of [heroView,demo,...loops.map(c=>c.cv)])watch.observe(e)
 let last=0

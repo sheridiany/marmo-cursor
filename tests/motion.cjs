@@ -95,3 +95,31 @@ ok('a Mac double click counts towards seven clicks')
   for(let i=0;i<90;i++){Kit.advance(s,1/60,92);A.ok(s.c.quad>.98)}
   ok('changing from spinning penguin to corgi clears spin, sleeping corgi stays on four legs')
 }
+// Replay the same pointer path at different rendering rates, scales and amounts of lag.
+for(const coat of [0,4,8])for(const glued of [false,true])for(const hz of [30,60,120])for(const h of [92,257.73]){
+  const shakes=(amplitude,frequency)=>{
+    const s=Kit.create(609,410,coat);s.glued=glued
+    for(let i=0;i<2*hz;i++){
+      Kit.aim(s,609+amplitude*Math.sin(2*Math.PI*frequency*i/hz),410)
+      Kit.advance(s,1/hz,h)
+      if(s.kind==='dizzy')return true
+    }
+    return false
+  }
+  A.ok(shakes(180,4),'missed rapid shake')
+  A.ok(!shakes(16,5),'small jitter triggered dizziness')
+  A.ok(!shakes(180,2),'slow movement triggered dizziness')
+}
+ok('pointer shaking agrees across playground and desktop, ignores jitter and slow swings')
+for(const coat of MarmoRig.keys.keys()){
+  const s=Kit.create(0,0,coat)
+  for(let n=1;n<=7;n++){
+    Kit.play(s,'tap')
+    if(n===2){Kit.doubleClick(s);A.equal(s.kind,'cute');A.equal(s.clicks.length,2)}
+    if(n===6)A.equal(s.kind,'tap')
+    Kit.advance(s,.08,92)
+  }
+  Kit.doubleClick(s)
+  A.equal(s.kind,coat>=8?'scream':'trick')
+}
+ok('browser double click plays cute once and does not steal or add taps')
