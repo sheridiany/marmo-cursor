@@ -30,8 +30,8 @@ const animals=['penguin', 'penguin-mint', 'penguin-berry', 'penguin-night', 'cor
       await p.waitForFunction(()=>pet.kind==='munch')
       await p.click('#open');await p.click(i<8?'#clips [data-k=trick]':'#clips [data-k=scream]');await p.click('#close')
       await p.locator('#coats button').first().click()
-      await p.waitForFunction(()=>pet.pet===0)
-      await p.locator('#coats button').nth(i).click()
+      await p.waitForFunction(()=>conf.style==='lemon'&&pet.pet===2)
+      await p.locator('#coats button').nth(await p.evaluate(i=>Kit.styleOrder.indexOf(i),i)).click()
       await p.waitForFunction(i=>conf.coat===i&&pet.pet===Math.min(2,Math.floor(i/4)),i)
       console.log('PASS play',key)
     }

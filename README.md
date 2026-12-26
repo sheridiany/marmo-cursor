@@ -14,18 +14,10 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 
 ## 小队成员
 
-土拨鼠八种配色，企鹅和柯基各四种。点名字直接试玩，连点七下或按 `2` 看拿手好戏。
+官网首次访问默认选中柠檬土拨鼠，再次访问时记住上次选择。土拨鼠八种配色，企鹅和柯基各四种。点名字直接试玩，连点七下或按 `2` 看拿手好戏。
 
 | 伙伴 | 招牌动作 | 零食 | 配色参数 |
 |---|---|---|---|
-| [冰蓝企鹅](https://marmo.oofy.si/play.html?pet=penguin) | 转圈滑 | 小鱼 | `penguin` |
-| [薄荷企鹅](https://marmo.oofy.si/play.html?pet=penguin-mint) | 转圈滑 | 小鱼 | `penguin-mint` |
-| [莓果企鹅](https://marmo.oofy.si/play.html?pet=penguin-berry) | 转圈滑 | 小鱼 | `penguin-berry` |
-| [极夜企鹅](https://marmo.oofy.si/play.html?pet=penguin-night) | 转圈滑 | 小鱼 | `penguin-night` |
-| [黄油柯基](https://marmo.oofy.si/play.html?pet=corgi) | 扭屁股 | 骨头 | `corgi` |
-| [可可柯基](https://marmo.oofy.si/play.html?pet=corgi-cocoa) | 扭屁股 | 骨头 | `corgi-cocoa` |
-| [奶油柯基](https://marmo.oofy.si/play.html?pet=corgi-cream) | 扭屁股 | 骨头 | `corgi-cream` |
-| [烟灰柯基](https://marmo.oofy.si/play.html?pet=corgi-slate) | 扭屁股 | 骨头 | `corgi-slate` |
 | [柠檬土拨鼠](https://marmo.oofy.si/play.html?pet=lemon) | 尖叫 | 饼干 | `lemon` |
 | [蜜桃土拨鼠](https://marmo.oofy.si/play.html?pet=peach) | 尖叫 | 饼干 | `peach` |
 | [薄荷土拨鼠](https://marmo.oofy.si/play.html?pet=mint) | 尖叫 | 饼干 | `mint` |
@@ -34,6 +26,14 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 | [草莓土拨鼠](https://marmo.oofy.si/play.html?pet=berry) | 尖叫 | 饼干 | `berry` |
 | [橘子土拨鼠](https://marmo.oofy.si/play.html?pet=orange) | 尖叫 | 饼干 | `orange` |
 | [牛奶土拨鼠](https://marmo.oofy.si/play.html?pet=milk) | 尖叫 | 饼干 | `milk` |
+| [冰蓝企鹅](https://marmo.oofy.si/play.html?pet=penguin) | 转圈滑 | 小鱼 | `penguin` |
+| [薄荷企鹅](https://marmo.oofy.si/play.html?pet=penguin-mint) | 转圈滑 | 小鱼 | `penguin-mint` |
+| [莓果企鹅](https://marmo.oofy.si/play.html?pet=penguin-berry) | 转圈滑 | 小鱼 | `penguin-berry` |
+| [极夜企鹅](https://marmo.oofy.si/play.html?pet=penguin-night) | 转圈滑 | 小鱼 | `penguin-night` |
+| [黄油柯基](https://marmo.oofy.si/play.html?pet=corgi) | 扭屁股 | 骨头 | `corgi` |
+| [可可柯基](https://marmo.oofy.si/play.html?pet=corgi-cocoa) | 扭屁股 | 骨头 | `corgi-cocoa` |
+| [奶油柯基](https://marmo.oofy.si/play.html?pet=corgi-cream) | 扭屁股 | 骨头 | `corgi-cream` |
+| [烟灰柯基](https://marmo.oofy.si/play.html?pet=corgi-slate) | 扭屁股 | 骨头 | `corgi-slate` |
 
 ![鼠标小队](web/og.png)
 

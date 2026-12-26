@@ -487,9 +487,12 @@ function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0){
   const [tx,tz]=toes(pet);return [pet.kind||'follow',tx,tz,pet.sounds.shift()||'',pet.idle]
 }
 const press=s=>{s.until=s.T+.85} // a key went down
+// The website presents the marmots first. Keep mesh indices and saved IDs stable.
+const firstCoat=max(0,rig.keys?.indexOf('lemon')??0)
+const styleOrder=rig.pet.map((_,i)=>(firstCoat+i)%rig.pet.length)
 function preference(conf){
   const i=rig.keys.indexOf(conf.style)
-  return i>=0?i:conf.coat===9?4:conf.coat>=0&&conf.coat<8?8+conf.coat:0
+  return i>=0?i:conf.coat===9?4:conf.coat>=0&&conf.coat<8?8+conf.coat:firstCoat
 }
 // Only the website and playground opt in. The Mac runtime has no DOM.
 // Re-read the latest value on restore, including a page from the back/forward cache.
@@ -504,5 +507,5 @@ function watchStyle(apply){
   addEventListener('pageshow',sync)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }
-g.Kit={preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
+g.Kit={styleOrder,preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
 })(globalThis)

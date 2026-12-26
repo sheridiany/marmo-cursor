@@ -123,3 +123,11 @@ for(const coat of MarmoRig.keys.keys()){
   A.equal(s.kind,coat>=8?'scream':'trick')
 }
 ok('browser double click plays cute once and does not steal or add taps')
+A.equal(MarmoRig.keys[Kit.preference({coat:-1})],'lemon')
+A.equal(MarmoRig.keys[Kit.preference({})],'lemon')
+A.equal(MarmoRig.keys[Kit.styleOrder[0]],'lemon')
+A.deepEqual([...Kit.styleOrder].sort((a,b)=>a-b),[...MarmoRig.keys.keys()])
+for(const [i,style] of MarmoRig.keys.entries())A.equal(Kit.preference({style,coat:i}),i)
+for(let coat=0;coat<8;coat++)A.equal(Kit.preference({coat}),8+coat)
+A.equal(Kit.preference({coat:9}),4)
+ok('website defaults to lemon and preserves saved styles and legacy coat IDs')

@@ -28,7 +28,7 @@ function portrait(cv,kind,opt={}){
 }
 const look=k=>/hop|scream|cute|talk|trick/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c}
-MarmoRig.names.forEach((name,i)=>{const b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{selectCoat(i);save();act('trick')});else act('trick')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
+Kit.styleOrder.forEach(i=>{const name=MarmoRig.names[i],b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{selectCoat(i);save();act('trick')});else act('trick')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
 for(const k of dock){const b=button($('dock'),'',()=>act(b.dataset.k));b.dataset.k=k;b.title=dock.indexOf(k)<10?'按 '+((dock.indexOf(k)+1)%10):'';b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,b.dataset.k,look(b.dataset.k));hot=null};b.append(canvas(200,172),labels[k])}
 for(const k of all){const b=button($('clips'),labels[k],()=>{view.kind=k;view.u=0;view.hold=false;refreshView()});b.dataset.k=k}
 // Every coat has a world of its own: sky, hills and what is in the air.
@@ -56,7 +56,7 @@ function refresh(){
     b.textContent=Kit.label(b.dataset.k,conf.coat)
   }
   snack();
-  [...$('coats').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===conf.coat));for(const b of $('dock').children)portrait(b.firstChild,b.dataset.k,look(b.dataset.k))
+  [...$('coats').children].forEach((b,i)=>b.setAttribute('aria-pressed',Kit.styleOrder[i]===conf.coat));for(const b of $('dock').children)portrait(b.firstChild,b.dataset.k,look(b.dataset.k))
   $('sound').setAttribute('aria-pressed',conf.sound);$('sound').querySelector('use').setAttribute('href',conf.sound?'#i-sound':'#i-mute')}
 function selectCoat(i){
   if(toss)resetFood()

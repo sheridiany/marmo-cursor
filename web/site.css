@@ -1,4 +1,4 @@
-html{scroll-padding-top:0}
+:root{scroll-padding-top:0;--fur:#ffd23c;--stage:#38a83b}
 p{text-wrap:pretty}
 body{font-size:17px;line-height:1.65;overflow-x:clip;overscroll-behavior:auto}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.defs{position:absolute}

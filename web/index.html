@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="site.css">
-<script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.style&&c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.style&&c.coat)document.documentElement.classList.add('other')}catch{}</script>
+<script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.style&&c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.style&&c.style!=='lemon')document.documentElement.classList.add('other')}catch{}</script>
 <style>
 footer{grid-template-columns:minmax(0,1fr)}
 .credit{display:flex;gap:28px;align-items:center;justify-content:space-between;width:100%;background:#142e2b;color:#fffdf1;border-radius:32px;margin-top:40px;padding:clamp(28px,4vw,56px);text-align:left}
@@ -61,10 +61,10 @@ footer{grid-template-columns:minmax(0,1fr)}
     <div class="cta"><a class="btn go" data-size="xl" href="#get">安装到 Mac</a><a class="btn try" data-size="xl" data-variant="secondary" href="play.html">在网页上试玩</a></div>
     <div class="origin">灵感来自 <a href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">Cat cursor</a></div>
   </div>
-  <div class="show"><img id="poster" src="hero.webp?v=duo" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 伙伴，点它会拍爪"></canvas></div>
+  <div class="show"><img id="poster" src="hero.webp?v=lemon" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 伙伴，点它会拍爪"></canvas></div>
   <div class="tray">
     <div class="team" id="team" role="group" aria-label="选择伙伴"></div>
-    <div class="variation"><span id="coatName" aria-live="polite">冰蓝企鹅</span>
+    <div class="variation"><span id="coatName" aria-live="polite">柠檬土拨鼠</span>
       <div class="coats" id="coats" role="group" aria-label="伙伴配色"></div>
       <button id="signature"></button>
     </div>
@@ -129,7 +129,7 @@ footer{grid-template-columns:minmax(0,1fr)}
 <footer>
   <canvas id="nap" aria-hidden="true"></canvas>
   <p class="bye">它睡着了。</p>
-  <nav aria-label="页脚"><a href="play.html">试玩</a><a id="model" href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a></nav>
+  <nav aria-label="页脚"><a href="play.html">试玩</a><a id="model" href="lemon.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a></nav>
   <section class="credit" aria-labelledby="thanks">
     <svg class="cat" aria-hidden="true" viewBox="0 0 190 138">
       <path d="M12 38Q74 -17 135 32" fill="none" stroke="#83b6a4" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 9"/>

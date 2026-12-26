@@ -45,7 +45,10 @@ function petFrame(dt){
 // ---- coats
 const button=(box,html,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;b.onclick=fn;box.append(b);return b}
 const keys=MarmoRig.keys,fullName=i=>names[i],lastChoice=[0,4,8]
-const portraits=names.map((name,i)=>{
+const order=Kit.styleOrder,teamOrder=[...new Set(order.map(i=>MarmoRig.pet[i]))]
+const portraits=[]
+for(const i of order){
+  const name=names[i]
   const cv=document.createElement('canvas')
   Kit.sample('follow',.2,-.12,i)
   blit(cv,small(Kit.matrices,{size:256,span:2.38,center:1.06,tilt:TILT,coat:i}),144)
@@ -54,19 +57,20 @@ const portraits=names.map((name,i)=>{
     const b=button($('#coats'),'',()=>choose(i))
     b.setAttribute('aria-label',name);b.title=name;b.style.setProperty('--paint','linear-gradient(135deg,#'+palettes[i][0]+' 65%,#'+palettes[i][2]+' 65%)')
   }
-  return cv
-})
-MarmoRig.pets.forEach(({label},k)=>{
+  portraits[i]=cv
+}
+teamOrder.forEach(k=>{
+  const {label}=MarmoRig.pets[k]
   const b=button($('#team'),'<canvas></canvas><span>'+label+'</span>',()=>choose(lastChoice[k]))
   blit(b.firstChild,portraits[MarmoRig.pet.indexOf(k)],144)
 })
 function syncChoice(){
-  const species=MarmoRig.pet[coat]
+  const species=MarmoRig.pet[coat],teamIndex=teamOrder.indexOf(species)
   $('#coats').classList.toggle('eight',species===2)
   lastChoice[species]=coat
-  blit($('#team').children[species].firstChild,portraits[coat],144)
-  press($('#team'),species);press($('#coats'),coat)
-  Array.from($('#coats').children).forEach((b,i)=>b.hidden=MarmoRig.pet[i]!==species)
+  blit($('#team').children[teamIndex].firstChild,portraits[coat],144)
+  press($('#team'),teamIndex);press($('#coats'),order.indexOf(coat))
+  Array.from($('#coats').children).forEach((b,i)=>b.hidden=MarmoRig.pet[order[i]]!==species)
   $('#signature').textContent='试试'+Kit.label('trick',coat)
   $('#coatName').textContent=fullName(coat)
   $('#installPet').value=coat;$('#manualName').textContent=fullName(coat)
@@ -81,7 +85,7 @@ function choose(i,persist=true){
     worn=i;Kit.dress(hero,i);Kit.play(hero,'wave')
   }
   if(persist&&!home)Kit.play(pet,'cute')
-  syncChoice();choice.coat=keys[i];press($('#pickCoat'),i);install();show()
+  syncChoice();choice.coat=keys[i];press($('#pickCoat'),order.indexOf(i));install();show()
 }
 
 // ---- what he does: plays one after another until somebody picks
@@ -110,8 +114,8 @@ function show(){
   $('#code').textContent=`${mode==='inline'?'<div id="marmo"></div>\n':''}<script src="${HOME}marmo.js"\n  data-coat="${c}" data-size="${size}" data-mode="${mode}"${mode==='inline'?'\n  data-target="#marmo"':''} defer></script>`
   frame.contentWindow?.postMessage({...choice},'*')
 }
-function options(box,key,list){list.forEach(([value,label,color],i)=>{const b=button(box,color?'':label,()=>{if(key==='coat')return choose(i);choice[key]=value;press(box,i);show()});if(color){b.style.setProperty('--bg',color);b.setAttribute('aria-label',label);b.title=label;const cv=document.createElement('canvas');b.append(cv);blit(cv,portraits[i],144)}b.setAttribute('aria-pressed',choice[key]===value)})}
-options($('#pickCoat'),'coat',keys.map((k,i)=>[k,names[i],'#'+palettes[i][0]]));options($('#pickSize'),'size',[[64,'小'],[92,'中'],[140,'大']]);options($('#pickMode'),'mode',Object.entries(modes).map(([k,v])=>[k,v[0]]))
+function options(box,key,list){list.forEach(([value,label,color],i)=>{const b=button(box,color?'':label,()=>{if(key==='coat')return choose(order[i]);choice[key]=value;press(box,i);show()});if(color){b.style.setProperty('--bg',color);b.setAttribute('aria-label',label);b.title=label;const cv=document.createElement('canvas');b.append(cv);blit(cv,portraits[order[i]],144)}b.setAttribute('aria-pressed',choice[key]===value)})}
+options($('#pickCoat'),'coat',order.map(i=>[keys[i],names[i],'#'+palettes[i][0]]));options($('#pickSize'),'size',[[64,'小'],[92,'中'],[140,'大']]);options($('#pickMode'),'mode',Object.entries(modes).map(([k,v])=>[k,v[0]]))
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
   const n=$('#'+b.dataset.copy),say=(t,i)=>{b.lastElementChild.textContent=t;b.querySelector('use').setAttribute('href',i)}
   try{await navigator.clipboard.writeText(n.textContent);say('已复制','#i-check')}catch{getSelection().selectAllChildren(n);say('请按 ⌘C','#i-copy')}
