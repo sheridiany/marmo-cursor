@@ -49,29 +49,21 @@ React、Vue 等框架：脚本加 `data-manual`，在挂载后调用 `Marmo.crea
 ## 二、装到 Mac 桌面
 
 要求：Apple 芯片，macOS 14 或更新。先用 `uname -m`（应为 `arm64`）和 `sw_vers -productVersion` 确认。
-应用没有付费的苹果签名，安装前请告诉用户这一点，并征得同意。
+应用没有付费的苹果签名，安装前请告诉用户这一点，并征得同意。`/Applications/Marmo.app` 已存在时，下面的命令会更新它。
 
 ```sh
-cd "$(mktemp -d)"
-curl -fLO https://marmo.oofy.si/Marmo-Mac.zip
-curl -fLO https://marmo.oofy.si/Marmo-Mac.zip.sha256
-shasum -a 256 -c Marmo-Mac.zip.sha256
-ditto -x -k Marmo-Mac.zip .
+curl -fsSL https://marmo.oofy.si/i | sh -s lemon
 ```
 
-如果 `/Applications/Marmo.app` 已存在，先问用户是否替换。然后：
+最后一个词是颜色，名字同上表；不写就保留原来的颜色。想先看脚本内容，直接下载 https://marmo.oofy.si/i 阅读。它会检查系统、下载、核对 SHA-256、装进“应用程序”并打开，不需要管理员密码。
+装完用 `pgrep -x Marmo` 确认它在运行。
 
-```sh
-pkill -x Marmo; ditto Marmo.app /Applications/Marmo.app
-defaults write studio.marmo.cursor coat -int 0   # 0 柠檬 1 蜜桃 2 薄荷 3 晴空 4 葡萄 5 草莓 6 橘子 7 牛奶
-defaults write studio.marmo.cursor size -int 1   # 0 迷你 1 标准 2 大号 3 超大
-open /Applications/Marmo.app
-```
+可选，改大小（改完要退出再打开）：`defaults write studio.marmo.cursor size -int 1`，0 迷你，1 标准，2 大号，3 超大。
 
 如果系统拦下了，请用户自己到“系统设置 → 隐私与安全性”点“仍要打开”，不要替用户关闭系统的安全检查。
 告诉用户：按 ⌃⌥⌘M 随时换回箭头；颜色、大小、声音和退出都在菜单栏的小脑袋里。
-卸载：从菜单栏退出，删除 `/Applications/Marmo.app`，再运行 `defaults delete studio.marmo.cursor`。
+卸载：`curl -fsSL https://marmo.oofy.si/i | sh -s uninstall`
 
 ## 三、改成自己的样子
 
-克隆源代码，在 `design/looks/bright.js` 里改颜色和配饰，按 README 重新生成。3D 模型：https://marmo.oofy.si/Marmo.glb（含骨骼和 18 段动画）。
+克隆源代码，在 `design/looks/bright.js` 里改颜色和配饰，按 README 重新生成。3D 模型：https://marmo.oofy.si/Marmo.glb （含骨骼和 18 段动画）。

@@ -17,6 +17,7 @@ try{
  await p.evaluate(()=>document.querySelector('#use').scrollIntoView({behavior:'instant'}));await wait(1500);const inner=p.frames().find(f=>f.url().includes('try.html'))
  for(const [i,m] of [[1,'corner'],[2,'inline'],[0,'follow']]){await p.locator('#pickMode button').nth(i).click();await wait(250);check('preview '+m,await inner.evaluate(()=>document.querySelectorAll('[data-marmo]').length+document.querySelector('[data-marmo]').dataset.marmo)==='1'+m)}
  await p.locator('#pickCoat button').nth(3).click();await p.locator('[data-out=code]').click();check('code matches choice',/data-coat="sky" data-size="92" data-mode="follow"/.test(await p.locator('#snippet').textContent()));await p.locator('[data-out=agent]').click()
+ check('install command matches coat',await p.locator('#command').textContent()==='curl -fsSL https://marmo.oofy.si/i | sh -s lemon');
  const box=await p.locator('#try').boundingBox();await p.mouse.move(box.x+260,box.y+300,{steps:12});await wait(700);check('one marmot at a time',await p.evaluate(()=>home));await inner.locator('.ok').click();check('preview button works',/1/.test(await inner.locator('.ok').textContent()));await p.mouse.move(box.x+300,box.y+300,{steps:5});await wait(500);await shot('8-use')
  check('GitHub link',await p.locator('header .gh').getAttribute('href')==='https://github.com/sheridiany/marmo-cursor')
  const q=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});q.on('pageerror',e=>errors.push('phone '+e));await q.goto(base+'index.html');await q.waitForTimeout(3200)

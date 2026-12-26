@@ -14,7 +14,7 @@
 
 把这句话发给你的 Agent：
 
-> 请阅读 https://marmo.oofy.si/llms.txt，把土拨鼠标加到我的网站：颜色 lemon，大小 92，跟着鼠标走。
+> 请阅读 https://marmo.oofy.si/ai ，把土拨鼠标加到我的网站：颜色 lemon，大小 92，跟着鼠标走。
 
 或者自己贴一行：
 
@@ -26,7 +26,19 @@
 
 ## 装到 Mac
 
-从 [官网](https://marmo.oofy.si/#get) 下载，解压后拖进“应用程序”。应用没有付费的苹果签名，第一次打开要到“系统设置 → 隐私与安全性”点“仍要打开”。
+```sh
+curl -fsSL https://marmo.oofy.si/i | sh            # 安装或更新
+curl -fsSL https://marmo.oofy.si/i | sh -s sky     # 顺便选颜色
+curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
+```
+
+颜色：`lemon` `peach` `mint` `sky` `grape` `berry` `orange` `milk`。脚本是 [`web/i`](web/i)，会核对 SHA-256，不需要管理员密码。
+
+或者发给你的 Agent：
+
+> 请阅读 https://marmo.oofy.si/ai ，帮我把土拨鼠标装到这台 Mac，颜色 lemon。
+
+也可以从 [官网](https://marmo.oofy.si/#get) 下载，解压后拖进“应用程序”。应用没有付费的苹果签名，这样装的第一次打开要到“系统设置 → 隐私与安全性”点“仍要打开”。
 
 ## 目录
 
@@ -37,7 +49,8 @@
 | `web/rig.js` | 全部动作：通道、弹簧、骨骼解算。网页和桌面用同一份 |
 | `web/view.js`、`mac/Marmo.metal` | 渲染：贴纸描边、地面阴影 |
 | `web/index.html`、`web/play.html` | 官网、模拟页 |
-| `web/embed.js`、`web/llms.txt` | 给别的网站用的 `marmo.js`；写给 Agent 的说明 |
+| `web/embed.js`、`web/llms.txt` | 给别的网站用的 `marmo.js`；写给 Agent 的说明，网址 `/ai` |
+| `web/i` | 一行命令的安装脚本，网址 `/i` |
 | `mac/` | 桌面版，Swift + Metal |
 
 ## 自己动手
