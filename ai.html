@@ -1,7 +1,7 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>土拨鼠标 Marmo：写给 AI Agent 的说明</title><pre style="white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;max-width:80ch;margin:2em auto;padding:0 1em">
-# 土拨鼠标 Marmo
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Marmo 鼠标小队：写给 AI Agent 的说明</title><pre style="white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;max-width:80ch;margin:2em auto;padding:0 1em">
+# Marmo 鼠标小队
 
-&gt; 一只实时 3D 土拨鼠，代替鼠标箭头。免费，MIT 许可。这份说明写给替用户动手的 AI Agent。
+&gt; 让 3D 动物伙伴跟随鼠标。可选土拨鼠、企鹅、柯基和小熊猫。免费，MIT 许可。这份说明写给替用户动手的 AI Agent。
 
 有两种用法：放进网页（一行代码），或装到 Mac 桌面。用户没说清楚时先问是哪一种。
 源代码：https://github.com/sheridiany/marmo-cursor
@@ -38,7 +38,7 @@ pet.destroy()                       // 组件卸载时必须调用
 
 React、Vue 等框架：脚本加 `data-manual`，在挂载后调用 `Marmo.create`，卸载时调用 `destroy`。不要在服务端渲染时调用。
 
-动作：`trick` 专属动作（土拨鼠尖叫、企鹅转圈滑、柯基扭屁股、小熊猫举手吓人），`tap` 拍爪，`wave` 招手，`cute` 撒娇，`scream` 尖叫，`dig` 钻洞，`hop` 蹦跳，`munch` 啃饼干，`type` 敲键盘，`talk` 碎碎念，`look` 放哨，`sniff` 闻一闻，`scratch` 挠肚皮，`dance` 摇摆，`yawn` 打哈欠，`sleep` 打盹，`dizzy` 转晕，`startle` 惊醒。
+动作：`trick` 专属动作（土拨鼠尖叫、企鹅转圈滑、柯基扭屁股、小熊猫举手吓人），`tap` 拍爪，`wave` 招手，`cute` 撒娇，`scream` 尖叫，`dig` 钻洞，`hop` 蹦跳，`munch` 吃零食，`type` 敲键盘，`talk` 碎碎念，`look` 放哨，`sniff` 闻一闻，`scratch` 挠肚皮，`dance` 摇摆，`yawn` 打哈欠，`sleep` 打盹，`dizzy` 转晕，`startle` 惊醒。
 
 已经处理好的事，不用再写：
 - 点击、滚动和输入照常交给页面；输入框里保留原来的光标。
@@ -46,7 +46,7 @@ React、Vue 等框架：脚本加 `data-manual`，在挂载后调用 `Marmo.crea
 - 系统开了“减少动态效果”时，`follow` 不出现，另外两种静止不动。
 - 浏览器不支持 WebGL 2 时不出现，只在控制台留一条 `Marmo:` 开头的提示。
 
-加完后请检查：土拨鼠出现并跟着鼠标动；原来的按钮能点、输入框能打字；控制台没有 `Marmo:` 提示。如果页面设了内容安全策略（CSP），`script-src` 要允许脚本来源，`style-src` 要允许行内样式。
+加完后请检查：所选伙伴正常显示并按指定模式活动；原来的按钮能点、输入框能打字；控制台没有 `Marmo:` 提示。如果页面设了内容安全策略（CSP），`script-src` 要允许脚本来源，`style-src` 要允许行内样式。
 
 ## 二、装到 Mac 桌面
 
@@ -57,14 +57,14 @@ React、Vue 等框架：脚本加 `data-manual`，在挂载后调用 `Marmo.crea
 curl -fsSL https://marmo.oofy.si/i | sh -s lemon
 ```
 
-最后一个词是伙伴或颜色，名字同上表；不写就保留原来的颜色。想先看脚本内容，直接下载 https://marmo.oofy.si/i 阅读。它会检查系统、下载、核对 SHA-256、装进“应用程序”并打开，不需要管理员密码。
+最后一个词是伙伴或颜色，名字同上表；不写就保留原来的伙伴和毛色。想先看脚本内容，直接下载 https://marmo.oofy.si/i 阅读。它会检查系统、下载、核对 SHA-256、装进“应用程序”并打开，不需要管理员密码。
 装完用 `pgrep -x Marmo` 确认它在运行。
 
 可选，改大小（改完要退出再打开）：`defaults write studio.marmo.cursor size -int 1`，0 迷你，1 标准，2 大号，3 超大。
 
 如果系统拦下了，请用户自己到“系统设置 → 隐私与安全性”点“仍要打开”，不要替用户关闭系统的安全检查。
 打字时它会跟着敲键盘，麦克风在用时它会跟着动嘴（不出声）。它只看按键次数和麦克风开没开，不读内容、不录音，不需要额外授权；两项都能在菜单栏关掉。
-告诉用户：按 ⌃⌥⌘M 随时换回箭头；颜色、大小、声音和退出都在菜单栏的小脑袋里。
+告诉用户：按 ⌃⌥⌘M 随时换回箭头；伙伴、大小、声音和退出都在菜单栏的小脑袋里。
 卸载：`curl -fsSL https://marmo.oofy.si/i | sh -s uninstall`
 
 ## 三、改成自己的样子

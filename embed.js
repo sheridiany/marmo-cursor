@@ -34,7 +34,7 @@ function create({coat='lemon',size=92,mode='follow',target,cursor='hide'}={}){
     on(document.documentElement,'pointerleave',()=>{home=true;show(false)})
   }else{
     Object.assign(pet,{glued:true,naps:false,gaze:1e9})
-    hit=document.createElement('button');hit.type='button';hit.setAttribute('aria-label','土拨鼠');box.append(hit)
+    hit=document.createElement('button');hit.type='button';hit.setAttribute('aria-label','和动物伙伴互动');box.append(hit)
     on(window,'pointermove',e=>{const r=box.getBoundingClientRect();pet.gx=Kit.clamp((e.clientX-r.left-r.width/2)/tall/2.4,-1,1);pet.gy=Kit.clamp((r.top+r.height*.4-e.clientY)/tall/2,-1,1)})
     let n=0;on(hit,'click',()=>play(['tap','cute','wave','dance','munch','trick'][n++%6]))
   }
