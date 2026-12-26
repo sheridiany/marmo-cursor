@@ -7,9 +7,12 @@ const tag=document.currentScript
 const Marmo=(function(globalThis){
 ${read('joints')}
 ${read('mesh').replace(/palettes:MarmoRig\.palettes/,'palettes:g.MarmoRig.palettes')}
+${read('penguin')}
+${read('corgi')}
+${read('redpanda')}
 ${read('rig')}
 ${read('view')}
-const {Kit,MarmoMesh,marmotRenderer}=globalThis
+const {Kit,MarmoRig,MarmoMesh,marmotRenderer}=globalThis
 ${read('embed')}
 return Marmo})({atob})
 root.Marmo=Marmo

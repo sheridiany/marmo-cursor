@@ -13,6 +13,9 @@ run red;       check 'unknown colour is refused' '[ $code = 1 ] && [ ! -e $A ] &
 run uninstall; check 'uninstall without an app says so' '[ $code = 1 ] && [ ! -s $T/log ]'
 run sky;       check 'installs, sets the colour, opens' '[ $code = 0 ] && codesign --verify --deep $A && grep -q "coat -int 3" $T/log && grep -q "^open $A" $T/log'
 check 'installed app draws' '"$A/Contents/MacOS/Marmo" --render >$T/r 2>&1 && ! grep -q FAIL $T/r'
+for pair in penguin:8 corgi:9 redpanda:10; do
+  run "${pair%:*}"; check "select ${pair%:*}" "[ \$code = 0 ] && grep -q 'coat -int ${pair#*:}' \$T/log"
+done
 touch "$A/old"; run; check 'update replaces it and keeps the colour' '[ $code = 0 ] && [ ! -e $A/old ] && ! grep -q "defaults write" $T/log'
 run uninstall; check 'uninstall removes it' '[ $code = 0 ] && [ ! -e $A ]'
 mkdir -p "$A/Contents"; echo mine > "$A/Contents/keep"; run sky; check 'another app with that name is left alone' '[ $code = 1 ] && [ -e $A/Contents/keep ] && [ ! -s $T/log ]'

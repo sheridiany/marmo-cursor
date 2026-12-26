@@ -72,3 +72,9 @@ header>*{animation:lower .7s var(--out) .9s both}@keyframes lower{from{transform
 @media(max-width:640px){#mac{display:none}.who{width:100%}#coats{width:100%;max-width:400px}#coats button{flex:1;width:auto;height:auto;aspect-ratio:1;min-width:0}
  .dialog>div{grid-template-columns:1fr;overflow:auto}.turn{height:240px}#orbit{position:absolute;inset:0}.orb{top:19%}.hint{bottom:12px}.dialog section{padding:22px 20px;gap:12px;overflow:visible}#close{right:14px;top:14px}}
 @media(max-height:620px){#tip{display:none}#dock canvas{aspect-ratio:1/.55}}
+:root[data-world="8"]{--sky:#77cadf;--low:#effcff;--h1:#ade5f8;--h2:#d4f3ff;--h3:#f1fcff;--tuft:#abdbef;--petal:#c3def8}
+:root[data-world="9"]{--sky:#8ed7fb;--low:#fff5cb;--h1:#f8dc80;--h2:#f7c46a;--h3:#eca849;--tuft:#b97f31;--petal:#fff4b9}
+:root[data-world="10"]{--sky:#79b8ae;--low:#fffac2;--h1:#98cf97;--h2:#61b490;--h3:#348777;--tuft:#266958;--drop:#fbd577;--petal:#fcba69}
+#clips [hidden]{display:none}
+@media(min-width:641px) and (max-width:1050px){#coats button{width:32px;height:32px}}
+@media(max-width:640px){#coats{max-width:480px;gap:1px}}

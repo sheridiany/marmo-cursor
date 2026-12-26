@@ -1,11 +1,17 @@
 # 土拨鼠标 Marmo
 
-一只 3D 土拨鼠，代替你的鼠标箭头。免费，开源，MIT 许可。
+让一只 3D 小动物跟着鼠标走。免费，开源，MIT 许可。
 
 - 桌面版：macOS 14 以上，Apple 芯片。`⌃⌥⌘M` 随时暂停并恢复箭头。
 - 你打字，它也敲键盘；你用麦克风，它也动嘴，不出声。只看按键次数和麦克风开没开，不读内容，不录音，菜单栏里可以关。
 - 网页版：任何支持 WebGL 2 的浏览器。
-- 8 种颜色，每种一个配饰；17 个动作，另有蹒跚和飞奔两种步态。
+- 土拨鼠有 8 种毛色。另有三位伙伴，连点七下或在试玩页按 2 触发招牌动作。
+
+| 伙伴 | 招牌动作 | 投喂 | 安装参数 / data-coat |
+| --- | --- | --- | --- |
+| [冰蓝企鹅](https://marmo.oofy.si/play.html?pet=penguin) | 转圈滑 | 小鱼 | `penguin` |
+| [绿领巾柯基](https://marmo.oofy.si/play.html?pet=corgi) | 扭屁股 | 骨头 | `corgi` |
+| [金铃铛小熊猫](https://marmo.oofy.si/play.html?pet=redpanda) | 举手吓人 | 竹子 | `redpanda` |
 
 **在线玩：<https://marmo.oofy.si>**
 
@@ -33,7 +39,7 @@ curl -fsSL https://marmo.oofy.si/i | sh -s sky     # 顺便选颜色
 curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 ```
 
-颜色：`lemon` `peach` `mint` `sky` `grape` `berry` `orange` `milk`。脚本是 [`web/i`](web/i)，会核对 SHA-256，不需要管理员密码。
+伙伴和毛色：`penguin` `corgi` `redpanda` `lemon` `peach` `mint` `sky` `grape` `berry` `orange` `milk`。脚本是 [`web/i`](web/i)，会核对 SHA-256，不需要管理员密码。
 
 或者发给你的 Agent：
 
@@ -46,6 +52,7 @@ curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 | 位置 | 内容 |
 |---|---|
 | `design/looks/cub.js` | 身体、脸和比例 |
+| `design/pets/` | 企鹅、柯基和小熊猫的模型与骨骼参数 |
 | `design/looks/bright.js` | 8 种颜色和配饰，想改样子从这里开始 |
 | `web/rig.js` | 全部动作：通道、弹簧、骨骼解算。网页和桌面用同一份 |
 | `web/view.js`、`mac/Marmo.metal` | 渲染：贴纸描边、地面阴影 |

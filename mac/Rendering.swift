@@ -10,7 +10,7 @@ final class Marmot {
     static let span:Float=4.0, center:Float=1.33, tilt:Float=0.29
     let device:MTLDevice, queue:MTLCommandQueue
     let body,finish:MTLRenderPipelineState, depth:MTLDepthStencilState
-    let vertices,indices:MTLBuffer, count:Int
+    let meshes:[(MTLBuffer,MTLBuffer,Int)], species:[Int]
     let script=JSContext()!, frame,shade,matrices:JSValue
     let names:[String], palettes:[[Float]]
     var coat=0, joints=[Float](repeating:0,count:960), shadow=[Float](repeating:0,count:5)
@@ -28,12 +28,17 @@ final class Marmot {
         p.vertexFunction=lib.makeFunction(name:"cover");p.fragmentFunction=lib.makeFunction(name:"cutout");p.colorAttachments[0].pixelFormat = .bgra8Unorm
         finish=try device.makeRenderPipelineState(descriptor:p)
         let z=MTLDepthStencilDescriptor();z.depthCompareFunction = .less;z.isDepthWriteEnabled=true;depth=device.makeDepthStencilState(descriptor:z)!
-        let v=try Data(contentsOf:url("vertices","bin")),i=try Data(contentsOf:url("indices","bin"))
-        vertices=v.withUnsafeBytes{[device] in device.makeBuffer(bytes:$0.baseAddress!,length:v.count)!}
-        indices=i.withUnsafeBytes{[device] in device.makeBuffer(bytes:$0.baseAddress!,length:i.count)!}
-        count=i.count/4
         script.exceptionHandler={_,e in NSLog("Marmo: %@",e?.toString() ?? "script error")}
         for f in ["joints","data","rig"] {script.evaluateScript(try String(contentsOf:url(f,"js"),encoding:.utf8),withSourceURL:url(f,"js"))}
+        species=script.evaluateScript("MarmoRig.pet")!.toArray() as! [Int]
+        meshes=try (0...species.max()!).map { [device] index in
+            func buffer(_ name:String) throws -> MTLBuffer {
+                let data=try Data(contentsOf:url(name+String(index),"bin"))
+                return data.withUnsafeBytes{device.makeBuffer(bytes:$0.baseAddress!,length:data.count)!}
+            }
+            let indices=try buffer("indices")
+            return (try buffer("vertices"),indices,indices.length/4)
+        }
         frame=script.evaluateScript("Kit.desktop");shade=script.evaluateScript("Kit.shadow");matrices=script.evaluateScript("Kit.matrices")
         names=script.evaluateScript("MarmoRig.names")!.toArray() as! [String]
         palettes=(script.evaluateScript("MarmoRig.palettes.map(p=>p.flatMap(s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)/255).concat(1)))")!.toArray() as! [[NSNumber]]).map{$0.map(\.floatValue)}
@@ -48,7 +53,7 @@ final class Marmot {
         }
     }
     func step(_ p:CGPoint,_ dt:Double,_ h:Double,_ action:String,_ reset:Bool,_ naps:Bool,_ typing:Bool=false,_ talking:Bool=false)->Beat? {
-        guard !gpuError,let a=frame.call(withArguments:[p.x,-p.y,dt,h,action,reset,naps,typing,talking]),a.isArray,
+        guard !gpuError,let a=frame.call(withArguments:[p.x,-p.y,dt,h,action,reset,naps,typing,talking,coat]),a.isArray,
               let kind=a.atIndex(0)?.toString(),let x=a.atIndex(1)?.toDouble(),let z=a.atIndex(2)?.toDouble(),x.isFinite,z.isFinite else {return nil}
         fetch()
         return Beat(kind:kind,toe:CGPoint(x:x,y:z),sound:a.atIndex(3)?.toString() ?? "",idle:a.atIndex(4)?.toDouble() ?? 0)
@@ -63,6 +68,7 @@ final class Marmot {
         pass.colorAttachments[0].resolveTexture=texture
         guard let e=cmd.makeRenderCommandEncoder(descriptor:pass) else {return nil}
         var view=SIMD4<Float>(2/Marmot.span,sin(Marmot.tilt),Marmot.center,cos(Marmot.tilt))
+        let (vertices,indices,count)=meshes[species[coat]]
         e.setRenderPipelineState(body);e.setDepthStencilState(depth);e.setVertexBuffer(vertices,offset:0,index:0)
         joints.withUnsafeBytes{e.setVertexBytes($0.baseAddress!,length:$0.count,index:1)}
         var worn=Float(coat+1);e.setVertexBytes(&worn,length:4,index:3);e.setVertexBytes(&view,length:16,index:2);e.setFragmentBytes(&view,length:16,index:1)

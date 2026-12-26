@@ -46,3 +46,29 @@ ok('planted feet push back, lifted feet swing forward')
  s.typing=false;s.talking=false;run(60);A.ok(s.c.keys<.01&&s.c.talk<.01)
  ok('work: wake, alternating paws, silent speech, run, resume, stop')
 }
+for(const [k,p] of MarmoRig.pets.entries()){
+  if(!k)continue
+  require('../web/'+p.key+'.js')
+  const coat=MarmoRig.pet.indexOf(k),mesh=marmoArrived()[k],s=Kit.create(0,0,coat)
+  A.ok(mesh.vertices.every(Number.isFinite)&&mesh.indices.every(i=>i<mesh.vertices.length/19))
+  for(const kind of ['follow','waddle','dash',...Kit.actionsOf(coat)]){
+    for(const frame of Kit.clip(kind,k)){
+      Kit.solve(frame.c,{...frame,yaw:0})
+      A.ok(Kit.matrices.every(Number.isFinite),p.key+' '+kind)
+    }
+  }
+  for(let i=0;i<7;i++){Kit.play(s,'tap');Kit.advance(s,.08,92)}
+  A.equal(s.kind,'trick')
+  const trick=Kit.clip('trick',k)
+  A.ok(trick.some(({c})=>k===1?c.slide>.9&&c.spin>6:k===2?c.spin>2.6:c.ly>2&&c.ry>2))
+  ok(p.key+' mesh, poses, seven taps and signature motion')
+}
+for(const coat of [0,8,9,10]){
+  const s=Kit.create(0,0,coat)
+  for(let i=0;i<7;i++){
+    Kit.play(s,i===1?'double':'tap');Kit.advance(s,.09,92)
+    if(i===1)A.equal(s.kind,'cute')
+  }
+  A.equal(s.kind,coat?'trick':'scream')
+}
+ok('a Mac double click counts towards seven clicks')

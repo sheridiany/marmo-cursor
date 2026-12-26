@@ -3,7 +3,14 @@ import AppKit
 final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     let marmot:Marmot, view:MarmotView, panel,dot:NSPanel, cursor=CursorLease(), menu=NSMenu(), prefs=UserDefaults.standard
     let sizes=[("迷你",60.0),("标准",84.0),("大号",112.0),("超大",144.0)]
-    let moves=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
+    var moves:[(String,String)] {
+        let coat=marmot.coat
+        let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
+        return actions.map { item in
+            let key=coat>=8 && item.0=="scream" ? "trick":item.0
+            return (key,marmot.script.evaluateScript("Kit.label('\(key)',\(coat))")?.toString() ?? item.1)
+        }
+    }
     let testing=CommandLine.arguments.contains("--check")
     var item:NSStatusItem!, shortcut:Shortcut?, link:CADisplayLink?, monitor:Any?, voices=[String:NSSound](), signals=[DispatchSourceSignal]()
     var size=1, sound=false, replace=true, naps=true, paused=false, away=Set<String>(), menuOpen=false, failed=false
@@ -42,10 +49,10 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         monitor=NSEvent.addGlobalMonitorForEvents(matching:[.leftMouseDown,.rightMouseDown,.otherMouseDown,.scrollWheel]){[weak self] e in
             guard let self,self.active else {return}
             switch e.type {
-            case .leftMouseDown:self.action=e.clickCount==2 ? "cute":"tap"
+            case .leftMouseDown:self.action=e.clickCount==2 ? "double":"tap"
             case .rightMouseDown:self.action="dig"
             case .otherMouseDown:self.action="wave"
-            case .scrollWheel:if self.now()-self.wheel>1.1 && e.momentumPhase.isEmpty && !["dig","scream"].contains(self.beat.kind) {self.wheel=self.now();self.action="hop"}
+            case .scrollWheel:if self.now()-self.wheel>1.1 && e.momentumPhase.isEmpty && !["dig","scream","trick"].contains(self.beat.kind) {self.wheel=self.now();self.action="hop"}
             default:break
             }
         }
@@ -124,7 +131,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         add((paused ? "继续陪伴":"暂停并恢复系统指针")+(shortcut?.ref != nil ? "    ⌃⌥⌘M":""),#selector(togglePause))
         add("替换系统指针",#selector(toggleReplace),nil,replace);menu.addItem(.separator())
         let c=NSMenu(),s=NSMenu(),m=NSMenu()
-        add("换毛色").submenu=c;for (i,n) in marmot.names.enumerated() {add(n,#selector(pickCoat(_:)),c,marmot.coat==i,i)}
+        add("换伙伴和毛色").submenu=c;for (i,n) in marmot.names.enumerated() {add(n,#selector(pickCoat(_:)),c,marmot.coat==i,i)}
         add("大小").submenu=s;for (i,n) in sizes.enumerated() {add(n.0,#selector(pickSize(_:)),s,size==i,i)}
         add("做个动作").submenu=m;for (i,n) in moves.enumerated() {add(n.1,#selector(demo(_:)),m,false,i)}
         add("打字时，它也敲键盘",#selector(toggleKeys),nil,keys)
@@ -147,11 +154,16 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
 
     func renderAll(_ check:(String,Bool)->Void) {
         let dir=ProcessInfo.processInfo.environment["MARMO_RENDER"]
+        let saved=marmot.coat
+        defer {marmot.coat=saved}
+        for coat in [0,8,9,10] {
+        marmot.coat=coat
         for (k,_) in moves + [("typing",""),("talking",""),("both","")] {
             let typing=k=="typing" || k=="both", talking=k=="talking" || k=="both"
             _=marmot.step(.zero,0.016,96,"",true,false);for i in 0..<(talking ? 31 : 34) {_=marmot.step(.zero,1/60.0,96,i==0 && !typing && !talking ? k:"",false,false,typing,talking)}
-            let r=marmot.snapshot();check("Metal renders "+k,r != nil)
-            if let dir {try? r?.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:dir).appendingPathComponent(k+".png"))}
+            let r=marmot.snapshot();check("Metal renders "+marmot.names[coat]+k,r != nil)
+            if let dir {try? r?.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:dir).appendingPathComponent((coat==0 ? "":String(coat)+"-")+k+".png"))}
+        }
         }
     }
     // Short self test. Needs a visible system arrow, always hands it back.
