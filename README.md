@@ -1,19 +1,25 @@
 # Marmo 鼠标小队
 
-让一只 3D 小动物跟着鼠标走。免费，开源，MIT 许可。
+**给你的鼠标挑个小伙伴。**
+
+Marmo（中文名「鼠标小队」）是一款免费开源的 3D 交互式鼠标伙伴应用。你移动鼠标，它跟着跑。你敲键盘，它也跟着敲。可以在浏览器里试玩、装到 Mac，或嵌入自己的网站。
+
+[官网](https://marmo.oofy.si/) · [在线试玩](https://marmo.oofy.si/play.html) · [Agent 接入指南](https://marmo.oofy.si/ai) · [MIT 许可](LICENSE)
 
 - 桌面版：macOS 14 以上，Apple 芯片。`⌃⌥⌘M` 随时暂停并恢复箭头。
 - 你打字，它也敲键盘；你用麦克风，它也动嘴，不出声。只看按键次数和麦克风开没开，不读内容，不录音，菜单栏里可以关。
 - 网页版：任何支持 WebGL 2 的浏览器。
-- 土拨鼠有 8 种毛色。另有三位伙伴，连点七下或在试玩页按 2 触发招牌动作。
+
+## 小队成员
+
+默认伙伴是戴圆眼镜的柠檬土拨鼠，可选 8 种毛色。冰蓝企鹅戴着黄色贝雷帽，柯基系着绿领巾，小熊猫挂着金铃铛。点击下表中的名字直接试玩，连点七下或按 `2` 看它的招牌动作。
 
 | 伙伴 | 招牌动作 | 投喂 | 安装参数 / data-coat |
 | --- | --- | --- | --- |
+| [柠檬土拨鼠](https://marmo.oofy.si/play.html?pet=marmot) | 尖叫 | 饼干 | `lemon` |
 | [冰蓝企鹅](https://marmo.oofy.si/play.html?pet=penguin) | 转圈滑 | 小鱼 | `penguin` |
 | [绿领巾柯基](https://marmo.oofy.si/play.html?pet=corgi) | 扭屁股 | 骨头 | `corgi` |
 | [金铃铛小熊猫](https://marmo.oofy.si/play.html?pet=redpanda) | 举手吓人 | 竹子 | `redpanda` |
-
-**在线玩：<https://marmo.oofy.si>**
 
 ![鼠标小队](web/og.png)
 
