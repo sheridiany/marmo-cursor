@@ -13,12 +13,20 @@ form{display:flex;gap:10px;flex-wrap:wrap}input,button{font:inherit;height:44px;
 <body>
 <h1>这里是你的网站</h1><p>按钮照样能点，输入框照样能打字。</p>
 <form><input aria-label="试着打字" placeholder="试着打字"><button class="ok">点我</button></form><div id="slot"></div>
-<script src="marmo.js?v=cf3bcdde" data-manual></script>
+<script src="joints.js?v=b8823b2d"></script><script src="mesh.js?v=b8823b2d"></script><script src="rig.js?v=b8823b2d"></script><script src="view.js?v=b8823b2d"></script><script src="embed.js?v=b8823b2d"></script>
 <script>
 let pet,n=0
 document.querySelector('form').onsubmit=e=>{e.preventDefault();e.target.lastElementChild.textContent='点了 '+ ++n+' 下'}
 function wear(o){if(pet)pet.destroy();pet=Marmo.create({...o,target:'#slot'})}
 addEventListener('message',e=>{if(e.source===parent)wear(e.data)})
+// Nobody here yet: he strolls by himself. A real mouse takes over; when it leaves, he goes on.
+const move=(x,y)=>dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:x,clientY:y}))
+let visible=false,guest=0,at=[.3,.7],from=at,since=0,stop=0
+addEventListener('pointermove',e=>{if(e.isTrusted)guest=1/0});document.documentElement.addEventListener('pointerleave',e=>{if(e.isTrusted)guest=performance.now()+1500})
+new IntersectionObserver(l=>{visible=l[0].isIntersecting;if(!visible)document.documentElement.dispatchEvent(new PointerEvent('pointerleave'))}).observe(document.body)
+const spots=[[.3,.7],[.78,.62],[.6,.92],[.18,.88],[.85,.9]]
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(function walk(t){requestAnimationFrame(walk);if(!visible||t<guest||!pet)return
+  if(t-since>3200){from=at;at=spots[++stop%spots.length];since=t}const u=Math.min(1,(t-since)/1100),k=u*u*(3-2*u);move((from[0]+(at[0]-from[0])*k)*innerWidth,(from[1]+(at[1]-from[1])*k)*innerHeight)})
 if(parent===self)wear({});else parent.postMessage('marmo-ready','*')
 </script>
 </body>

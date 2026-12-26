@@ -17,22 +17,22 @@
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="preload" href="fonts/title.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="site.css?v=cf3bcdde">
+<link rel="stylesheet" href="site.css?v=b8823b2d">
 </head>
 <body>
-<header>
+<div class="bar"><header>
   <a class="brand" href="./"><img src="icon-256.png" width="46" height="46" alt="">土拨鼠标</a>
   <nav><a href="#coats">颜色</a><a href="#moves">动作</a><a href="#use">放进网站</a><a href="#get">安装</a><a class="pill" href="play.html">在线玩</a><a class="gh" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></nav>
-</header>
+</header></div>
 <main>
 <section class="hero">
   <div class="say">
     <h1>给你的鼠标<br>养一只土拨鼠</h1>
     <p class="lead">它住在桌面上，代替鼠标箭头。<br>你走它跟，你点它拍，你歇着它就睡。</p>
-    <div class="cta"><a class="go" href="Marmo-Mac.zip" download>下载 Mac 版</a><a class="pill big" href="play.html">先在网页上玩</a></div>
+    <div class="cta"><a class="go" href="Marmo-Mac.zip?v=2b201d39ab3b" download>下载 Mac 版</a><a class="pill big" href="play.html">先在网页上玩</a></div>
     <p class="fine">免费，开源，没有广告，不联网。<br>需要 Apple 芯片和 macOS 14 或更新版本。</p>
   </div>
-  <div class="stage"><i class="rug"></i><canvas id="hero" role="img" aria-label="会动的 3D 土拨鼠，点它会拍爪"></canvas></div>
+  <div class="stage"><i class="rug"></i><img id="poster" src="hero.webp" alt="" width="900" height="900" fetchpriority="high"><script>try{if(JSON.parse(localStorage.marmo).coat)poster.remove()}catch{}</script><canvas id="hero" role="img" aria-label="会动的 3D 土拨鼠，点它会拍爪"></canvas></div>
 </section>
 
 <section id="coats">
@@ -43,7 +43,7 @@
 
 <section id="moves">
   <h2>你动一下，它就应一下</h2>
-  <p class="sub">现在就可以拿这个页面试。连点七下，后果自负。</p>
+  <p class="sub"><span class="fine-only">现在就可以拿这个页面试。连点七下，后果自负。</span><span class="touch-only">点一个，看它表演。装到 Mac 上，它会跟着鼠标自己来。</span></p>
   <div class="moves"></div>
 </section>
 
@@ -71,23 +71,26 @@
   <div class="ask"><b>一行命令</b><pre id="command" tabindex="0"></pre><button type="button" class="pill copy" data-copy="command">复制</button></div>
   <div class="ask"><b>交给 Agent</b><pre id="install" tabindex="0"></pre><button type="button" class="pill copy" data-copy="install">复制</button></div>
   <div class="get">
-    <ol>
-      <li><b>也可以自己下载</b><span>解压后把 Marmo 拖进“应用程序”文件夹。</span></li>
-      <li><b>打开它</b><span>自己下载的，第一次会被系统拦下，因为没有付费的苹果签名。到“系统设置 → 隐私与安全性”，点“仍要打开”。</span></li>
-      <li><b>认识新鼠标</b><span>颜色、大小、叫声都在菜单栏的小脑袋里。按 <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>M</kbd> 随时换回箭头。</span></li>
-    </ol>
+    <div class="self">
+      <h3>想自己下载也行</h3>
+      <ol>
+        <li><b>下载并解压</b><span>把 Marmo 拖进“应用程序”文件夹。</span></li>
+        <li><b>打开它</b><span>第一次会被系统拦下，因为没有付费的苹果签名。到“系统设置 → 隐私与安全性”，点“仍要打开”。</span></li>
+        <li><b>认识新鼠标</b><span>颜色、大小、叫声都在菜单栏的小脑袋里。按 <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>M</kbd> 随时换回箭头。</span></li>
+      </ol>
+      <div class="cta"><a class="go" href="Marmo-Mac.zip?v=2b201d39ab3b" download>下载 Mac 版</a><a class="pill big" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">看源代码</a></div>
+    </div>
     <div class="faq">
-      <details open><summary>会挡住点击吗？</summary><p>不会。它只是画在最上层，每一次点击、拖动和滚动都直接交给下面的应用。真正的点击位置是它脚前的小圆点。</p></details>
-      <details><summary>会偷看我在做什么吗？</summary><p>不会。它只看鼠标的位置和按键，不读键盘，不截屏，也不联网。代码全部公开，可以自己查。</p></details>
-      <details><summary>Windows 能用吗？</summary><p>桌面版暂时只有 Mac。网页版在电脑和手机的新版浏览器里都能玩。</p></details>
-      <details><summary>可以改成我自己的样子吗？</summary><p>可以。颜色、配饰和动作都是代码写的，采用 MIT 许可，随便改，随便用。</p></details>
+      <details name="faq" open><summary>会挡住点击吗？</summary><p>不会。它只是画在最上层，每一次点击、拖动和滚动都直接交给下面的应用。真正的点击位置是它脚前的小圆点。</p></details>
+      <details name="faq"><summary>会偷看我在做什么吗？</summary><p>不会。它只看鼠标的位置和按键，不读键盘，不截屏，也不联网。代码全部公开，可以自己查。</p></details>
+      <details name="faq"><summary>Windows 能用吗？</summary><p>桌面版暂时只有 Mac。网页版在电脑和手机的新版浏览器里都能玩。</p></details>
+      <details name="faq"><summary>可以改成我自己的样子吗？</summary><p>可以。颜色、配饰和动作都是代码写的，采用 MIT 许可，随便改，随便用。</p></details>
     </div>
   </div>
-  <div class="cta"><a class="go" href="Marmo-Mac.zip" download>下载 Mac 版</a><a class="pill big" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">看源代码</a></div>
 </section>
 </main>
 <footer><span>土拨鼠标 Marmo，免费开源，MIT 许可</span><a href="play.html">在线玩</a><a href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a></footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="joints.js?v=cf3bcdde" defer></script><script src="mesh.js?v=cf3bcdde" defer></script><script src="rig.js?v=cf3bcdde" defer></script><script src="view.js?v=cf3bcdde" defer></script><script src="site.js?v=cf3bcdde" defer></script>
+<script src="joints.js?v=b8823b2d" defer></script><script src="mesh.js?v=b8823b2d" defer></script><script src="rig.js?v=b8823b2d" defer></script><script src="view.js?v=b8823b2d" defer></script><script src="site.js?v=b8823b2d" defer></script>
 </body>
 </html>

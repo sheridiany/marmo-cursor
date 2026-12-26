@@ -14,7 +14,7 @@ function heroFrame(dt){
   const r=heroView.getBoundingClientRect(),px=Math.round(Math.min(1200,r.width*dpr))
   if(mouse){hero.gx=Kit.clamp((mouse[0]-r.left-r.width/2)/r.width*1.5,-1,1);hero.gy=Kit.clamp((r.top+r.height*.48-mouse[1])/r.height*1.4,-1,1)}
   Kit.advance(hero,dt,300);if(worn!==coat&&(hero.kind!=='dig'||hero.t>.95))worn=coat
-  Kit.draw(hero);hero.sounds.length=0;blit(heroView,large(Kit.matrices,{size:px,span:2.75,center:1.0,tilt:TILT,coat:worn,shadow:Kit.shade(hero,hero.c)}),px)
+  Kit.draw(hero);hero.sounds.length=0;$('#poster')?.remove();blit(heroView,large(Kit.matrices,{size:px,span:2.75,center:1.0,tilt:TILT,coat:worn,shadow:Kit.shade(hero,hero.c)}),px)
 }
 heroView.onpointerdown=()=>Kit.play(hero,'tap')
 
@@ -51,7 +51,7 @@ const moves=[['tap','拍爪','点左键'],['cute','撒娇','双击'],['dig','钻
 moves.forEach(([kind,label,how],i)=>{const wide=/scream|cute|dizzy|hop/.test(kind);const c=card($('.moves'),`<span class="pad"><canvas></canvas></span><b>${label}</b><small>${how}</small>`,{kind,live:true,yaw:kind==='dash'?-.95:kind==='sleep'?-.7:-.28,span:wide?3.6:3.1,center:wide?1.42:1.2,dirty:true});c.t=i*.37;c.b.onclick=()=>{Kit.play(hero,kind==='dash'?'hop':kind);if(!home)Kit.play(pet,kind==='dash'?'hop':kind)}})
 function choose(i){
   if(i!==coat){coat=i;conf.coat=i;try{localStorage.marmo=JSON.stringify(conf)}catch{};theme();Kit.play(hero,'dig');cards.forEach(c=>{if(c.coat===undefined)c.dirty=true})}
-  if(!home)Kit.play(pet,'cute');mark();install()
+  if(!home)Kit.play(pet,'cute');mark();install();choice.coat=keys[i];[...$('#pickCoat').children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i));show()
 }
 const mark=()=>cards.forEach(c=>c.coat!==undefined&&c.b.setAttribute('aria-pressed',c.coat===coat));mark();watch.observe(heroView)
 
@@ -84,5 +84,5 @@ function loop(t){
   for(const c of cards){if(!seen.has(c.b))continue;const moving=!calm&&(c.hot||c.live&&!easy);if(moving)c.t+=dt;if(moving||c.dirty)paint(c)}
   petFrame(dt)
 }
-if(calm){heroView.done=false;Object.assign(hero,{next:1e9})}else Kit.play(hero,'dig')
+if(calm){heroView.done=false;Object.assign(hero,{next:1e9})}else Kit.play(hero,'wave')
 requestAnimationFrame(loop)

@@ -35,8 +35,8 @@ main(){
 
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cd "$tmp"
   echo "正在下载土拨鼠标……"
-  curl -fL --progress-bar --retry 3 -O "$site/Marmo-Mac.zip"
   curl -fsSL --retry 3 -O "$site/Marmo-Mac.zip.sha256"
+  curl -fL --progress-bar --retry 3 -o Marmo-Mac.zip "$site/Marmo-Mac.zip?v=$(cut -c1-12 Marmo-Mac.zip.sha256)" # never an older cached copy
   shasum -a 256 -c Marmo-Mac.zip.sha256 >/dev/null 2>&1 || stop "文件没有下载完整，请再试一次。"
   ditto -x -k Marmo-Mac.zip .
   codesign --verify --deep Marmo.app || stop "应用文件已损坏，没有安装。"
