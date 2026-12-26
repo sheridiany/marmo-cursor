@@ -46,7 +46,7 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 或者自己贴一行：
 
 ```html
-<script src="https://marmo.oofy.si/marmo.js" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
+<script src="https://marmo.oofy.si/marmo.js?v=c808da5203c4" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
 ```
 
 玩法有三种：`follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面里。全部选项见 [`web/llms.txt`](web/llms.txt)。
