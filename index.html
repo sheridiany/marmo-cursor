@@ -12,85 +12,102 @@
 <meta property="og:url" content="https://marmo.oofy.si/">
 <link rel="canonical" href="https://marmo.oofy.si/">
 <link rel="alternate" type="text/plain" href="llms.txt" title="写给 AI Agent 的说明">
-<meta name="theme-color" content="#fff6d8">
+<meta name="theme-color" content="#f5f6f5">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="touch-icon.png">
-<link rel="preload" href="fonts/title.ttf" as="font" crossorigin>
-<link rel="stylesheet" href="site.css?v=b8823b2d">
+<link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui.css?v=c4788bd3">
+<link rel="stylesheet" href="site.css?v=c4788bd3">
+<script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.coat)document.documentElement.classList.add('other')}catch{}</script>
 </head>
 <body>
-<div class="bar"><header>
-  <a class="brand" href="./"><img src="icon-256.png" width="46" height="46" alt="">土拨鼠标</a>
-  <nav><a href="#coats">颜色</a><a href="#moves">动作</a><a href="#use">放进网站</a><a href="#get">安装</a><a class="pill" href="play.html">在线玩</a><a class="gh" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></nav>
-</header></div>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <a class="brand focus" href="./"><img src="icon-256.png" width="34" height="34" alt="">土拨鼠标</a>
+  <nav aria-label="页面导航"><a href="#moves">动作</a><a href="#use">放进网站</a><a href="play.html">试玩</a></nav>
+  <div class="ends"><a class="btn gh" data-variant="ghost" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg><use href="#i-github"/></svg><span>GitHub</span></a><a class="btn" href="#get">安装</a></div>
+</header>
+
 <main>
-<section class="hero">
+<section class="hero" aria-label="介绍">
   <div class="say">
     <h1>给你的鼠标<br>养一只土拨鼠</h1>
-    <p class="lead">它住在桌面上，代替鼠标箭头。<br>你走它跟，你点它拍，你歇着它就睡。</p>
-    <div class="cta"><a class="go" href="Marmo-Mac.zip?v=2b201d39ab3b" download>下载 Mac 版</a><a class="pill big" href="play.html">先在网页上玩</a></div>
-    <p class="fine">免费，开源，没有广告，不联网。<br>需要 Apple 芯片和 macOS 14 或更新版本。</p>
+    <p>它代替箭头，住在你的 Mac 桌面上。<br>你走它跟，你点它拍，你歇着它就睡。</p>
+    <div class="cta"><a class="btn go" data-size="xl" href="#get">安装到 Mac</a><a class="btn try" data-size="xl" data-variant="secondary" href="play.html">在网页上试玩</a></div>
   </div>
-  <div class="stage"><i class="rug"></i><img id="poster" src="hero.webp" alt="" width="900" height="900" fetchpriority="high"><script>try{if(JSON.parse(localStorage.marmo).coat)poster.remove()}catch{}</script><canvas id="hero" role="img" aria-label="会动的 3D 土拨鼠，点它会拍爪"></canvas></div>
-</section>
-
-<section id="coats">
-  <h2>八只，都等着认领</h2>
-  <p class="sub">每只都有自己的小配饰。点一只，它会钻个洞换过来。</p>
-  <div class="coats" role="group" aria-label="选择颜色"></div>
+  <div class="show"><img id="poster" src="hero.webp" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 土拨鼠，点它会拍爪"></canvas></div>
+  <div class="tray"><span id="coatName" aria-live="polite">柠檬</span><div class="coats" id="coats" role="group" aria-label="选择颜色"></div></div>
 </section>
 
 <section id="moves">
-  <h2>你动一下，它就应一下</h2>
-  <p class="sub"><span class="fine-only">现在就可以拿这个页面试。连点七下，后果自负。</span><span class="touch-only">点一个，看它表演。装到 Mac 上，它会跟着鼠标自己来。</span></p>
-  <div class="moves"></div>
+  <div class="head"><h2>你动一下，它就应一下</h2><p><span class="fine-only">整个页面都是它的地盘，现在就可以用你的鼠标试。</span><span class="touch-only">点一个动作，看它表演。</span></p></div>
+  <div class="demo">
+    <div class="acts" role="group" aria-label="动作"></div>
+    <div class="screen"><canvas id="demo" role="img" aria-label="动作演示"></canvas><p id="note" aria-live="polite"></p></div>
+  </div>
 </section>
 
-<section id="use">
-  <h2>放进你的网站</h2>
-  <p class="sub">挑好样子，复制一段话，剩下的交给你的 Agent。</p>
-  <div class="use">
-    <div class="pick">
-      <div class="opt" role="group" aria-label="颜色"><b>颜色</b><div class="chips" id="pickCoat"></div></div>
-      <div class="opt" role="group" aria-label="大小"><b>大小</b><div class="chips" id="pickSize"></div></div>
-      <div class="opt" role="group" aria-label="玩法"><b>玩法</b><div class="chips" id="pickMode"></div></div>
-      <div class="out">
-        <div class="tabs" role="group" aria-label="接入方式"><button type="button" data-out="agent" aria-pressed="true">交给 Agent</button><button type="button" data-out="code" aria-pressed="false">自己贴代码</button></div>
-        <pre id="snippet" tabindex="0"></pre>
-        <button type="button" class="go copy" data-copy="snippet">复制</button>
-      </div>
-    </div>
-    <div class="browser"><i></i><iframe id="try" title="接入效果预览" loading="lazy" src="try.html"></iframe></div>
-  </div>
+<section class="facts" aria-label="放心用">
+  <div><h3>点击照常</h3><p>它只画在最上层。每一次点击、拖动和滚动，都直接交给下面的应用。</p></div>
+  <div><h3>不看，也不传</h3><p>它只知道鼠标在哪、按了哪个键。不读键盘，不截屏，不联网。</p></div>
+  <div><h3>随时换回箭头</h3><p>按 <kbd class="kbd">⌃</kbd> <kbd class="kbd">⌥</kbd> <kbd class="kbd">⌘</kbd> <kbd class="kbd">M</kbd>，箭头马上回来，再按一次它又出现。</p></div>
 </section>
 
 <section id="get">
-  <h2>装到我的电脑上</h2>
-  <p class="sub">打开“终端”，粘贴一行命令。或者把下面那句话发给你的 Agent。</p>
-  <div class="ask"><b>一行命令</b><pre id="command" tabindex="0"></pre><button type="button" class="pill copy" data-copy="command">复制</button></div>
-  <div class="ask"><b>交给 Agent</b><pre id="install" tabindex="0"></pre><button type="button" class="pill copy" data-copy="install">复制</button></div>
-  <div class="get">
-    <div class="self">
-      <h3>想自己下载也行</h3>
-      <ol>
-        <li><b>下载并解压</b><span>把 Marmo 拖进“应用程序”文件夹。</span></li>
-        <li><b>打开它</b><span>第一次会被系统拦下，因为没有付费的苹果签名。到“系统设置 → 隐私与安全性”，点“仍要打开”。</span></li>
-        <li><b>认识新鼠标</b><span>颜色、大小、叫声都在菜单栏的小脑袋里。按 <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>M</kbd> 随时换回箭头。</span></li>
-      </ol>
-      <div class="cta"><a class="go" href="Marmo-Mac.zip?v=2b201d39ab3b" download>下载 Mac 版</a><a class="pill big" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">看源代码</a></div>
-    </div>
-    <div class="faq">
-      <details name="faq" open><summary>会挡住点击吗？</summary><p>不会。它只是画在最上层，每一次点击、拖动和滚动都直接交给下面的应用。真正的点击位置是它脚前的小圆点。</p></details>
-      <details name="faq"><summary>会偷看我在做什么吗？</summary><p>不会。它只看鼠标的位置和按键，不读键盘，不截屏，也不联网。代码全部公开，可以自己查。</p></details>
-      <details name="faq"><summary>Windows 能用吗？</summary><p>桌面版暂时只有 Mac。网页版在电脑和手机的新版浏览器里都能玩。</p></details>
-      <details name="faq"><summary>可以改成我自己的样子吗？</summary><p>可以。颜色、配饰和动作都是代码写的，采用 MIT 许可，随便改，随便用。</p></details>
+  <canvas id="peek" aria-hidden="true"></canvas>
+  <div class="panel">
+    <div class="intro"><h2>装进你的 Mac</h2><p>免费，开源，MIT 许可。</p><ul><li>Apple 芯片的 Mac</li><li>macOS 14 或更新</li><li>安装包 3.2 MB</li></ul></div>
+    <div class="tabs box" id="install">
+      <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">自己下载</button></div>
+      <div role="tabpanel" id="p1" aria-labelledby="t1"><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
+      <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="line"><pre id="ask" tabindex="0"></pre><button type="button" class="btn copy" data-copy="ask"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>发给 Claude Code、Codex 这类能操作电脑的 Agent，它会照着说明装好，装之前先问你。</p></div>
+      <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol><li>解压，把 Marmo 拖进“应用程序”。</li><li>打开它。第一次会被系统拦下，因为没有付费的苹果签名。</li><li>到“系统设置 → 隐私与安全性”，点“仍要打开”。</li></ol><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=2b201d39ab3b" download><svg><use href="#i-down"/></svg>下载 Mac 版</a></div>
     </div>
   </div>
 </section>
+
+<section id="use">
+  <div class="head"><h2>也可以住进你的网站</h2><p>挑好样子，把一段话发给 Agent，或者自己贴一行代码。</p></div>
+  <div class="studio">
+    <div class="browser"><div class="chrome" aria-hidden="true"><i></i><span>your-site.com</span></div><iframe id="try" title="接入效果预览" loading="lazy" src="try.html"></iframe></div>
+    <div class="pick">
+      <div class="opt" role="group" aria-label="颜色"><b>颜色</b><div class="dots" id="pickCoat"></div></div>
+      <div class="opt" role="group" aria-label="大小"><b>大小</b><div class="seg" id="pickSize"></div></div>
+      <div class="opt" role="group" aria-label="玩法"><b>玩法</b><div class="seg" id="pickMode"></div></div>
+      <div class="tabs out" id="out">
+        <div class="seg" role="tablist" aria-label="接入方式"><button type="button" role="tab" id="u1" aria-controls="q1" aria-selected="true">交给 Agent</button><button type="button" role="tab" id="u2" aria-controls="q2" aria-selected="false" tabindex="-1">贴代码</button></div>
+        <div role="tabpanel" id="q1" aria-labelledby="u1"><pre id="snippet" tabindex="0"></pre><button type="button" class="btn copy" data-copy="snippet"><svg><use href="#i-copy"/></svg><span>复制</span></button></div>
+        <div role="tabpanel" id="q2" aria-labelledby="u2" hidden><pre id="code" tabindex="0"></pre><button type="button" class="btn copy" data-copy="code"><svg><use href="#i-copy"/></svg><span>复制</span></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <h2>常见问题</h2>
+  <div class="accordion">
+    <details name="faq"><summary>为什么系统会拦下它？<svg><use href="#i-more"/></svg></summary><p>苹果会拦下没有付费签名的应用。Marmo 是免费项目，没有买这个签名。代码全部公开，可以自己查，也可以自己编译。</p></details>
+    <details name="faq"><summary>Windows 能用吗？<svg><use href="#i-more"/></svg></summary><p>桌面版只有 Mac。网页版在电脑和手机的新版浏览器里都能玩。</p></details>
+    <details name="faq"><summary>能改成我自己的样子吗？<svg><use href="#i-more"/></svg></summary><p>能。颜色、配饰和动作都是代码写的，采用 MIT 许可，随便改，随便用。</p></details>
+    <details name="faq"><summary>怎么卸载？<svg><use href="#i-more"/></svg></summary><p>在终端运行 <code>curl -fsSL https://marmo.oofy.si/i | sh -s uninstall</code>。或者从菜单栏退出，再把 Marmo 拖进废纸篓。</p></details>
+  </div>
+</section>
 </main>
-<footer><span>土拨鼠标 Marmo，免费开源，MIT 许可</span><a href="play.html">在线玩</a><a href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a></footer>
+
+<footer>
+  <canvas id="nap" aria-hidden="true"></canvas>
+  <p class="bye">它睡着了。</p>
+  <nav aria-label="页脚"><a href="play.html">试玩</a><a href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a><span>MIT 许可</span></nav>
+</footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="joints.js?v=b8823b2d" defer></script><script src="mesh.js?v=b8823b2d" defer></script><script src="rig.js?v=b8823b2d" defer></script><script src="view.js?v=b8823b2d" defer></script><script src="site.js?v=b8823b2d" defer></script>
+<script src="ui.js?v=c4788bd3" defer></script><script src="joints.js?v=c4788bd3" defer></script><script src="mesh.js?v=c4788bd3" defer></script><script src="rig.js?v=c4788bd3" defer></script><script src="view.js?v=c4788bd3" defer></script><script src="site.js?v=c4788bd3" defer></script>
 </body>
 </html>

@@ -9,7 +9,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="touch-icon.png">
-<link rel="stylesheet" href="play.css?v=b8823b2d">
+<link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui.css?v=c4788bd3">
+<link rel="stylesheet" href="play.css?v=c4788bd3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -18,46 +20,49 @@
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3.4"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
 <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
-<symbol id="i-mac" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 </defs></svg>
 <main id="room" aria-label="移动鼠标，土拨鼠会跟过来">
+  <div class="sky" aria-hidden="true"><i class="orb"></i><i class="stars"></i></div>
+  <svg id="clouds" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><path id="cloud" d="M30 60a28 28 0 0 1 8-55 42 42 0 0 1 78-6 32 32 0 0 1 42 30 16 16 0 0 1-4 31z"/></defs><g fill="var(--cloud)"><use href="#cloud" x="240" y="190" opacity=".9"/><use href="#cloud" x="1130" y="150" opacity=".75"/><use href="#cloud" x="730" y="245" opacity=".5"/></g></svg>
   <svg id="hills" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d="M0 470Q210 330 460 425T930 380T1600 440V900H0Z" fill="#c9eca0"/>
-    <path d="M0 560Q330 440 720 520T1600 490V900H0Z" fill="#aee07f"/>
-    <path d="M0 620Q500 545 960 590T1600 570V900H0Z" fill="#92d264"/>
-    <g fill="none" stroke="#6fb548" stroke-width="5" stroke-linecap="round"><path d="M170 700l-7-15m7 15 2-19m-2 19 10-13M1390 675l-7-15m7 15 2-19m-2 19 10-13M420 815l-7-15m7 15 2-19m-2 19 10-13M1180 800l-7-15m7 15 2-19m-2 19 10-13M690 660l-6-12m6 12 2-15m-2 15 8-10"/></g>
-    <g><g fill="#fffdf4"><circle cx="292" cy="650" r="6"/><circle cx="303" cy="657" r="6"/><circle cx="299" cy="669" r="6"/><circle cx="286" cy="669" r="6"/><circle cx="282" cy="657" r="6"/><circle cx="1262" cy="722" r="6"/><circle cx="1273" cy="729" r="6"/><circle cx="1269" cy="741" r="6"/><circle cx="1256" cy="741" r="6"/><circle cx="1252" cy="729" r="6"/></g><circle cx="292" cy="661" r="5" fill="#f3b73f"/><circle cx="1262" cy="733" r="5" fill="#f3b73f"/></g>
+    <path d="M0 470Q210 330 460 425T930 380T1600 440V1300H0Z" fill="var(--h1)"/>
+    <path d="M0 560Q330 440 720 520T1600 490V1300H0Z" fill="var(--h2)"/>
+    <g><path d="M0 620Q500 545 960 590T1600 570V1300H0Z" fill="var(--h3)"/>
+    <g fill="none" stroke="var(--tuft)" stroke-width="5" stroke-linecap="round"><path d="M170 700l-7-15m7 15 2-19m-2 19 10-13M1390 675l-7-15m7 15 2-19m-2 19 10-13M420 760l-7-15m7 15 2-19m-2 19 10-13M690 660l-6-12m6 12 2-15m-2 15 8-10"/></g>
+    <g id="blooms"><g fill="var(--petal)"><circle cx="292" cy="650" r="6"/><circle cx="303" cy="657" r="6"/><circle cx="299" cy="669" r="6"/><circle cx="286" cy="669" r="6"/><circle cx="282" cy="657" r="6"/><circle cx="1262" cy="692" r="6"/><circle cx="1273" cy="699" r="6"/><circle cx="1269" cy="711" r="6"/><circle cx="1256" cy="711" r="6"/><circle cx="1252" cy="699" r="6"/></g><circle cx="292" cy="661" r="5" fill="#f3b73f"/><circle cx="1262" cy="703" r="5" fill="#f3b73f"/></g></g>
   </svg>
-  <svg id="clouds" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><path id="cloud" d="M30 60a28 28 0 0 1 8-55 42 42 0 0 1 78-6 32 32 0 0 1 42 30 16 16 0 0 1-4 31z"/></defs><g fill="#fffdf5"><use href="#cloud" x="240" y="170" opacity=".85"/><use href="#cloud" x="1130" y="130" opacity=".7"/><use href="#cloud" x="730" y="225" opacity=".5"/></g></svg>
+  <div id="air" aria-hidden="true"></div>
   <canvas id="stage"></canvas>
-  <button id="cookie" title="丢一块饼干" aria-label="丢一块饼干"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
-  <p id="tip"><span class="fine-only">左键拍爪 · 右键钻洞 · 滚轮蹦跳 · 连点 7 下试试</span><span class="touch-only">点它拍爪 · 拖着它跑 · 连点 7 下试试</span></p>
+  <button id="cookie" aria-label="丢一块饼干"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
+  <p id="tip"><span class="fine-only">左键拍爪，右键钻洞，滚轮蹦跳。连点七下试试。</span><span class="touch-only">点它拍爪，拖着它跑。连点七下试试。</span></p>
 </main>
 <header>
-  <h1><a href="./"><img src="icon-256.png" width="40" height="40" alt="">土拨鼠标 <span>Marmo</span></a></h1>
-  <div id="coats" role="group" aria-label="毛色"></div>
-  <nav>
-    <button id="sound" title="叫声" aria-label="叫声" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
-    <button id="pause" title="暂停（空格）" aria-label="暂停" aria-pressed="false"><svg><use href="#i-pause"/></svg></button>
-    <button id="open" title="3D 图鉴" aria-label="3D 图鉴"><svg><use href="#i-cube"/></svg></button>
-    <a id="mac" href="Marmo-Mac.zip?v=2b201d39ab3b" download><svg><use href="#i-mac"/></svg>Mac 版</a>
-    <a class="gh" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <h1><a class="focus" href="./" aria-label="土拨鼠标，回首页"><svg><use href="#i-back"/></svg>土拨鼠标</a></h1>
+  <div class="who"><div id="coats" role="group" aria-label="毛色和场景"></div><p id="place" aria-live="polite"></p></div>
+  <nav aria-label="工具">
+    <div class="tools">
+      <button id="sound" class="btn" data-variant="ghost" data-size="icon-lg" data-side="bottom" data-tooltip="叫声" aria-label="叫声" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+      <button id="pause" class="btn" data-variant="ghost" data-size="icon-lg" data-side="bottom" data-tooltip="暂停 · 空格" aria-label="暂停" aria-pressed="false"><svg><use href="#i-pause"/></svg></button>
+      <button id="open" class="btn" data-variant="ghost" data-size="icon-lg" data-side="bottom" data-tooltip="3D 图鉴" aria-label="3D 图鉴"><svg><use href="#i-cube"/></svg></button>
+    </div>
+    <a id="mac" class="btn" href="./#get">安装到 Mac</a>
   </nav>
 </header>
 <footer id="dock" role="group" aria-label="动作"></footer>
-<dialog id="sheet" aria-label="3D 图鉴">
-  <button id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
-  <canvas id="orbit" width="900" height="900" aria-label="拖动旋转"></canvas>
+<dialog id="sheet" class="dialog" aria-labelledby="title"><div>
+  <button id="close" class="focus" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+  <div class="turn"><canvas id="orbit" width="900" height="900" aria-label="拖动旋转"></canvas><span class="hint">拖动旋转</span></div>
   <section>
     <h2 id="title">跟随</h2>
-    <div class="row" id="angles"><button data-yaw="0">正面</button><button data-yaw="-1.57">侧面</button><button data-yaw="3.14">背面</button></div>
-    <div class="row" id="rates"><button data-rate=".25">0.25×</button><button data-rate=".5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button></div>
-    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="动作进度">
-    <label><input id="bones" type="checkbox"> 显示骨骼</label>
+    <div class="opt"><span>角度</span><div class="seg" id="angles"><button type="button" data-yaw="0">正面</button><button type="button" data-yaw="-1.57">侧面</button><button type="button" data-yaw="3.14">背面</button></div></div>
+    <div class="opt"><span>速度</span><div class="seg" id="rates"><button type="button" data-rate=".25">0.25×</button><button type="button" data-rate=".5">0.5×</button><button type="button" data-rate="1" aria-pressed="true">1×</button></div></div>
+    <div class="opt"><label for="bones">显示骨骼</label><input id="bones" class="input" type="checkbox" role="switch"></div>
+    <input id="seek" class="input" type="range" min="0" max="1000" value="0" aria-label="动作进度">
     <div id="clips"></div>
   </section>
-</dialog>
-<script src="joints.js?v=b8823b2d"></script><script src="mesh.js?v=b8823b2d"></script><script src="rig.js?v=b8823b2d"></script><script src="view.js?v=b8823b2d"></script><script src="room.js?v=b8823b2d"></script>
+</div></dialog>
+<script src="joints.js?v=c4788bd3"></script><script src="mesh.js?v=c4788bd3"></script><script src="rig.js?v=c4788bd3"></script><script src="view.js?v=c4788bd3"></script><script src="room.js?v=c4788bd3"></script>
 </body>
 </html>
