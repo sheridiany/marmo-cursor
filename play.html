@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>在线玩 · 土拨鼠标 Marmo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="touch-icon.png">
+<link rel="stylesheet" href="play.css?v=03fff891">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9q3 3 0 6M18 6q6 6 0 12"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3.4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-mac" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<main id="room" aria-label="移动鼠标，土拨鼠会跟过来">
+  <svg id="hills" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 470Q210 330 460 425T930 380T1600 440V900H0Z" fill="#c9eca0"/>
+    <path d="M0 560Q330 440 720 520T1600 490V900H0Z" fill="#aee07f"/>
+    <path d="M0 620Q500 545 960 590T1600 570V900H0Z" fill="#92d264"/>
+    <g fill="none" stroke="#6fb548" stroke-width="5" stroke-linecap="round"><path d="M170 700l-7-15m7 15 2-19m-2 19 10-13M1390 675l-7-15m7 15 2-19m-2 19 10-13M420 815l-7-15m7 15 2-19m-2 19 10-13M1180 800l-7-15m7 15 2-19m-2 19 10-13M690 660l-6-12m6 12 2-15m-2 15 8-10"/></g>
+    <g><g fill="#fffdf4"><circle cx="292" cy="650" r="6"/><circle cx="303" cy="657" r="6"/><circle cx="299" cy="669" r="6"/><circle cx="286" cy="669" r="6"/><circle cx="282" cy="657" r="6"/><circle cx="1262" cy="722" r="6"/><circle cx="1273" cy="729" r="6"/><circle cx="1269" cy="741" r="6"/><circle cx="1256" cy="741" r="6"/><circle cx="1252" cy="729" r="6"/></g><circle cx="292" cy="661" r="5" fill="#f3b73f"/><circle cx="1262" cy="733" r="5" fill="#f3b73f"/></g>
+  </svg>
+  <canvas id="stage"></canvas>
+  <button id="cookie" aria-label="丢一块饼干"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
+  <p id="tip">左键拍爪 · 右键钻洞 · 滚轮蹦跳 · 连点 7 下试试</p>
+</main>
+<header>
+  <h1><a href="./">土拨鼠标 <span>Marmo</span></a></h1>
+  <div id="coats" role="group" aria-label="毛色"></div>
+  <nav>
+    <button id="sound" aria-label="叫声" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+    <button id="pause" aria-label="暂停" aria-pressed="false"><svg><use href="#i-pause"/></svg></button>
+    <button id="open" aria-label="3D 图鉴"><svg><use href="#i-cube"/></svg></button>
+    <a id="mac" href="Marmo-Mac.zip" download><svg><use href="#i-mac"/></svg>Mac 版</a>
+    <a class="gh" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </nav>
+</header>
+<footer id="dock" role="group" aria-label="动作"></footer>
+<dialog id="sheet" aria-label="3D 图鉴">
+  <button id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+  <canvas id="orbit" width="900" height="900" aria-label="拖动旋转"></canvas>
+  <section>
+    <h2 id="title">跟随</h2>
+    <div class="row" id="angles"><button data-yaw="0">正面</button><button data-yaw="-1.57">侧面</button><button data-yaw="3.14">背面</button></div>
+    <div class="row" id="rates"><button data-rate=".25">0.25×</button><button data-rate=".5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="动作进度">
+    <label><input id="bones" type="checkbox"> 显示骨骼</label>
+    <div id="clips"></div>
+  </section>
+</dialog>
+<script src="joints.js?v=03fff891"></script><script src="mesh.js?v=03fff891"></script><script src="rig.js?v=03fff891"></script><script src="view.js?v=03fff891"></script><script src="room.js?v=03fff891"></script>
+</body>
+</html>
