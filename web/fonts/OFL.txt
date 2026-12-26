@@ -1,4 +1,5 @@
-Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+marmo.woff2 is a subset of Resource Han Rounded CN Heavy (https://github.com/CyanoHao/Resource-Han-Rounded)
+Copyright © 2018—2019 Cyano Hao. Portions © 2014, 2015, 2018 Adobe (http://www.adobe.com/).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

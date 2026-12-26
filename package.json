@@ -10,7 +10,15 @@
     "bake": "node scripts/bake.cjs && node scripts/icons.cjs && node scripts/favicon.cjs && node scripts/hero.cjs",
     "test": "node tests/motion.cjs && node tests/web.cjs && node tests/embed.cjs && node tests/site.cjs && bash tests/install.sh",
     "app": "bash scripts/build.sh",
+    "ui": "bash scripts/ui.sh",
     "site": "node scripts/glb.cjs dist/Marmo.glb && bash scripts/site.sh"
   },
-  "devDependencies": { "gltf-validator": "^2.0.0-dev.3.10", "playwright-core": "^1.50.0" }
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "basecoat-css": "^1.5.2",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "playwright-core": "^1.50.0",
+    "purgecss": "^9.1.0",
+    "tailwindcss": "^4.3.5"
+  }
 }

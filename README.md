@@ -49,6 +49,7 @@ curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 | `web/rig.js` | 全部动作：通道、弹簧、骨骼解算。网页和桌面用同一份 |
 | `web/view.js`、`mac/Marmo.metal` | 渲染：贴纸描边、地面阴影 |
 | `web/index.html`、`web/play.html` | 官网、模拟页 |
+| `ui/ui.css` | 界面组件和颜色，用 `scripts/ui.sh` 生成 `web/ui.css` |
 | `web/embed.js`、`web/llms.txt` | 给别的网站用的 `marmo.js`；写给 Agent 的说明，网址 `/ai` |
 | `web/i` | 一行命令的安装脚本，网址 `/i` |
 | `mac/` | 桌面版，Swift + Metal |
@@ -69,4 +70,4 @@ npm test
 
 桌面版用了一个系统未公开的接口在后台隐藏箭头（见 `mac/Cursor.swift`）。接口不可用时会自动保留系统箭头。
 
-标题字体是站酷快乐体的子集，采用 SIL Open Font License 1.1。
+标题字体是资源圆体 CN Heavy 的子集，采用 SIL Open Font License 1.1。界面组件来自 [Basecoat](https://basecoatui.com)（MIT）。

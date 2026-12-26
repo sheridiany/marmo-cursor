@@ -15,10 +15,10 @@ try{
  for(const k of await p.evaluate(()=>dock)){await p.click(`#dock [data-k=${k}]`);const got=await kind();if(got!==k)check('dock '+k,false,got)}
  check('all dock buttons',true);await p.evaluate(()=>Kit.play(pet,'startle'));await settle()
  await p.click('#cookie');await p.waitForFunction(()=>pet.kind==='munch',null,{timeout:3000});check('cookie is caught and eaten',true);await wait(700);await shot('cookie');await settle()
- for(let i=0;i<4;i++){await p.locator('#coats button').nth(i).click();if(await p.evaluate(()=>conf.coat)!==i)check('coat '+i,false)}
- check('four coats',true);await shot('coat');await p.locator('#coats button').first().click()
+ for(let i=0;i<4;i++){await p.locator('#coats button').nth(i).click();if(!await p.waitForFunction(i=>conf.coat===i&&document.documentElement.dataset.world===String(i),i,{timeout:1500}).then(()=>1,()=>0))check('coat '+i,false)}
+ check('four coats, four worlds',await p.evaluate(()=>document.documentElement.dataset.world)==='3');await p.keyboard.press('2');check('number keys play moves',await kind()==='scream');await settle();await shot('coat');await p.locator('#coats button').first().click()
  await p.click('#pause');const t=await p.evaluate(()=>pet.T);await wait(200);check('pause freezes',await p.evaluate(()=>pet.T)===t);await p.click('#pause')
- await p.click('#open');await p.click('#clips [data-k=dash]');await wait(300);check('3D view opens',await p.evaluate(()=>$('sheet').open&&view.kind==='dash'));await p.click('#close')
+ await p.click('#open');await p.click('#clips [data-k=dash]');await wait(300);check('3D view opens',await p.evaluate(()=>$('sheet').open&&view.kind==='dash'&&getComputedStyle($('title')).color!=='rgb(255, 255, 255)'&&$('sheet').firstElementChild.clientWidth>800));await p.click('#close')
  const fps=await p.evaluate(()=>new Promise(r=>{const d=[];let l=performance.now(),e=l+3000,i=0;const f=t=>{d.push(t-l);l=t;Kit.aim(pet,640+400*Math.sin(t/400),600);t<e?requestAnimationFrame(f):r(d.slice(2).sort((a,b)=>a-b))};requestAnimationFrame(f)}))
  console.log('     frames',fps.length,'median ms',fps[fps.length>>1].toFixed(1),'p99 ms',fps[Math.floor(fps.length*.99)].toFixed(1));
  await p.setViewportSize({width:390,height:844});await wait(500);check('phone width has no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('all coats are on screen',await p.evaluate(()=>[...document.querySelectorAll('#coats button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})));check('stays on screen after shrinking',await p.evaluate(()=>pet.x>0&&pet.x<innerWidth&&pet.y<innerHeight));await shot('phone')

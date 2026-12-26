@@ -20,11 +20,22 @@ function portrait(cv,kind,opt={}){
 }
 const look=k=>/hop|scream|cute/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c}
-MarmoRig.names.forEach((name,i)=>{const b=button($('coats'),'',()=>{conf.coat=i;save();theme();refresh();act('wave')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
-for(const k of dock){const b=button($('dock'),'',()=>act(k));b.dataset.k=k;b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,k,look(k));hot=null};b.append(canvas(200,172),labels[k])}
+MarmoRig.names.forEach((name,i)=>{const b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{conf.coat=i;theme();save();refresh()});act('wave')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
+for(const k of dock){const b=button($('dock'),'',()=>act(k));b.dataset.k=k;b.title=dock.indexOf(k)<9?'按 '+(dock.indexOf(k)+1):'按 0';b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,k,look(k));hot=null};b.append(canvas(200,172),labels[k])}
 for(const k of all){const b=button($('clips'),labels[k],()=>{view.kind=k;view.u=0;view.hold=false;refreshView()});b.dataset.k=k}
-const theme=()=>document.documentElement.style.setProperty('--fur','#'+MarmoRig.palettes[conf.coat][0])
+// Every coat has a world of its own: sky, hills and what is in the air.
+const worlds=[['正午的草甸','cloud'],['黄昏的沙丘','sun'],['早春的坡地','petal'],['下雪天','snow'],['有萤火虫的夜里','fly'],['樱花开了','petal'],['秋天的山','leaf'],['云的上面','cloud']]
+function theme(){
+  const root=document.documentElement,[place,air]=worlds[conf.coat];conf.fur='#'+MarmoRig.palettes[conf.coat][0];conf.stage=MarmoRig.bg[conf.coat]
+  root.style.setProperty('--fur',conf.fur);root.dataset.world=conf.coat;$('place').textContent=place;$('air').className=air;$('air').replaceChildren()
+  if(/petal|snow|fly|leaf/.test(air))for(let i=0;i<26;i++){const e=document.createElement('i'),r=n=>(i*n%97)/97;e.style.cssText=`left:${r(37)*100}%;top:${r(53)*100}%;--s:${.6+r(29)*.9};--d:${9+r(61)*9}s;--w:${r(71)*-18}s`;$('air').append(e)}
+}
 theme()
+// The new world opens as a circle from the coat that was picked.
+function travel(from,change){
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return change()
+  const r=from.getBoundingClientRect(),s=document.documentElement.style;s.setProperty('--x',r.x+r.width/2+'px');s.setProperty('--y',r.y+r.height/2+'px');document.startViewTransition(change)
+}
 function refresh(){[...$('coats').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===conf.coat));for(const b of $('dock').children)portrait(b.firstChild,b.dataset.k,look(b.dataset.k))
   $('sound').setAttribute('aria-pressed',conf.sound);$('sound').querySelector('use').setAttribute('href',conf.sound?'#i-sound':'#i-mute')}
 function act(k){if(paused)pause();Kit.play(pet,k);pet.auto=false}
@@ -40,7 +51,7 @@ room.onpointerdown=e=>{
 }
 room.oncontextmenu=e=>e.preventDefault()
 let wheel=0;room.onwheel=()=>{const t=performance.now();if(!paused&&t-wheel>1000&&!['dig','scream'].includes(pet.kind)){wheel=t;act('hop')}}
-addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();pause()}})
+addEventListener('keydown',e=>{if($('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'&&e.target===document.body){e.preventDefault();pause()}if(/^\d$/.test(e.key))act(dock[(+e.key+9)%10])})
 // Throw the cookie: he runs over and eats it.
 $('cookie').onclick=()=>{if(toss||paused)return;const c=$('cookie'),x=c.offsetLeft+30,y=c.offsetTop+30,to=x>w/2?w*.27:w*.73;toss={x,y,to,ty:h*.66,t:0};go(to,h*.66)}
 function fly(dt){
@@ -71,7 +82,7 @@ $('orbit').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);grab=[e.cli
 $('orbit').onpointermove=e=>{if(grab){view.yaw+=(e.clientX-grab[0])*.012;view.tilt=clamp(view.tilt+(e.clientY-grab[1])*.01,-.2,1.3);grab=[e.clientX,e.clientY]}}
 $('orbit').onlostpointercapture=()=>grab=null
 function inspect(dt){
-  const n=Kit.clip(view.kind).length/60;if(!view.hold){view.u=(view.u+dt*view.rate/n)%1;$('seek').value=view.u*1000}$('seek').style.setProperty('--at',view.u*100+'%')
+  const n=Kit.clip(view.kind).length/60;if(!view.hold){view.u=(view.u+dt*view.rate/n)%1;$('seek').value=view.u*1000}$('seek').style.setProperty('--slider-value',view.u*100+'%')
   for(const b of $('angles').children)b.setAttribute('aria-pressed',Math.abs(view.yaw-b.dataset.yaw)<.01)
   const p=Kit.sample(view.kind,view.u,view.yaw),c=draw(Kit.matrices,{size:900,span:3.1,center:1.0,tilt:view.tilt,coat:conf.coat});orbit.clearRect(0,0,900,900);orbit.globalAlpha=$('bones').checked?.5:1;orbit.drawImage(c,0,0);orbit.globalAlpha=1
   if($('bones').checked){
