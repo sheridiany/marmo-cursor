@@ -17,8 +17,9 @@ main(){
     '') ;;
     penguin) coat=0;; penguin-mint) coat=1;; penguin-berry) coat=2;; penguin-night) coat=3;;
     corgi) coat=4;; corgi-cocoa) coat=5;; corgi-cream) coat=6;; corgi-slate) coat=7;;
+    lemon) coat=8;; peach) coat=9;; mint) coat=10;; sky) coat=11;; grape) coat=12;; berry) coat=13;; orange) coat=14;; milk) coat=15;;
     uninstall) ;;
-    *) stop "不认识“$1”。伙伴和配色可选 penguin penguin-mint penguin-berry penguin-night corgi corgi-cocoa corgi-cream corgi-slate，卸载用 uninstall。";;
+    *) stop "不认识“$1”。伙伴和配色可选 penguin penguin-mint penguin-berry penguin-night corgi corgi-cocoa corgi-cream corgi-slate lemon peach mint sky grape berry orange milk，卸载用 uninstall。";;
   esac
   [ "$(uname -s)" = Darwin ] || stop "桌面版只支持 Mac。网页版：$site/play.html"
   [ -w "$apps" ] || apps="$HOME/Applications"

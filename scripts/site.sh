@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 rm -rf site; mkdir -p site/fonts
 node scripts/embed.cjs
-cp web/{joints,mesh,corgi,rig,view,room,site,ui,embed,marmo}.js web/{site,play,ui}.css web/{index,play,try,404}.html web/hero.webp web/llms.txt web/i web/*.wav web/favicon.svg web/favicon-32.png web/touch-icon.png web/icon-256.png web/icon.png web/og.png site/
+cp web/{joints,mesh,corgi,marmot,rig,view,room,site,ui,embed,marmo}.js web/{site,play,ui}.css web/{index,play,try,404}.html web/hero.webp web/llms.txt web/i web/*.wav web/favicon.svg web/favicon-32.png web/touch-icon.png web/icon-256.png web/icon.png web/og.png site/
 cp web/fonts/{marmo.woff2,OFL.txt} site/fonts/; cp dist/Marmo-Mac.zip dist/Marmo.glb site/
 cp dist/Marmo.glb site/penguin.glb
 node -e 'require("./web/mesh.js");MarmoRig.keys.slice(1).forEach((key,i)=>require("child_process").execFileSync(process.execPath,["scripts/glb.cjs","site/"+key+".glb",String(i+1)]))'

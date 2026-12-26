@@ -7,7 +7,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let coat=marmot.coat
         let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
         return actions.map { item in
-            let key=item.0=="scream" ? "trick":item.0
+            let key=coat<8 && item.0=="scream" ? "trick":item.0
             return (key,marmot.script.evaluateScript("Kit.label('\(key)',\(coat))")?.toString() ?? item.1)
         }
     }
@@ -29,7 +29,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     func applicationDidFinishLaunching(_ n:Notification) {
         prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"naps":true,"keys":true,"mic":true])
         if !testing {
-            let saved=prefs.object(forKey:"companion") as? Int ?? (prefs.integer(forKey:"coat")==9 ? 4:0)
+            let saved=prefs.object(forKey:"companion") as? Int ?? (prefs.integer(forKey:"coat")==9 ? 4:8+min(7,max(0,prefs.integer(forKey:"coat"))))
             marmot.coat=marmot.names.indices.contains(saved) ? saved:0;size=min(3,max(0,prefs.integer(forKey:"size")))
             keys=prefs.bool(forKey:"keys");mic=prefs.bool(forKey:"mic")
             sound=prefs.bool(forKey:"sound");replace=prefs.bool(forKey:"replace");naps=prefs.bool(forKey:"naps")

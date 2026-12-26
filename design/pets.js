@@ -11,6 +11,7 @@ function dressed(model,looks){
       return p
     })}
 }
+const marmot=require('./character.js')
 module.exports=[
   dressed(require('./pets/penguin'),[
     ['penguin','冰蓝','#89c9ff','8db7ea','ffd24d','4a6fae'],
@@ -23,5 +24,7 @@ module.exports=[
     ['corgi-cocoa','可可','#e6ad92','96583e','ffbb34','673322','ffebcf','351f1e'],
     ['corgi-cream','奶油','#f7d681','ffdb93','538eea','9a532c','fffdf4'],
     ['corgi-slate','烟灰','#97b3d5','596780','ff6d64','303443','fff4df','262130']
-  ])
+  ]),
+  {...marmot,key:'marmot',label:'土拨鼠',keys:['lemon','peach','mint','sky','grape','berry','orange','milk'],
+    names:marmot.names.map(name=>name+'土拨鼠'),words:{trick:'尖叫'}}
 ]

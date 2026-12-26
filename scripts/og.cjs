@@ -20,9 +20,9 @@ const path=require('path'),fs=require('fs'),{chromium}=require('playwright-core'
       }
       await line('Marmo 鼠标小队',86,46)
       await line('给你的鼠标挑个小伙伴',198,87)
-      for(const [coat,action,t,yaw,x,y] of [[0,'wave',.34,.29,417,397],[4,'follow',.35,-.52,775,397]]){
+      for(const [coat,action,t,yaw,x,y] of [[0,'wave',.34,.29,280,397],[8,'follow',.2,0,600,397],[4,'follow',.35,-.52,920,397]]){
         Kit.sample(action,t,yaw,coat)
-        const s=590
+        const s=532
         g.save();g.translate(x,y+178);g.scale(1,.14);g.fillStyle='#38582330';g.beginPath();g.arc(0,0,99,0,7);g.fill();g.restore()
         g.drawImage(draw(Kit.matrices,{size:988,span:3.32,center:1,tilt:.18,coat}),x-s/2,y-s/2,s,s)
       }

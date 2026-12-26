@@ -13,7 +13,7 @@ run red;       check 'unknown colour is refused' '[ $code = 1 ] && [ ! -e $A ] &
 run uninstall; check 'uninstall without an app says so' '[ $code = 1 ] && [ ! -s $T/log ]'
 run penguin-night;       check 'installs, sets the colour, opens' '[ $code = 0 ] && codesign --verify --deep $A && grep -q "companion -int 3" $T/log && grep -q "^open $A" $T/log'
 check 'installed app draws' '"$A/Contents/MacOS/Marmo" --render >$T/r 2>&1 && ! grep -q FAIL $T/r'
-for pair in penguin:0 penguin-mint:1 penguin-berry:2 penguin-night:3 corgi:4 corgi-cocoa:5 corgi-cream:6 corgi-slate:7; do
+for pair in penguin:0 penguin-mint:1 penguin-berry:2 penguin-night:3 corgi:4 corgi-cocoa:5 corgi-cream:6 corgi-slate:7 lemon:8 peach:9 mint:10 sky:11 grape:12 berry:13 orange:14 milk:15; do
   run "${pair%:*}"; check "select ${pair%:*}" "[ \$code = 0 ] && grep -q 'companion -int ${pair#*:}' \$T/log"
 done
 touch "$A/old"; run; check 'update replaces it and keeps the colour' '[ $code = 0 ] && [ ! -e $A/old ] && ! grep -q "defaults write" $T/log'

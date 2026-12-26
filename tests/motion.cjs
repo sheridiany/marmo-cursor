@@ -24,7 +24,7 @@ A.ok(worst<.6,'interrupt jump '+worst);ok(`${Kit.actions.length**2} interruption
 {const s=Kit.create();s.glued=true;for(let i=0;i<90&&s.kind!=='dizzy';i++){Kit.aim(s,s.tx+(Math.floor(i/5)%2?45:-45),0);Kit.advance(s,1/60,100)}A.equal(s.kind,'dizzy');ok('shaking makes him dizzy')}
 {const s=Kit.create();s.glued=true;for(const n of [0,.1,.1,.001,.1])Kit.advance(s,n,100);Kit.draw(s);A.ok(Kit.matrices.every(Number.isFinite));ok('stable at uneven frame times')}
 // A planted foot slides back under the body, a lifted one swings forward. Otherwise he moonwalks.
-for(const species of [0,1])for(const [k,feet] of [['waddle',['Foot-1','Foot1']],['dash',['Foot-1','Foot1','Hand-1','Hand1']]])for(const n of feet){
+for(const species of [0,1,2])for(const [k,feet] of [['waddle',['Foot-1','Foot1']],['dash',['Foot-1','Foot1','Hand-1','Hand1']]])for(const n of feet){
   if(!species&&k==="dash")continue // belly glide
   const p=Kit.clip(k,species).map(f=>{const r=Kit.solve(f.c,{...f,yaw:0}).P[id[n]];return [r[1],r[2]]}),low=Math.min(...p.map(q=>q[0])),top=Math.max(...p.map(q=>q[0]));let down=0,up=0
   for(let i=1;i<p.length;i++){const h=((p[i][0]+p[i-1][0])/2-low)/(top-low),d=p[i][1]-p[i-1][1];if(h<.05)down+=d;else if(h>.5)up+=d}
@@ -58,7 +58,8 @@ for(const [k,p] of MarmoRig.pets.entries()){
     }
   }
   for(let i=0;i<7;i++){Kit.play(s,'tap');Kit.advance(s,.08,92)}
-  A.equal(s.kind,'trick')
+  A.equal(s.kind,coat>=8?'scream':'trick')
+  if(k===2){ok('marmot mesh, poses and seven-click scream');continue}
   const trick=Kit.clip('trick',k)
   A.ok(trick.some(({c})=>k===0?c.slide>.9&&c.spin>6:c.spin>2.6))
   ok(p.key+' mesh, poses, seven taps and signature motion')
@@ -69,7 +70,7 @@ for(const coat of MarmoRig.keys.keys()){
     Kit.play(s,i===1?'double':'tap');Kit.advance(s,.09,92)
     if(i===1)A.equal(s.kind,'cute')
   }
-  A.equal(s.kind,'trick')
+  A.equal(s.kind,coat>=8?'scream':'trick')
 }
 ok('a Mac double click counts towards seven clicks')
 // Once both spins are over the penguin must not rewind as trick releases.

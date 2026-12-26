@@ -25,7 +25,10 @@ const rig={keys:[],names:[],palettes:[],bg:[],pet:[],pets:[]},packed=pets.map((c
   c.names.forEach((name,i)=>{const p=c.palettes[i];if(p.length!==20||!p.every(x=>/^[0-9a-f]{6}$/i.test(x)))throw Error(name+' needs 20 hex colours')
     rig.keys.push(c.keys[i]);rig.names.push(name);rig.palettes.push(p);rig.bg.push(c.bg[i]);rig.pet.push(k)})
   rig.pets.push({key:c.key,label:c.label,body:c.body,words:c.words,binds:Joints.list.map(j=>j.bind)})
-  const s=squeeze(S.done());console.log('baked',c.key,s[1],'vertices',s[2]/3,'triangles',(s[0].length/1e6).toFixed(1)+'MB');return s
+  const mesh=S.done(),offset=rig.keys.length-c.names.length
+  // Accessory identifiers start at one within each animal.
+  for(let i=0;i<mesh.vertices.length;i+=mesh.stride)if(mesh.vertices[i+14]&&mesh.vertices[i+15])mesh.vertices[i+15]+=offset
+  const s=squeeze(mesh);console.log('baked',c.key,s[1],'vertices',s[2]/3,'triangles',(s[0].length/1e6).toFixed(1)+'MB');return s
 })
 fs.writeFileSync(web+'mesh.js',`(function(g){
 g.MarmoRig=${JSON.stringify(rig)}

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Marmo 鼠标小队 · 给你的鼠标挑个小伙伴</title>
-<meta name="description" content="Marmo（鼠标小队）是一款 3D 交互式鼠标伙伴应用。选一只企鹅或柯基，挑选你喜欢的配色，在线试玩、装到 Mac 或嵌入网站。">
+<meta name="description" content="Marmo（鼠标小队）是一款 3D 交互式鼠标伙伴应用。选一只土拨鼠、企鹅或柯基，挑选你喜欢的配色，在线试玩、装到 Mac 或嵌入网站。">
 <meta property="og:title" content="Marmo 鼠标小队">
-<meta property="og:description" content="企鹅和柯基，谁来陪你敲键盘？灵感来自 Cat cursor。">
+<meta property="og:description" content="土拨鼠、企鹅和柯基，谁来陪你敲键盘？灵感来自 Cat cursor。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://marmo.oofy.si/og.png?v=duo">
+<meta property="og:image" content="https://marmo.oofy.si/og.png?v=trio">
 <meta property="og:url" content="https://marmo.oofy.si/">
 <link rel="canonical" href="https://marmo.oofy.si/">
 <link rel="alternate" type="text/plain" href="llms.txt" title="写给 AI Agent 的说明">
@@ -57,7 +57,7 @@ footer{grid-template-columns:minmax(0,1fr)}
 <section class="hero" id="start" aria-label="介绍">
   <div class="say">
     <h1>给你的鼠标<br>挑个小伙伴</h1>
-    <p>企鹅和柯基，各有四种配色。<br>你动鼠标它就跟，你敲键盘它也敲。</p>
+    <p>土拨鼠、企鹅、柯基，十六种配色。<br>你动鼠标它就跟，你敲键盘它也敲。</p>
     <div class="cta"><a class="btn go" data-size="xl" href="#get">安装到 Mac</a><a class="btn try" data-size="xl" data-variant="secondary" href="play.html">在网页上试玩</a></div>
     <div class="origin">灵感来自 <a href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">Cat cursor</a></div>
   </div>
@@ -73,7 +73,7 @@ footer{grid-template-columns:minmax(0,1fr)}
 
 <section id="moves">
   <div class="head"><h2>看看它的拿手好戏</h2>
-    <p>企鹅趴在冰面上，滑着转两圈。柯基回头看你一眼，扭扭屁股，露出一颗小爱心。</p><p><span class="fine-only">连点七下鼠标，看看它的拿手好戏。</span><span class="touch-only">点一下动作，看看你选的伙伴怎么演。</span></p></div>
+    <p>土拨鼠深吸一口气，放声尖叫。企鹅趴下转两圈，柯基扭扭屁股，露出一颗小爱心。</p><p><span class="fine-only">连点七下鼠标，看看它的拿手好戏。</span><span class="touch-only">点一下动作，看看你选的伙伴怎么演。</span></p></div>
   <div class="demo">
     <div class="acts" role="group" aria-label="动作"></div>
     <div class="screen"><canvas id="demo" role="img" aria-label="动作演示"></canvas><p id="note" aria-live="polite"></p></div>
@@ -89,7 +89,7 @@ footer{grid-template-columns:minmax(0,1fr)}
 <section id="get">
   <canvas id="peek" aria-hidden="true"></canvas>
   <div class="panel">
-    <div class="intro"><h2>装进你的 Mac</h2><ul><li>Apple 芯片的 Mac</li><li>macOS 14 或更新</li><li>两位伙伴，八种配色，随时可换</li></ul><label class="installChoice">选择伙伴<select id="installPet"></select></label></div>
+    <div class="intro"><h2>装进你的 Mac</h2><ul><li>Apple 芯片的 Mac</li><li>macOS 14 或更新</li><li>三位伙伴，十六种配色，随时可换</li></ul><label class="installChoice">选择伙伴<select id="installPet"></select></label></div>
     <div class="tabs box" id="install">
       <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="true">下载应用</button><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button></div>
       <div role="tabpanel" id="p1" aria-labelledby="t1" hidden><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
@@ -145,6 +145,6 @@ footer{grid-template-columns:minmax(0,1fr)}
   </section>
 </footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="ui.js" defer></script><script src="joints.js" defer></script><script src="mesh.js" defer></script><script src="corgi.js" defer></script><script src="rig.js" defer></script><script src="view.js" defer></script><script src="site.js" defer></script>
+<script src="ui.js" defer></script><script src="joints.js" defer></script><script src="mesh.js" defer></script><script src="corgi.js" defer></script><script src="marmot.js" defer></script><script src="rig.js" defer></script><script src="view.js" defer></script><script src="site.js" defer></script>
 </body>
 </html>

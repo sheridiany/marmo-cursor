@@ -8,6 +8,7 @@ const Marmo=(function(globalThis){
 ${read('joints')}
 ${read('mesh').replace(/palettes:MarmoRig\.palettes/,'palettes:g.MarmoRig.palettes')}
 ${read('corgi')}
+${read('marmot')}
 ${read('rig')}
 ${read('view')}
 const {Kit,MarmoRig,MarmoMesh,marmotRenderer}=globalThis

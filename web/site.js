@@ -1,7 +1,7 @@
 'use strict'
 const $=s=>document.querySelector(s),{names,palettes,bg}=MarmoRig,TILT=.29,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches
 const dpr=Math.min(devicePixelRatio||1,2),SMALL=400,small=marmotRenderer(MarmoMesh),large=marmotRenderer(MarmoMesh)
-let conf={coat:0};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
+let conf={coat:-1};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
 let coat=Kit.preference(conf)
 const theme=()=>{const r=document.documentElement.style;conf.style=MarmoRig.keys[coat];conf.fur='#'+palettes[coat][0];conf.stage=bg[coat];r.setProperty('--fur',conf.fur);r.setProperty('--stage',conf.stage);const animal=MarmoRig.pets[MarmoRig.pet[coat]]
 
@@ -44,7 +44,7 @@ function petFrame(dt){
 
 // ---- coats
 const button=(box,html,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;b.onclick=fn;box.append(b);return b}
-const keys=MarmoRig.keys,fullName=i=>names[i],lastChoice=[0,4]
+const keys=MarmoRig.keys,fullName=i=>names[i],lastChoice=[0,4,8]
 const portraits=names.map((name,i)=>{
   const cv=document.createElement('canvas')
   Kit.sample('follow',.2,-.12,i)
@@ -62,6 +62,7 @@ MarmoRig.pets.forEach(({label},k)=>{
 })
 function syncChoice(){
   const species=MarmoRig.pet[coat]
+  $('#coats').classList.toggle('eight',species===2)
   lastChoice[species]=coat
   blit($('#team').children[species].firstChild,portraits[coat],144)
   press($('#team'),species);press($('#coats'),coat)
@@ -118,14 +119,15 @@ const original=moves.map(row=>row.slice())
 function updateMoves(){
   const species=MarmoRig.pet[coat]
   moves.forEach((row,i)=>{
-    const key=original[i][0]
+    const key=species===2&&original[i][0]==='trick'?'scream':original[i][0]
     row[0]=key
     const button=acts.children[i]
     button.dataset.k=key
     button.lastChild.textContent=Kit.label(key,coat)
     row[3]= ({
+      scream:'深吸一口气，啊——！',
       trick:['趴下，贴着冰面转两圈。','扭扭屁股，给你看一颗小爱心。'][species],
-      munch:['一口叼住小鱼。','抱着骨头慢慢啃。'][species],
+      munch:['一口叼住小鱼。','抱着骨头慢慢啃。','捧着小饼干，咔嚓咔嚓。'][species],
       dash:['肚皮贴地，滑出去一大截。','短腿跑得飞快。'][species],
       sleep:species===0?'站着打盹，脑袋一点一点。':''
     })[key] || original[i][3]

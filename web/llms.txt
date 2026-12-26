@@ -1,6 +1,6 @@
 # Marmo 鼠标小队
 
-> 让 3D 动物伙伴跟随鼠标。可选企鹅或柯基，各有四种配色。这份说明写给替用户动手的 AI Agent。
+> 让 3D 动物伙伴跟随鼠标。土拨鼠有八种配色，企鹅和柯基各有四种。这份说明写给替用户动手的 AI Agent。
 
 有两种用法：放进网页（一行代码），或装到 Mac 桌面。用户没说清楚时先问是哪一种。
 灵感来自 Cat cursor，欢迎购买支持原作者：https://cat-cursor-xi.vercel.app/ 。
@@ -13,11 +13,11 @@
 <script src="https://marmo.oofy.si/marmo.js" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
 ```
 
-正式项目建议把 https://marmo.oofy.si/marmo.js 下载到项目的静态目录，改用本地地址。它是一个独立文件，没有依赖，约 3 MB，gzip 后约 480 KB，所以要保留 `defer`，并确认服务器开启了压缩。
+正式项目建议把 https://marmo.oofy.si/marmo.js 下载到项目的静态目录，改用本地地址。它是一个独立文件，没有依赖，约 5.2 MB，gzip 后约 845 KB，所以要保留 `defer`，并确认服务器开启了压缩。
 
 | 属性 | 可选值 | 默认 |
 |---|---|---|
-| `data-coat` | `penguin` 冰蓝企鹅、`penguin-mint` 薄荷企鹅、`penguin-berry` 莓果企鹅、`penguin-night` 极夜企鹅、`corgi` 黄油柯基、`corgi-cocoa` 可可柯基、`corgi-cream` 奶油柯基、`corgi-slate` 烟灰柯基 | `penguin` |
+| `data-coat` | `penguin` 冰蓝企鹅、`penguin-mint` 薄荷企鹅、`penguin-berry` 莓果企鹅、`penguin-night` 极夜企鹅、`corgi` 黄油柯基、`corgi-cocoa` 可可柯基、`corgi-cream` 奶油柯基、`corgi-slate` 烟灰柯基、`lemon` 柠檬土拨鼠、`peach` 蜜桃土拨鼠、`mint` 薄荷土拨鼠、`sky` 晴空土拨鼠、`grape` 葡萄土拨鼠、`berry` 草莓土拨鼠、`orange` 橘子土拨鼠、`milk` 牛奶土拨鼠 | `penguin` |
 | `data-size` | 40 到 400，身高，单位像素 | `92` |
 | `data-mode` | `follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面某个元素里 | `follow` |
 | `data-target` | CSS 选择器，只在 `inline` 时需要 | 无 |
@@ -37,7 +37,7 @@ pet.destroy()                       // 组件卸载时必须调用
 
 React、Vue 等框架：脚本加 `data-manual`，在挂载后调用 `Marmo.create`，卸载时调用 `destroy`。不要在服务端渲染时调用。
 
-动作：`trick` 专属动作（企鹅转圈滑、柯基扭屁股），`tap` 拍爪，`wave` 招手，`cute` 撒娇，`scream` 尖叫，`dig` 钻洞，`hop` 蹦跳，`munch` 吃零食，`type` 敲键盘，`talk` 碎碎念，`look` 放哨，`sniff` 闻一闻，`scratch` 挠肚皮，`dance` 摇摆，`yawn` 打哈欠，`sleep` 打盹，`dizzy` 转晕，`startle` 惊醒。
+动作：`trick` 专属动作（土拨鼠尖叫、企鹅转圈滑、柯基扭屁股），`tap` 拍爪，`wave` 招手，`cute` 撒娇，`scream` 尖叫，`dig` 钻洞，`hop` 蹦跳，`munch` 吃零食，`type` 敲键盘，`talk` 碎碎念，`look` 放哨，`sniff` 闻一闻，`scratch` 挠肚皮，`dance` 摇摆，`yawn` 打哈欠，`sleep` 打盹，`dizzy` 转晕，`startle` 惊醒。
 
 已经处理好的事，不用再写：
 - 点击、滚动和输入照常交给页面；输入框里保留原来的光标。
