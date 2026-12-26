@@ -17,8 +17,8 @@
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ui.css?v=c4788bd3">
-<link rel="stylesheet" href="site.css?v=c4788bd3">
+<link rel="stylesheet" href="ui.css?v=6f3d1520">
+<link rel="stylesheet" href="site.css?v=6f3d1520">
 <script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.coat)document.documentElement.classList.add('other')}catch{}</script>
 </head>
 <body>
@@ -57,7 +57,7 @@
 
 <section class="facts" aria-label="放心用">
   <div><h3>点击照常</h3><p>它只画在最上层。每一次点击、拖动和滚动，都直接交给下面的应用。</p></div>
-  <div><h3>不看，也不传</h3><p>它只知道鼠标在哪、按了哪个键。不读键盘，不截屏，不联网。</p></div>
+  <div><h3>不看，也不传</h3><p>它只知道鼠标在哪、有没有在打字、麦克风开没开。不读内容，不录音，不联网。</p></div>
   <div><h3>随时换回箭头</h3><p>按 <kbd class="kbd">⌃</kbd> <kbd class="kbd">⌥</kbd> <kbd class="kbd">⌘</kbd> <kbd class="kbd">M</kbd>，箭头马上回来，再按一次它又出现。</p></div>
 </section>
 
@@ -69,7 +69,7 @@
       <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">自己下载</button></div>
       <div role="tabpanel" id="p1" aria-labelledby="t1"><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
       <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="line"><pre id="ask" tabindex="0"></pre><button type="button" class="btn copy" data-copy="ask"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>发给 Claude Code、Codex 这类能操作电脑的 Agent，它会照着说明装好，装之前先问你。</p></div>
-      <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol><li>解压，把 Marmo 拖进“应用程序”。</li><li>打开它。第一次会被系统拦下，因为没有付费的苹果签名。</li><li>到“系统设置 → 隐私与安全性”，点“仍要打开”。</li></ol><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=2b201d39ab3b" download><svg><use href="#i-down"/></svg>下载 Mac 版</a></div>
+      <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol><li>解压，把 Marmo 拖进“应用程序”。</li><li>打开它。第一次会被系统拦下，因为没有付费的苹果签名。</li><li>到“系统设置 → 隐私与安全性”，点“仍要打开”。</li></ol><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=d70d6aad93a0" download><svg><use href="#i-down"/></svg>下载 Mac 版</a></div>
     </div>
   </div>
 </section>
@@ -108,6 +108,6 @@
   <nav aria-label="页脚"><a href="play.html">试玩</a><a href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a><span>MIT 许可</span></nav>
 </footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="ui.js?v=c4788bd3" defer></script><script src="joints.js?v=c4788bd3" defer></script><script src="mesh.js?v=c4788bd3" defer></script><script src="rig.js?v=c4788bd3" defer></script><script src="view.js?v=c4788bd3" defer></script><script src="site.js?v=c4788bd3" defer></script>
+<script src="ui.js?v=6f3d1520" defer></script><script src="joints.js?v=6f3d1520" defer></script><script src="mesh.js?v=6f3d1520" defer></script><script src="rig.js?v=6f3d1520" defer></script><script src="view.js?v=6f3d1520" defer></script><script src="site.js?v=6f3d1520" defer></script>
 </body>
 </html>

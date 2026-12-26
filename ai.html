@@ -38,10 +38,11 @@ pet.destroy()                       // 组件卸载时必须调用
 
 React、Vue 等框架：脚本加 `data-manual`，在挂载后调用 `Marmo.create`，卸载时调用 `destroy`。不要在服务端渲染时调用。
 
-动作：`tap` 拍爪，`wave` 招手，`cute` 撒娇，`scream` 尖叫，`dig` 钻洞，`hop` 蹦跳，`munch` 啃饼干，`look` 放哨，`sniff` 闻一闻，`scratch` 挠肚皮，`dance` 摇摆，`yawn` 打哈欠，`sleep` 打盹，`dizzy` 转晕，`startle` 惊醒。
+动作：`tap` 拍爪，`wave` 招手，`cute` 撒娇，`scream` 尖叫，`dig` 钻洞，`hop` 蹦跳，`munch` 啃饼干，`type` 敲键盘，`talk` 碎碎念，`look` 放哨，`sniff` 闻一闻，`scratch` 挠肚皮，`dance` 摇摆，`yawn` 打哈欠，`sleep` 打盹，`dizzy` 转晕，`startle` 惊醒。
 
 已经处理好的事，不用再写：
 - 点击、滚动和输入照常交给页面；输入框里保留原来的光标。
+- 用户在输入框里打字时，它会跟着敲键盘。脚本只知道有按键，不读取内容。
 - 系统开了“减少动态效果”时，`follow` 不出现，另外两种静止不动。
 - 浏览器不支持 WebGL 2 时不出现，只在控制台留一条 `Marmo:` 开头的提示。
 
@@ -62,10 +63,11 @@ curl -fsSL https://marmo.oofy.si/i | sh -s lemon
 可选，改大小（改完要退出再打开）：`defaults write studio.marmo.cursor size -int 1`，0 迷你，1 标准，2 大号，3 超大。
 
 如果系统拦下了，请用户自己到“系统设置 → 隐私与安全性”点“仍要打开”，不要替用户关闭系统的安全检查。
+打字时它会跟着敲键盘，麦克风在用时它会跟着动嘴（不出声）。它只看按键次数和麦克风开没开，不读内容、不录音，不需要额外授权；两项都能在菜单栏关掉。
 告诉用户：按 ⌃⌥⌘M 随时换回箭头；颜色、大小、声音和退出都在菜单栏的小脑袋里。
 卸载：`curl -fsSL https://marmo.oofy.si/i | sh -s uninstall`
 
 ## 三、改成自己的样子
 
-克隆源代码，在 `design/looks/bright.js` 里改颜色和配饰，按 README 重新生成。3D 模型：https://marmo.oofy.si/Marmo.glb （含骨骼和 18 段动画）。
+克隆源代码，在 `design/looks/bright.js` 里改颜色和配饰，按 README 重新生成。3D 模型：https://marmo.oofy.si/Marmo.glb （含骨骼和 20 段动画）。
 </pre></html>

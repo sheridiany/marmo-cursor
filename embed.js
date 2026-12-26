@@ -17,6 +17,7 @@ function create({coat='lemon',size=92,mode='follow',target,cursor='hide'}={}){
   const picture=x=>{Kit.draw(pet);pet.sounds.length=0;return draw(Kit.matrices,{size:Math.round(SPAN*tall/2.1*Math.min(devicePixelRatio||1,2)),span:SPAN,center:CENTER,tilt:TILT,coat:skin,shadow:Kit.shade(pet,pet.c)})}
   const place=()=>{const side=SPAN*tall/2.1,cv=picture();css(cv,`position:absolute;left:0;top:0;width:${side}px;height:${side}px;max-width:none;pointer-events:none`);return [cv,side]}
   let [cv,side]=place(),dot,hit
+  on(window,'keydown',e=>{if(!(e.metaKey||e.ctrlKey||e.altKey)&&e.target.closest?.('input,textarea,[contenteditable]'))Kit.press(pet)},{capture:true})
   box.dataset.marmo=mode;box.append(cv)
 
   if(follow){

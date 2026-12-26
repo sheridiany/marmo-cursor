@@ -32,7 +32,7 @@ const C={
   lx:[.25,7,.62],ly:[.92,7,.62],lz:[.54,7,.62],rx:[.25,7,.62],ry:[.92,7,.62],rz:[.54,7,.62],
   open:[1,15,.85],happy:[0,15,.9],doze:[0,9,1],swirl:[0,13,.9],gx:[0,13,.85],gy:[0,13,.85],wide:[0,9,.6],
   brow:[0,9,.6],tilt:[0,9,.7],mouth:[0,13,.62],grin:[0,9,.7],puff:[0,8,.5],
-  ear:[0,8,.38],tail:[0,4,.5],wag:[0,5,.6],lie:[0,4,.85]
+  keys:[0,6,.82],talk:[0,6,.8],ear:[0,8,.38],tail:[0,4,.5],wag:[0,5,.6],lie:[0,4,.85]
 }
 const names=Object.keys(C),rest=()=>{const c={};for(const n of names)c[n]=C[n][0];return c}
 
@@ -43,8 +43,8 @@ const body={k:1,arm:[1,1,1],hip:[.51,.46],top:2.07,out:0,toe:.50,chin:B('Mouth')
 const at=y=>1.22+(y-B('Chest')[1])/body.arm[1] // channel value that puts a hand at height y
 const peekSink=B('Eye1')[1]-.345
 // ---- actions ------------------------------------------------------------------
-const lengths={tap:.46,wave:1.75,cute:2.1,scream:2.15,dig:2.7,hop:.82,munch:3.9,look:2.9,sniff:1.5,scratch:1.9,dance:2.8,yawn:2.5,sleep:6,dizzy:2.6,startle:.75}
-const labels={follow:'跟随',tap:'拍爪',scream:'尖叫',dig:'钻洞',hop:'蹦跳',munch:'啃饼干',cute:'撒娇',dance:'摇摆',wave:'招手',look:'放哨',scratch:'挠肚皮',sniff:'闻一闻',yawn:'打哈欠',sleep:'打盹',dizzy:'转晕',startle:'惊醒',waddle:'蹒跚',dash:'飞奔'}
+const lengths={tap:.46,wave:1.75,cute:2.1,scream:2.15,dig:2.7,hop:.82,munch:3.9,look:2.9,sniff:1.5,scratch:1.9,dance:2.8,yawn:2.5,type:3.4,talk:3.6,sleep:6,dizzy:2.6,startle:.75}
+const labels={follow:'跟随',tap:'拍爪',scream:'尖叫',dig:'钻洞',hop:'蹦跳',munch:'啃饼干',cute:'撒娇',type:'敲键盘',talk:'碎碎念',dance:'摇摆',wave:'招手',look:'放哨',scratch:'挠肚皮',sniff:'闻一闻',yawn:'打哈欠',sleep:'打盹',dizzy:'转晕',startle:'惊醒',waddle:'蹒跚',dash:'飞奔'}
 const act={
   tap(c,t,o){ // whole body behind the paw; sides alternate on quick clicks
     const w=ease(t/.05)*(1-ease((t-.05)/.05)),s=t<.07?0:bump(t,.06,.10,.17,.40),a=o.hand>0?'r':'l'
@@ -131,6 +131,7 @@ const act={
     c.lx+=.30*a;c.rx+=.30*a;c.ly+=(.02+.12*sin(p))*a;c.ry+=(.02-.12*sin(p))*a;c.lz-=.18*a;c.rz-=.18*a;c.mouth+=.24*a;c.ear+=.5*a;c.brow-=.4*a
     if(t>2.1)c.hy+=.45*sin((t-2.1)*TAU*5)*bump(t,2.1,2.16,2.4,2.55)
   },
+  type(){},talk(){}, // posed in targets(), because real input can start them at any time
   startle(c,t){const a=bump(t,0,.05,.32,.6);c.y+=.36*bump(t,.0,.09,.12,.28);c.sq+=.18*a-.12*hit(t,.3,.08);c.wide+=1.2*a;c.brow+=1.4*a;c.ear-=1.2*a;c.lx+=.28*a;c.rx+=.28*a;c.ly+=.36*a;c.ry+=.36*a;c.mouth+=.4*a}
 }
 // Target channels for this instant.
@@ -144,6 +145,25 @@ function targets(o){
   c.lx+=.20*w;c.rx+=.20*w;c.lz+=(-.10-.13*cos(p))*w;c.rz+=(-.10+.13*cos(p))*w;c.ly-=.06*w;c.ry-=.06*w
   c.quad=max(c.quad,o.run);c.y+=(.10+.12*sin(p))*r;c.bend+=.34*cos(p)*r;c.hp+=-.09*cos(p-.6)*r;c.sq+=.045*sin(p-.5)*r;c.ear+=(.75+.35*cos(p))*r;c.tail+=(.15+.25*sin(p-.9))*r;c.brow+=.3*r
   if(o.kind&&act[o.kind])act[o.kind](c,o.t,o)
+  const typing=o.kind==='type'||!o.kind&&(o.typing||o.T<o.until),talking=o.kind==='talk'||!o.kind&&o.talking
+  if(typing && go<.15){
+    const p=TAU*3.65*T+.48*sin(T*8),beat=sin(p)
+    c.keys=1;c.hp+=.16;c.gy=-.82;c.bend+=.055;c.hr+=.045*beat;c.brow+=.32
+    c.lx=c.rx=.245+.04*sin(5*T);c.lz=c.rz=.70
+    c.ly=1.05+.15*beat;c.ry=1.05-.15*beat
+    c.ear+=.18*cos(p);c.sq+=.018*cos(2*p);c.wag+=.32*sin(T*6)
+  }
+  if(talking){
+    // Uneven syllables with a short breath at the end of each phrase.
+    const breath=ease((sin(T*2.7+.6*sin(T*1.8))+.95)*4)
+    const pulse=.5+.5*sin(26*T+1.2*sin(7*T)+.32*sin(13*T))
+    c.talk=1;c.mouth=breath*(.19+1.05*pulse)*(.88+.12*cos(9*T))
+    c.brow+=.46*sin(6*T);c.hp+=.07*sin(8*T)-.05;c.hr+=.085*sin(3*T);c.puff+=.17*pulse
+    if(!typing && go<.15){
+      const a=.5+.5*sin(4*T)
+      c.rx+=.27*a;c.ry+=.29*a;c.rz+=.10*a;c.twist+=.13*sin(4*T);c.ear+=.22*sin(8*T)
+    }
+  }
   if(o.blink>0)c.open*=1-o.blink
   return c
 }
@@ -257,6 +277,10 @@ function handMid(){const a=id['Hand-1'],b=id.Hand1,f=(i,k)=>{const j=i*16,q=list
 function effects(o,c){
   const k=o.kind,t=o.t,cy=cos(o.yaw),sy=sin(o.yaw)
   const none=n=>prop(n,[0,0,0],0)
+  if(c.talk>.012)prop('Speech',[-.83-.044*c.mouth,.95+.04*sin(o.T*8),.28],c.talk*(.48+.56*c.mouth),PI)
+  else none('Speech')
+  if(c.keys>.012)prop('Keyboard',[sy*.69,.208-.12*(1-c.keys),cy*.69],c.keys,0,euler(.17,o.yaw))
+  else none('Keyboard')
   if(k==='munch'){const h=handMid(),e=1-.42*ease((t-.6)/2.6);prop('Snack',add(h,[sy*.14,.045,cy*.14]),t>3.4?0:pop(t,.16,3.42)*e,0,qm(euler(0,o.yaw),euler(-.12,0,t*.4)))}else none('Snack')
   if(k==='dig'){
     const s=ease((t-.22)/.3)*(1-ease((t-2.28)/.3)),w=1+.03*sin(t*50)*bump(t,.85,.95,1.08,1.15);prop('Hole',[0,.0,0],[max(.001,s*w),max(.001,s*(2-w)),max(.001,s*w)],0,Q)
@@ -290,7 +314,7 @@ const floorf=Math.floor
 // ---- live character ---------------------------------------------------------------
 function create(x=0,y=0){
   const v={};for(const n of names)v[n]=0
-  return {x,y,tx:x,ty:y,vx:0,vy:0,T:0,c:rest(),v,kind:'',t:0,hand:1,seed:0,phase:0,go:0,run:0,yaw:-.32,yv:0,heading:0,speed:0,idle:0,next:3.2,blinkAt:1.6,blink:0,gx:0,gy:0,gaze:1,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,tp:0,ty2:0,tv:0,tw:0,ax:0,az:0,ly:0,clicks:[],turns:[],coat:0,sounds:[],glued:false,naps:true,last:''}
+  return {x,y,tx:x,ty:y,vx:0,vy:0,T:0,c:rest(),v,kind:'',t:0,hand:1,seed:0,phase:0,go:0,run:0,yaw:-.32,yv:0,heading:0,speed:0,idle:0,next:3.2,blinkAt:1.6,blink:0,gx:0,gy:0,gaze:1,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,tp:0,ty2:0,tv:0,tw:0,ax:0,az:0,ly:0,clicks:[],turns:[],coat:0,sounds:[],glued:false,naps:true,last:'',until:0}
 }
 function play(s,kind){
   if(kind==='follow'){s.kind='';s.idle=0;return}
@@ -335,6 +359,10 @@ function advance(s,dt,h){
   if(s.T>s.blinkAt){const u=(s.T-s.blinkAt)/.15;s.blink=u<1?sin(PI*u):0;if(u>=1)s.blinkAt=s.T+(random()<.2?.12:1.6+random()*3)}
   if(s.T>s.gaze){s.gaze=s.T+.7+random()*2.2;const q=random();s.gx=q<.5?0:(random()*2-1)*.9;s.gy=q<.5?0:(random()*2-1)*.6}
   if(moving){s.gx=mix(s.gx,0,f);s.gy=mix(s.gy,0,f)}
+  if(s.typing||s.talking||s.T<s.until){
+    s.idle=0
+    if(s.auto){s.kind='';s.auto=false}
+  }
   if(!s.kind&&!moving&&s.idle>s.next){
     let k=s.naps&&s.idle>24?'yawn':['look','munch','sniff','scratch','look','dance'][floorf(random()*5.35)];if(k===s.last)k='sniff'
     const i=s.idle;play(s,k);s.last=k;s.auto=true;s.idle=i;s.next=i+lengths[k]+1.6+random()*3.2
@@ -380,10 +408,12 @@ function sample(kind,u,yaw=-.3){const f=clip(kind);return solve(f[min(f.length-1
 // Ground shadow in world units: x, z, radii, strength. Shrinks as he leaves the floor.
 function shade(o,c){const q=clamp(c.quad),h=clamp(1-c.y*.75,.35,1),k=clamp(1-c.sink*1.2),a=abs(sin(o.yaw)),b=abs(cos(o.yaw));return [.13+sin(o.yaw)*.12*q,.10+cos(o.yaw)*.12*q,(.70+.42*q*a)*h*mix(1,body.k,.45),(.25+.13*q*b)*h*mix(1,body.k,.45),.27*h*k]}
 let pet
-function desktop(x,y,dt,h,action,reset,naps){
+function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false){
   if(!pet||reset){pet=create(x,y);pet.glued=true}
+  pet.typing=typing;pet.talking=talking
   pet.naps=naps!==false;aim(pet,x,y);if(action)play(pet,action);advance(pet,dt,h);draw(pet)
   const [tx,tz]=toes(pet);return [pet.kind||'follow',tx,tz,pet.sounds.shift()||'',pet.idle]
 }
-g.Kit={shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act)}
+const press=s=>{s.until=s.T+.85} // a key went down
+g.Kit={press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act)}
 })(globalThis)

@@ -1,8 +1,8 @@
 'use strict'
 const $=s=>document.getElementById(s),{clamp,labels}=Kit,room=$('room'),stage=$('stage'),ctx=stage.getContext('2d'),orbit=$('orbit').getContext('2d')
 const draw=marmotRenderer(MarmoMesh),pet=Kit.create(),SPAN=4,CENTER=1.33,TILT=.29
-const dock=['tap','scream','dig','hop','munch','cute','dance','wave','look','sleep'],all=['follow','waddle','dash',...Kit.actions]
-const still={follow:.2,waddle:.12,dash:.2,tap:.26,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
+const dock=['tap','scream','dig','hop','munch','type','talk','cute','dance','wave','look','sleep'],all=['follow','waddle','dash',...Kit.actions]
+const still={follow:.2,waddle:.12,dash:.2,tap:.26,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,type:.5,talk:.3,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
 let conf={coat:0,sound:false};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
 conf.coat=clamp(conf.coat|0,0,MarmoRig.names.length-1)
 const save=()=>{try{localStorage.marmo=JSON.stringify(conf)}catch{}}
@@ -18,7 +18,7 @@ function portrait(cv,kind,opt={}){
   Kit.sample(kind,opt.u??still[kind],yaw);g.clearRect(0,0,n,cv.height)
   const c=draw(Kit.matrices,{size:n,span:opt.span||2.75,center:opt.center||.95,tilt:TILT,coat:opt.coat??conf.coat});g.drawImage(c,0,(cv.height-n)/2)
 }
-const look=k=>/hop|scream|cute/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
+const look=k=>/hop|scream|cute|talk/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c}
 MarmoRig.names.forEach((name,i)=>{const b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{conf.coat=i;theme();save();refresh()});act('wave')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
 for(const k of dock){const b=button($('dock'),'',()=>act(k));b.dataset.k=k;b.title=dock.indexOf(k)<9?'按 '+(dock.indexOf(k)+1):'按 0';b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,k,look(k));hot=null};b.append(canvas(200,172),labels[k])}
@@ -51,7 +51,7 @@ room.onpointerdown=e=>{
 }
 room.oncontextmenu=e=>e.preventDefault()
 let wheel=0;room.onwheel=()=>{const t=performance.now();if(!paused&&t-wheel>1000&&!['dig','scream'].includes(pet.kind)){wheel=t;act('hop')}}
-addEventListener('keydown',e=>{if($('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'&&e.target===document.body){e.preventDefault();pause()}if(/^\d$/.test(e.key))act(dock[(+e.key+9)%10])})
+addEventListener('keydown',e=>{if($('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'&&e.target===document.body){e.preventDefault();pause()}if(/^\d$/.test(e.key))act(dock[(+e.key+9)%10]);else if(e.code!=='Space'&&(e.key.length===1||e.key==='Process'))Kit.press(pet)})
 // Throw the cookie: he runs over and eats it.
 $('cookie').onclick=()=>{if(toss||paused)return;const c=$('cookie'),x=c.offsetLeft+30,y=c.offsetTop+30,to=x>w/2?w*.27:w*.73;toss={x,y,to,ty:h*.66,t:0};go(to,h*.66)}
 function fly(dt){
@@ -91,4 +91,5 @@ function inspect(dt){
   }
 }
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(dt<=0)return;if($('sheet').open)inspect(dt);else if(!paused)frame(dt)}
+if(location.protocol==='file:')for(const a of document.querySelectorAll('header a'))a.href='https://marmo.oofy.si/'+(a.id?'#get':'') // inside the Mac app
 addEventListener('resize',resize);resize();refresh();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)act('dig');requestAnimationFrame(loop)
