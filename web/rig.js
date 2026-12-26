@@ -193,6 +193,22 @@ const act={
     c.hr+=.11*bump(t,.12,.28,.32,.56);c.ear+=.64*bump(t,.24,.32,.39,.57)
     const a=bump(t,0,.05,.32,.6);c.y+=.36*bump(t,.0,.09,.12,.28);c.sq+=.18*a-.12*hit(t,.3,.08);c.wide+=1.2*a;c.brow+=1.4*a;c.ear-=1.2*a;c.lx+=.28*a;c.rx+=.28*a;c.ly+=.36*a;c.ry+=.36*a;c.mouth+=.4*a}
 }
+// Each close-miked call has its own 50 ms amplitude envelope. The same
+// action clock drives playback and jaw motion, including the silent gaps.
+const voiceLevels={"marmot-wave":[7,53,88,100,91,46,33,11,14,17,16,12,3,0],"marmot-cute":[21,82,82,29,8,99,100,45,29,18,8,0],"marmot-call":[7,9,12,16,30,42,58,60,69,72,39,71,89,86,91,94,100,78,28,20,29,43,55,38,2,0,0],"marmot-dig":[39,94,100,65,97,57,59,73,35,1,0],"penguin-wave":[5,10,53,47,100,53,24,3,1,0],"penguin-cute":[22,44,71,92,66,13,8,30,51,59,88,100,79,35,2,1,0],"penguin-call":[9,18,30,29,45,42,44,38,11,10,19,20,15,11,6,4,2,2,16,33,18,20,28,24,21,21,20,39,80,90,89,62,71,100,97,74,38,9,0,0],"penguin-dig":[24,100,73,88,60,47,46,43,59,37,2,0],"corgi-wave":[1,34,41,31,39,41,100,81,65,65,53,35,12,1,0],"corgi-cute":[5,50,100,57,42,34,26,25,19,8,1,0],"corgi-call":[5,76,87,45,8,4,1,1,15,75,98,60,11,4,2,2,1,20,52,100,65,8,2,1,0],"corgi-dig":[15,75,100,82,93,85,72,61,47,47,31,18,8,2,0]}
+const voices={wave:['wave',.24],cute:['cute',.32],dig:['dig',1.64],scream:['call',.30],trick:['call',.28]}
+function cueName(o){return rig.pets[o.pet].key+'-'+voices[o.kind][0]}
+function voicePose(c,o){
+  const cue=voices[o.kind]
+  if(!cue)return
+  const levels=voiceLevels[cueName(o)],pos=(o.t-cue[1]+.03)*20
+  if(!levels||pos<0||pos>=levels.length-1)return
+  const n=Math.floor(pos),v=mix(levels[n],levels[n+1],pos-n)/100
+  if(o.kind==='scream')c.mouth*=.66+.38*v
+  else if(o.kind==='trick')c.mouth=c.mouth*.48+.50*v
+  else c.mouth=c.mouth*.55+.32*v
+  c.puff+=.08*v;c.brow+=.10*v
+}
 // Target channels for this instant.
 function targets(o){
   use(o.pet)
@@ -258,6 +274,7 @@ function targets(o){
     c.side+=.065*h*w;c.hr-=.045*h*w
     c.lx+=.055*w*cos(p-.45);c.rx-=.055*w*cos(p-.45)
   }
+  voicePose(c,o)
   if(o.blink>0)c.open*=1-o.blink
   return c
 }
@@ -619,9 +636,9 @@ function advance(s,dt,h){
     const i=s.idle;play(s,k);s.last=k;s.auto=true;s.idle=i;s.next=i+lengths[k]+1.6+random()*3.2
   }
   if(s.idle<.1)s.next=2.6+random()*2
-  if(s.kind==='scream'&&!s.cued&&s.t>=.30){s.cued=true;s.sounds.push('scream')}
-  if(['cute','wave','trick'].includes(s.kind)&&!s.cued&&s.t>=.2){s.cued=true;s.sounds.push('chirp')}
-  if(s.kind==='dig'&&!s.cued&&s.t>=1.64){s.cued=true;s.sounds.push('chirp')}
+  if(!s.cued && voices[s.kind] && s.t>=voices[s.kind][1]){
+    s.cued=true;s.sounds.push(cueName(s))
+  }
   const target=targets(s)
   if(!moving&&!s.kind&&s.brakeAt!==undefined){
     const t=s.T-s.brakeAt,r=.4+.6*s.brakeSpeed

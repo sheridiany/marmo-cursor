@@ -2,10 +2,12 @@ import AppKit
 
 final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     let marmot:Marmot, view:MarmotView, panel,dot:NSPanel, cursor=CursorLease(), menu=NSMenu(), prefs=UserDefaults.standard
+    let portraits=Portraits()
+    var soundLevel=2
     let sizes=[("迷你",60.0),("标准",84.0),("大号",112.0),("超大",144.0)]
     var moves:[(String,String)] {
         let coat=marmot.coat
-        let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
+        let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹"),("sniff","闻一闻"),("yawn","打哈欠"),("startle","惊醒")]
         return actions.map { item in
             let key=coat<8 && item.0=="scream" ? "trick":item.0
             return (key,marmot.script.evaluateScript("Kit.label('\(key)',\(coat))")?.toString() ?? item.1)
@@ -27,15 +29,15 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         super.init()
     }
     func applicationDidFinishLaunching(_ n:Notification) {
-        prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"naps":true,"keys":true,"mic":true])
+        prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"voiceLevel":2,"naps":true,"keys":true,"mic":true])
         if !testing {
             let saved=prefs.object(forKey:"companion") as? Int ?? (prefs.integer(forKey:"coat")==9 ? 4:8+min(7,max(0,prefs.integer(forKey:"coat"))))
             marmot.coat=marmot.names.indices.contains(saved) ? saved:8;size=min(3,max(0,prefs.integer(forKey:"size")))
             keys=prefs.bool(forKey:"keys");mic=prefs.bool(forKey:"mic")
+            soundLevel=max(1,min(3,prefs.integer(forKey:"voiceLevel")))
             sound=prefs.bool(forKey:"sound");replace=prefs.bool(forKey:"replace");naps=prefs.bool(forKey:"naps")
         }
         item=NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
-        let icon=NSImage(contentsOf:Bundle.main.url(forResource:"menubar",withExtension:"png")!)!;icon.size=NSSize(width:20,height:20);item.button?.image=icon
         item.menu=menu;menu.delegate=self
         shortcut=Shortcut{[weak self] in self?.togglePause()}
         rebuild()
@@ -45,7 +47,12 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
             _=ws.addObserver(forName:off,object:nil,queue:.main){[weak self] _ in self?.suspend(why)}
             _=ws.addObserver(forName:on,object:nil,queue:.main){[weak self] _ in self?.wake(why)}
         }
-        for n in ["scream","chirp"] {if let u=Bundle.main.url(forResource:n,withExtension:"wav") {voices[n]=NSSound(contentsOf:u,byReference:false);voices[n]?.volume=0.7}}
+        for animal in ["marmot","penguin","corgi"] {
+            for event in ["wave","cute","call","dig"] {
+                let n=animal+"-"+event
+                if let u=Bundle.main.url(forResource:n,withExtension:"wav") {voices[n]=NSSound(contentsOf:u,byReference:false)}
+            }
+        }
         // Observes mouse events only; clicks always reach the app underneath.
         monitor=NSEvent.addGlobalMonitorForEvents(matching:[.leftMouseDown,.rightMouseDown,.otherMouseDown,.scrollWheel]){[weak self] e in
             guard let self,self.active else {return}
@@ -62,7 +69,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
             }
         }
         for s in [SIGINT,SIGTERM,SIGHUP] {signal(s,SIG_IGN);let d=DispatchSource.makeSignalSource(signal:s,queue:.main);d.setEventHandler{NSApp.terminate(nil)};d.resume();signals.append(d)}
-        if testing {runChecks()} else {action="dig";start()}
+        if testing {runChecks()} else {action="hop";start()}
     }
     func applicationShouldHandleReopen(_ s:NSApplication,hasVisibleWindows f:Bool)->Bool {item.button?.performClick(nil);return false}
     func suspend(_ why:String) {away.insert(why);stop()}
@@ -125,7 +132,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let side=margin<0.80 ? -1:margin<0.95 ? 0:1
         guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking,held:held,side:side,scroll:scroll,clearance:(b.maxY-p.y)/height,strike:activity.strike) else {failed=true;stop();rebuild();return}
         beat=r;action="";if testing {pace.append(dt)}
-        if sound,let v=voices[r.sound] {v.stop();v.play()}
+        if sound && !r.sound.isEmpty {playVoice(r.sound)}
         let unit=height/2,s=Double(sin(Marmot.tilt)),c=Double(cos(Marmot.tilt))
         fresh=false;last=t
         let marker=1-0.95*r.contact
@@ -138,30 +145,15 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         view.draw()
     }
     func menuWillOpen(_ m:NSMenu) {menuOpen=true;stop();rebuild()}
-    func menuDidClose(_ m:NSMenu) {menuOpen=false;DispatchQueue.main.async{[weak self] in self?.start()}}
-    func rebuild() {
-        menu.removeAllItems()
-        @discardableResult func add(_ s:String,_ a:Selector?=nil,_ to:NSMenu?=nil,_ on:Bool=false,_ tag:Int=0)->NSMenuItem {
-            let m=NSMenuItem(title:s,action:a,keyEquivalent:"");m.target=self;m.tag=tag;m.state=on ? .on:.off;(to ?? menu).addItem(m);return m
-        }
-        add("Marmo 鼠标小队 · "+(failed ? "绘制失败，已恢复系统指针":paused ? "已暂停":fallback ? "已保留系统指针":marmot.names[marmot.coat]))
-        add((paused ? "继续陪伴":"暂停并恢复系统指针")+(shortcut?.ref != nil ? "    ⌃⌥⌘M":""),#selector(togglePause))
-        add("替换系统指针",#selector(toggleReplace),nil,replace);menu.addItem(.separator())
-        let c=NSMenu(),s=NSMenu(),m=NSMenu()
-        add("换伙伴和配色").submenu=c;for (i,n) in marmot.names.enumerated() {add(n,#selector(pickCoat(_:)),c,marmot.coat==i,i)}
-        add("大小").submenu=s;for (i,n) in sizes.enumerated() {add(n.0,#selector(pickSize(_:)),s,size==i,i)}
-        add("做个动作").submenu=m;for (i,n) in moves.enumerated() {add(n.1,#selector(demo(_:)),m,false,i)}
-        add("打字时，它也敲键盘",#selector(toggleKeys),nil,keys)
-        add("用麦克风时，它也说话",#selector(toggleMic),nil,mic)
-        add("叫声",#selector(toggleSound),nil,sound);add("闲下来会睡着",#selector(toggleNaps),nil,naps);menu.addItem(.separator())
-        add("打开试玩页",#selector(playroom));add("退出 Marmo 鼠标小队",#selector(quit))
+    func menuDidClose(_ m:NSMenu) {
+        menuOpen=false
+        DispatchQueue.main.async{[weak self] in self?.start();self?.refreshBadge()}
     }
-    @objc func togglePause() {paused.toggle();stop();start();rebuild()}
+    @objc func togglePause() {if failed {failed=false;marmot.gpuError=false;paused=false}else{paused.toggle()};stop();start();refreshBadge()}
     @objc func toggleReplace() {replace.toggle();if !testing {prefs.set(replace,forKey:"replace")};stop();start()}
-    @objc func pickCoat(_ i:NSMenuItem) {marmot.coat=i.tag;prefs.set(i.tag,forKey:"companion");action="wave"}
-    @objc func pickSize(_ i:NSMenuItem) {size=i.tag;prefs.set(size,forKey:"size");action="hop"}
+    @objc func pickCoat(_ i:NSMenuItem) {marmot.coat=i.tag;if !testing {prefs.set(i.tag,forKey:"companion")};refreshBadge();action="wave"}
+    @objc func pickSize(_ i:NSMenuItem) {size=i.tag;if !testing {prefs.set(size,forKey:"size")};action="hop"}
     @objc func demo(_ i:NSMenuItem) {paused=false;action=moves[i.tag].0}
-    @objc func toggleSound() {sound.toggle();prefs.set(sound,forKey:"sound");if sound {action="scream"}}
     @objc func toggleKeys() {keys.toggle();prefs.set(keys,forKey:"keys")}
     @objc func toggleMic() {mic.toggle();prefs.set(mic,forKey:"mic")}
     @objc func toggleNaps() {naps.toggle();prefs.set(naps,forKey:"naps")}
@@ -190,7 +182,21 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         check("system arrow visible before start",cursor.arrowVisible);check("hot key registered",shortcut?.ref != nil);check("mouse monitor",monitor != nil)
         let a=Activity();a.update(2,1);a.update(3,2);let lone=a.typing;a.update(4,2.2);let burst=a.typing;a.update(4,3.2);let rest=a.typing;a.update(7,4);a.sample(4.01,keys:false,mic:false)
         check("typing: one key no, two keys yes, rests, switch turns it off",!lone && burst && !rest && !a.typing)
-        check("sounds loaded",voices.count==2);check("windows let clicks through",panel.ignoresMouseEvents && dot.ignoresMouseEvents)
+        check("12 local animal clips",voices.count==12 && voices.values.allSatisfy{$0.duration>0.25 && $0.duration<2.1})
+        let saved=marmot.coat
+        let faces=marmot.names.indices.compactMap{portraits.icon($0)?.tiffRepresentation}
+        check("16 distinct portraits",Set(faces).count==16)
+        var choices=true
+        for i in marmot.names.indices {
+            let row=NSMenuItem();row.tag=i;pickCoat(row);rebuild()
+            let coats=menu.items.first{$0.title=="伙伴与配色"}?.submenu?.items.filter{$0.action != nil} ?? []
+            choices = choices && coats.count==16 && coats.filter{$0.state == .on}.map{$0.tag}==[i]
+            choices = choices && item.button?.toolTip?.contains(marmot.names[i])==true && voices[voiceKey(2)] != nil
+        }
+        check("menu follows every coat and species",choices)
+        check("menu commands have symbols",menu.items.filter{$0.action != nil || $0.submenu != nil}.allSatisfy{$0.image != nil})
+        marmot.coat=saved;action="";rebuild()
+        check("windows let clicks through",panel.ignoresMouseEvents && dot.ignoresMouseEvents)
         renderAll(check)
         for coat in [8,0,4] {
             marmot.coat=coat

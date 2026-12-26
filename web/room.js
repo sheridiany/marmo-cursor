@@ -10,7 +10,18 @@ const selected=MarmoRig.keys.indexOf(requested==='marmot'?'lemon':requested)
 
 const save=()=>{try{localStorage.marmo=JSON.stringify(conf)}catch{}}
 let floorY,ceilingY,hot=null,hotAt=0,w,h,ratio,tall,paused=false,touched=false,toss=null,last=0,shown=''
-const voices={scream:new Audio('scream.wav'),chirp:new Audio('chirp.wav')}
+let voice=null
+function silence(){
+  if(voice){voice.pause();voice=null}
+}
+function say(key){
+  silence()
+  const current=voice=new Audio(key+'.wav')
+  current.volume=.63
+  current.play().catch(()=>{if(voice===current)voice=null})
+}
+addEventListener('pagehide',silence)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
 function resize(){
   w=room.clientWidth;h=room.clientHeight;ratio=Math.min(devicePixelRatio||1,2);
   floorY=h-$('dock').offsetHeight-30
@@ -61,7 +72,7 @@ function refresh(){
   $('sound').setAttribute('aria-pressed',conf.sound);$('sound').querySelector('use').setAttribute('href',conf.sound?'#i-sound':'#i-mute')}
 function selectCoat(i){
   if(toss)resetFood()
-  conf.coat=i
+  silence();conf.coat=i
   const url=new URL(location.href)
   if(url.searchParams.has('pet')){url.searchParams.delete('pet');history.replaceState(null,'',url)}
   theme();refresh()
@@ -69,9 +80,9 @@ function selectCoat(i){
 }
 Kit.watchStyle(i=>Pets.choose(i,()=>{if(i!==conf.coat)selectCoat(i)}))
 function act(k){if(paused)pause();Kit.play(pet,k);pet.auto=false}
-function pause(){Kit.up(pet);paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'继续':'暂停');$('pause').querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause')}
+function pause(){silence();Kit.up(pet);paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'继续':'暂停');$('pause').querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause')}
 $('pause').onclick=pause
-$('sound').onclick=()=>{conf.sound=!conf.sound;save();refresh();if(conf.sound)act('trick')}
+$('sound').onclick=()=>{conf.sound=!conf.sound;save();refresh();if(conf.sound)act('trick');else silence()}
 function go(x,y,press=pet.held){
   touched=true
   // Walking stays on the lawn. A press can reach the entire play surface.
@@ -136,7 +147,7 @@ function frame(dt){
   trackFood(dt)
   Kit.edge(pet,(pet.ty-Math.max(0,ceilingY-tall*.96))/tall,Kit.facing(pet,(w-pet.tx)/tall-.64))
   Kit.advance(pet,dt,tall);Kit.draw(pet,false)
-  for(const s of pet.sounds.splice(0))if(conf.sound){voices[s].currentTime=0;voices[s].play().catch(()=>{})}
+  for(const s of pet.sounds.splice(0))if(conf.sound)say(s)
   // The anchor follows the paw during a press and the feet at rest.
   const unit=tall/2.1,side=SPAN*unit,[tx,tz]=Kit.toes(pet),n=Math.min(1600,Math.round(side*ratio))
   fly(unit,tx,tz)

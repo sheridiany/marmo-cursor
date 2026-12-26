@@ -13,6 +13,12 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 - 网页版：任何支持 WebGL 2 的浏览器。
 
 
+## 菜单栏与叫声
+
+菜单栏显示当前伙伴的头像。点击头像，可在「伙伴与配色」中查看 16 个小头像，在「叫声与音量」中选静音、轻声、适中或响亮。试听只播放一次，不改变静音设置。
+
+土拨鼠、企鹅和柯基各有招手、撒娇、招牌动作、探头四段叫声。原声由豆包 Seed Audio 1.5 生成，经过分段、均衡和音量调整。应用和试玩页直接播放打包的音频，无需 API 密钥。打开麦克风和普通点击依然不会发出叫声。
+
 ### 1.3 的小变化
 
 - 光标挪一点，它会先朝那边看。按住拖动时，前爪按在落点，后脚交替跟上。靠近屏幕边缘时轻微晃动，身体会保持朝向。
@@ -54,7 +60,7 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 或者自己贴一行：
 
 ```html
-<script src="https://marmo.oofy.si/marmo.js?v=c61071512b98" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
+<script src="https://marmo.oofy.si/marmo.js?v=416b56067042" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
 ```
 
 玩法有三种：`follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面里。全部选项见 [`web/llms.txt`](web/llms.txt)。
