@@ -51,7 +51,7 @@ const moves=[['tap','拍爪','点左键'],['cute','撒娇','双击'],['dig','钻
 moves.forEach(([kind,label,how],i)=>{const wide=/scream|cute|dizzy|hop/.test(kind);const c=card($('.moves'),`<span class="pad"><canvas></canvas></span><b>${label}</b><small>${how}</small>`,{kind,live:true,yaw:kind==='dash'?-.95:kind==='sleep'?-.7:-.28,span:wide?3.6:3.1,center:wide?1.42:1.2,dirty:true});c.t=i*.37;c.b.onclick=()=>{Kit.play(hero,kind==='dash'?'hop':kind);if(!home)Kit.play(pet,kind==='dash'?'hop':kind)}})
 function choose(i){
   if(i!==coat){coat=i;conf.coat=i;try{localStorage.marmo=JSON.stringify(conf)}catch{};theme();Kit.play(hero,'dig');cards.forEach(c=>{if(c.coat===undefined)c.dirty=true})}
-  if(!home)Kit.play(pet,'cute');mark()
+  if(!home)Kit.play(pet,'cute');mark();install()
 }
 const mark=()=>cards.forEach(c=>c.coat!==undefined&&c.b.setAttribute('aria-pressed',c.coat===coat));mark();watch.observe(heroView)
 
@@ -60,9 +60,11 @@ const HOME='https://marmo.oofy.si/',keys=['lemon','peach','mint','sky','grape','
 const modes={follow:['跟着鼠标','跟着鼠标走'],corner:['站在角落','站在页面右下角'],inline:['站在页面里','站在页面里的一个合适位置（mode 用 inline）']}
 function snippet(){
   const {coat:c,size,mode}=choice
-  $('#snippet').textContent=out==='agent'?`请阅读 ${HOME}llms.txt，把土拨鼠标加到我的网站：\n颜色 ${c}（${names[keys.indexOf(c)]}），大小 ${size}，${modes[mode][1]}。\n加完打开页面检查：它会动，原来的按钮和输入框都正常。`
+  $('#snippet').textContent=out==='agent'?`请阅读 ${HOME}ai ，把土拨鼠标加到我的网站：\n颜色 ${c}（${names[keys.indexOf(c)]}），大小 ${size}，${modes[mode][1]}。\n加完打开页面检查：它会动，原来的按钮和输入框都正常。`
     :`${mode==='inline'?'<div id="marmo"></div>\n':''}<script src="${HOME}marmo.js"\n  data-coat="${c}" data-size="${size}" data-mode="${mode}"${mode==='inline'?'\n  data-target="#marmo"':''} defer></script>`
 }
+function install(){const c=keys[coat];$('#command').textContent=`curl -fsSL ${HOME}i | sh -s ${c}`;$('#install').textContent=`请阅读 ${HOME}ai ，帮我把土拨鼠标装到这台 Mac，颜色 ${c}（${names[coat]}）。`}
+install()
 const show=()=>{snippet();frame.contentWindow?.postMessage({...choice},'*')}
 function options(box,key,list){for(const [value,label,color] of list){const b=document.createElement('button');b.type='button';if(color){b.style.setProperty('--bg',color);b.setAttribute('aria-label',label);b.title=label}else b.textContent=label
   b.setAttribute('aria-pressed',choice[key]===value);b.onclick=()=>{choice[key]=value;for(const x of $(box).children)x.setAttribute('aria-pressed',x===b);show()};$(box).append(b)}}

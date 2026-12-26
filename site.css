@@ -62,7 +62,7 @@ pre{margin:0;width:100%;font:15px/1.7 ui-monospace,"SF Mono",Menlo,"PingFang SC"
 .browser{border-radius:32px;overflow:hidden;background:var(--card);display:grid;grid-template-rows:44px 1fr;min-height:440px}
 .browser i{align-self:center;margin-left:22px;width:12px;height:12px;border-radius:50%;background:#ff7f73;box-shadow:20px 0 #ffc93c,40px 0 #52c25a}
 .browser iframe{width:100%;height:100%;border:0;background:#fff}
-.ask{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:center;background:var(--card);border-radius:32px;padding:22px 26px 22px 30px;margin-bottom:26px}.ask b{font-weight:600;font-size:18px;grid-column:1}.ask pre{grid-column:1;color:var(--soft)}.ask .copy{grid-column:2;grid-row:1/3;background:var(--fur)}
+.ask{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:center;background:var(--card);border-radius:32px;padding:22px 26px 22px 30px;margin-bottom:14px}.ask b{font-weight:600;font-size:18px;grid-column:1}.ask pre{grid-column:1;color:var(--soft)}.ask .copy{grid-column:2;grid-row:1/3;background:var(--fur)}
 footer{display:flex;flex-wrap:wrap;gap:10px 28px;padding:76px 0 44px;color:var(--soft);font-size:15px}footer span{margin-right:auto}
 #pet,#dot{position:fixed;left:0;top:0;pointer-events:none;z-index:9;visibility:hidden}
 #dot{width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--ink);border:2px solid #fffdf5}
