@@ -30,3 +30,19 @@ for(const [k,feet] of [['waddle',['Foot-1','Foot1']],['dash',['Foot-1','Foot1','
   A.ok(down<0&&up>0,`${k} ${n} moonwalks: planted ${down.toFixed(2)}, lifted ${up.toFixed(2)}`)
 }
 ok('planted feet push back, lifted feet swing forward')
+{
+ const s=Kit.create(),run=n=>{for(let i=0;i<n;i++){Kit.advance(s,1/60,96);Kit.draw(s);A.ok(Kit.matrices.every(Number.isFinite))}}
+ s.auto=true;Kit.play(s,'sleep');run(60)
+ s.talking=true;s.typing=true;run(60)
+ A.equal(s.kind,'');A.ok(s.c.keys>.99 && s.c.talk>.99)
+ let lo=2,hi=0,up=false,down=false
+ for(let i=0;i<360;i++){
+   run(1);lo=Math.min(lo,s.c.mouth);hi=Math.max(hi,s.c.mouth)
+   const d=at('Hand1')[1]-at('Hand-1')[1];if(d>.1)up=true;if(d<-.1)down=true
+ }
+ A.ok(up&&down&&lo<.1&&hi>.9);A.equal(s.sounds.length,0)
+ s.glued=true;for(let i=0;i<40;i++){Kit.aim(s,s.x+10,0);run(1)}
+ A.ok(s.c.keys<.01);run(90);A.ok(s.c.keys>.99)
+ s.typing=false;s.talking=false;run(60);A.ok(s.c.keys<.01&&s.c.talk<.01)
+ ok('work: wake, alternating paws, silent speech, run, resume, stop')
+}

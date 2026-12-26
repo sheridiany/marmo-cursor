@@ -3,10 +3,11 @@ import AppKit
 final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     let marmot:Marmot, view:MarmotView, panel,dot:NSPanel, cursor=CursorLease(), menu=NSMenu(), prefs=UserDefaults.standard
     let sizes=[("迷你",60.0),("标准",84.0),("大号",112.0),("超大",144.0)]
-    let moves=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
+    let moves=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
     let testing=CommandLine.arguments.contains("--check")
     var item:NSStatusItem!, shortcut:Shortcut?, link:CADisplayLink?, monitor:Any?, voices=[String:NSSound](), signals=[DispatchSourceSignal]()
     var size=1, sound=false, replace=true, naps=true, paused=false, away=Set<String>(), menuOpen=false, failed=false
+    var activity=Activity(), keys=true, mic=true
     var fallback=false, fresh=true, below:CGFloat=0, action="", beat=Beat()
     var last=0.0, checkAt=0.0, retryAt=0.0, wheel=0.0, missed=0, retries=0, pace=[Double](), point=CGPoint(x:-1e4,y:0)
     var active:Bool {!paused && away.isEmpty && !menuOpen && !failed}
@@ -19,9 +20,10 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         super.init()
     }
     func applicationDidFinishLaunching(_ n:Notification) {
-        prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"naps":true])
+        prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"naps":true,"keys":true,"mic":true])
         if !testing {
             marmot.coat=min(marmot.names.count-1,max(0,prefs.integer(forKey:"coat")));size=min(3,max(0,prefs.integer(forKey:"size")))
+            keys=prefs.bool(forKey:"keys");mic=prefs.bool(forKey:"mic")
             sound=prefs.bool(forKey:"sound");replace=prefs.bool(forKey:"replace");naps=prefs.bool(forKey:"naps")
         }
         item=NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
@@ -66,6 +68,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     func start() {
         guard active,link==nil else {return}
         let side=ceil(CGFloat(Marmot.span)*height/2);panel.setContentSize(CGSize(width:side,height:side))
+        activity=Activity()
         fresh=true;last=0;fallback=false;missed=0;retries=0;retryAt=0;point=CGPoint(x:-1e4,y:0)
         let l=view.displayLink(target:self,selector:#selector(tick));l.preferredFrameRateRange=CAFrameRateRange(minimum:30,maximum:120,preferred:120)
         panel.orderFrontRegardless();link=l;l.add(to:.main,forMode:.common);tick()
@@ -96,7 +99,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let screen=(NSScreen.screens.first{$0.frame.contains(p)} ?? NSScreen.main)
         let b=screen?.frame ?? CGRect(x:p.x-1000,y:p.y-1000,width:2000,height:2000),px=screen?.backingScaleFactor ?? 2
         let dt=fresh ? 1/60.0:t-last
-        guard let r=marmot.step(p,dt,height,action,fresh,naps) else {failed=true;stop();rebuild();return}
+        if !testing {activity.sample(t,keys:keys,mic:mic)}
+        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking) else {failed=true;stop();rebuild();return}
         beat=r;action="";if testing {pace.append(dt)}
         if sound,let v=voices[r.sound] {v.stop();v.play()}
         let unit=height/2,s=Double(sin(Marmot.tilt)),c=Double(cos(Marmot.tilt))
@@ -123,6 +127,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         add("换毛色").submenu=c;for (i,n) in marmot.names.enumerated() {add(n,#selector(pickCoat(_:)),c,marmot.coat==i,i)}
         add("大小").submenu=s;for (i,n) in sizes.enumerated() {add(n.0,#selector(pickSize(_:)),s,size==i,i)}
         add("做个动作").submenu=m;for (i,n) in moves.enumerated() {add(n.1,#selector(demo(_:)),m,false,i)}
+        add("打字时，它也敲键盘",#selector(toggleKeys),nil,keys)
+        add("用麦克风时，它也说话",#selector(toggleMic),nil,mic)
         add("叫声",#selector(toggleSound),nil,sound);add("闲下来会睡着",#selector(toggleNaps),nil,naps);menu.addItem(.separator())
         add("打开试玩页",#selector(playroom));add("退出土拨鼠标",#selector(quit))
     }
@@ -132,6 +138,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     @objc func pickSize(_ i:NSMenuItem) {size=i.tag;prefs.set(size,forKey:"size");action="hop"}
     @objc func demo(_ i:NSMenuItem) {paused=false;action=moves[i.tag].0}
     @objc func toggleSound() {sound.toggle();prefs.set(sound,forKey:"sound");if sound {action="scream"}}
+    @objc func toggleKeys() {keys.toggle();prefs.set(keys,forKey:"keys")}
+    @objc func toggleMic() {mic.toggle();prefs.set(mic,forKey:"mic")}
     @objc func toggleNaps() {naps.toggle();prefs.set(naps,forKey:"naps")}
     @objc func playroom() {if let u=Bundle.main.url(forResource:"play",withExtension:"html") {NSWorkspace.shared.open(u)}}
     @objc func quit() {NSApp.terminate(nil)}
@@ -139,8 +147,9 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
 
     func renderAll(_ check:(String,Bool)->Void) {
         let dir=ProcessInfo.processInfo.environment["MARMO_RENDER"]
-        for (k,_) in moves {
-            _=marmot.step(.zero,0.016,96,"",true,false);for i in 0..<34 {_=marmot.step(.zero,1/60.0,96,i==0 ? k:"",false,false)}
+        for (k,_) in moves + [("typing",""),("talking",""),("both","")] {
+            let typing=k=="typing" || k=="both", talking=k=="talking" || k=="both"
+            _=marmot.step(.zero,0.016,96,"",true,false);for i in 0..<(talking ? 31 : 34) {_=marmot.step(.zero,1/60.0,96,i==0 && !typing && !talking ? k:"",false,false,typing,talking)}
             let r=marmot.snapshot();check("Metal renders "+k,r != nil)
             if let dir {try? r?.representation(using:.png,properties:[:])?.write(to:URL(fileURLWithPath:dir).appendingPathComponent(k+".png"))}
         }
@@ -150,6 +159,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         var bad=0
         func check(_ s:String,_ ok:Bool) {print(ok ? "PASS":"FAIL",s);if !ok {bad+=1}}
         check("system arrow visible before start",cursor.arrowVisible);check("hot key registered",shortcut?.ref != nil);check("mouse monitor",monitor != nil)
+        let a=Activity();a.update(2,1);a.update(3,2);let lone=a.typing;a.update(4,2.2);let burst=a.typing;a.update(4,3.2);let rest=a.typing;a.update(7,4);a.sample(4.01,keys:false,mic:false)
+        check("typing: one key no, two keys yes, rests, switch turns it off",!lone && burst && !rest && !a.typing)
         check("sounds loaded",voices.count==2);check("windows let clicks through",panel.ignoresMouseEvents && dot.ignoresMouseEvents)
         renderAll(check)
         start()

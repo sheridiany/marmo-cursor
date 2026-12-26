@@ -1,6 +1,22 @@
 // Props share the skin renderer, so they get the same sticker outline.
 module.exports=S=>{
   const {PI,sin,cos}=Math
+  // Rounded mechanical keyboard, local Y points up.
+  function cap(x,y,z,w,h,d,color){
+    const pow=(x,e)=>Math.sign(x)*Math.abs(x)**e
+    S.grid('Keyboard',16,8,(u,v)=>{
+      const a=u*2*PI,t=(v-.5)*PI,q=[sin(a)*cos(t),sin(t),cos(a)*cos(t)],r=[w,h,d]
+      const n=q.map((f,i)=>pow(f,1.65)/r[i]),l=Math.hypot(...n)
+      return {p:q.map((f,i)=>[x,y,z][i]+r[i]*pow(f,.35)),n:n.map(f=>f/l)}
+    },color)
+  }
+  cap(0,0,0,.50,.049,.19,5)
+  for(let i=-3;i<=3;i++){
+    cap(i*.13,.056,-.078,.055,.036,.052,i===-3?17:6)
+    if(Math.abs(i)>1)cap(i*.13,.056,.068,.055,.036,.052,i===3?15:6)
+  }
+  cap(0,.056,.068,.184,.036,.052,6)
+  for(const s of [-1,1])S.tube('Speech',[[0,.044*s,0],[.105,.099*s,0]],.028,17)
   // cookie with chips
   S.ball('Snack',[0,0,0],[.155,.155,.052],11);for(const [x,y] of [[-.06,.05],[.055,.075],[.02,-.04],[-.075,-.055],[.09,-.03]])for(const s of [-1,1])S.ball('Snack',[x,y,s*.044],[.024,.021,.014],13,{w:10,h:8})
   // burrow: dark mouth, crumbly rim

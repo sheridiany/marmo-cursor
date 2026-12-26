@@ -47,8 +47,8 @@ final class Marmot {
             shadow=[0.5+v[0]/k,0.5+(Marmot.center*cs+v[1]*sn)/k,v[2]/k,v[3]/k,v[4]]
         }
     }
-    func step(_ p:CGPoint,_ dt:Double,_ h:Double,_ action:String,_ reset:Bool,_ naps:Bool)->Beat? {
-        guard !gpuError,let a=frame.call(withArguments:[p.x,-p.y,dt,h,action,reset,naps]),a.isArray,
+    func step(_ p:CGPoint,_ dt:Double,_ h:Double,_ action:String,_ reset:Bool,_ naps:Bool,_ typing:Bool=false,_ talking:Bool=false)->Beat? {
+        guard !gpuError,let a=frame.call(withArguments:[p.x,-p.y,dt,h,action,reset,naps,typing,talking]),a.isArray,
               let kind=a.atIndex(0)?.toString(),let x=a.atIndex(1)?.toDouble(),let z=a.atIndex(2)?.toDouble(),x.isFinite,z.isFinite else {return nil}
         fetch()
         return Beat(kind:kind,toe:CGPoint(x:x,y:z),sound:a.atIndex(3)?.toString() ?? "",idle:a.atIndex(4)?.toDouble() ?? 0)

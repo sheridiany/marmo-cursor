@@ -40,5 +40,7 @@ for(let i=0;i<3;i++)add('Zed'+i,'World',0,0,0)
 for(let i=0;i<3;i++)add('Star'+i,'World',0,0,0)
 for(let i=0;i<2;i++)add('Heart'+i,'World',0,0,0)
 add('Shout','World',0,0,0)
+add('Keyboard','World',0,0,0)
+add('Speech','World',0,0,0)
 g.Joints={list,id}
 })(globalThis)

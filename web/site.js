@@ -29,6 +29,7 @@ addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.cl
 addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.play(pet,e.button===2?'dig':e.button===1?'wave':e.detail===2?'cute':'tap')})
 addEventListener('dblclick',()=>{if(pet.kind!=='scream')Kit.play(pet,'cute')})
 document.documentElement.addEventListener('pointerleave',leave)
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.key.length>1&&e.key!=='Process')return;Kit.press(hero);Kit.press(pet)})
 let hopped=0;addEventListener('wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream'].includes(pet.kind)){hopped=t;Kit.play(pet,'hop')}},{passive:true})
 function petFrame(dt){
   if(home)return;Kit.advance(pet,dt,TALL);Kit.draw(pet);pet.sounds.length=0
@@ -49,7 +50,7 @@ function choose(i){
 }
 
 // ---- what he does: plays one after another until somebody picks
-const moves=[['tap','点左键','拍爪','跟着你的点击，抬爪拍一下。'],['cute','双击','撒娇','捂着脸，冒两颗小心心。'],['dig','点右键','钻洞','刨个坑钻进去，再从里面冒出来。'],['hop','滚滚轮','蹦跳','一边滚，一边蹦。'],['scream','连点七下','尖叫','啊——！'],['dash','快快地移','飞奔','四条腿一起倒腾，脚下带土。'],['dizzy','左右猛晃','转晕','眼睛转圈，头上冒星星。'],['munch','停一会儿','啃饼干','趁你没动，掏出一块饼干。'],['look','再停一会儿','放哨','站直了，左看看右看看。'],['sleep','很久不动','打盹','趴下就睡，一碰就惊醒。']]
+const moves=[['tap','点左键','拍爪','跟着你的点击，抬爪拍一下。'],['cute','双击','撒娇','捂着脸，冒两颗小心心。'],['dig','点右键','钻洞','刨个坑钻进去，再从里面冒出来。'],['hop','滚滚轮','蹦跳','一边滚，一边蹦。'],['type','打字','敲键盘','掏出小键盘，跟着你一起敲。'],['talk','用麦克风','碎碎念','Mac 上你一开口，它也动嘴，不出声。'],['scream','连点七下','尖叫','啊——！'],['dash','快快地移','飞奔','四条腿一起倒腾，脚下带土。'],['dizzy','左右猛晃','转晕','眼睛转圈，头上冒星星。'],['munch','停一会儿','啃饼干','趁你没动，掏出一块饼干。'],['look','再停一会儿','放哨','站直了，左看看右看看。'],['sleep','很久不动','打盹','趴下就睡，一碰就惊醒。']]
 const demo=$('#demo'),acts=$('.acts');let act=0,time=0,picked=false
 moves.forEach(([kind,how,label],i)=>{const b=button(acts,`<b>${how}</b><span>${label}</span>`,()=>{picked=true;pick(i)});b.dataset.k=kind})
 function pick(i){act=i;time=0;press(acts,i);[...acts.children].forEach(b=>b.style.removeProperty('--done'));$('#note').textContent=moves[i][3]}

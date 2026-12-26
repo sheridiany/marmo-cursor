@@ -22,5 +22,6 @@ try{
  const fps=await p.evaluate(()=>new Promise(r=>{const d=[];let l=performance.now(),e=l+3000,i=0;const f=t=>{d.push(t-l);l=t;Kit.aim(pet,640+400*Math.sin(t/400),600);t<e?requestAnimationFrame(f):r(d.slice(2).sort((a,b)=>a-b))};requestAnimationFrame(f)}))
  console.log('     frames',fps.length,'median ms',fps[fps.length>>1].toFixed(1),'p99 ms',fps[Math.floor(fps.length*.99)].toFixed(1));
  await p.setViewportSize({width:390,height:844});await wait(500);check('phone width has no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('all coats are on screen',await p.evaluate(()=>[...document.querySelectorAll('#coats button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})));check('stays on screen after shrinking',await p.evaluate(()=>pet.x>0&&pet.x<innerWidth&&pet.y<innerHeight));await shot('phone')
+ await p.setViewportSize({width:1280,height:800});await p.evaluate(()=>{pet.kind='';pet.c.keys=0});await p.keyboard.type('hello',{delay:80});await wait(200);check('typing makes him type',await p.evaluate(()=>pet.c.keys>.5));await wait(1500);check('and he stops again',await p.evaluate(()=>pet.c.keys<.05))
  check('no page errors',!errors.length,errors.join('|'))
 }finally{await b.close()}process.exit(bad?1:0)})()
