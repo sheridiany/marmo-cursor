@@ -11,7 +11,7 @@ node scripts/glb.cjs site/corgi.glb 9
 node scripts/glb.cjs site/redpanda.glb 10
 (cd site && shasum -a 256 Marmo-Mac.zip > Marmo-Mac.zip.sha256)
 # marmo.oofy.si/ai: the same guide as a page, because hosts serve files without an extension as downloads
-{ echo '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>土拨鼠标 Marmo：写给 AI Agent 的说明</title><pre style="white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;max-width:80ch;margin:2em auto;padding:0 1em">'
+{ echo '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Marmo 鼠标小队：写给 AI Agent 的说明</title><pre style="white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;max-width:80ch;margin:2em auto;padding:0 1em">'
   sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g' web/llms.txt; echo '</pre></html>'; } > site/ai.html
 v=$(cat site/*.js site/*.css | shasum | cut -c1-8) # new content, new address: caches never go stale
 sed -i '' -E "s/(src|href)=\"([a-z]+\.(js|css))\"/\1=\"\2?v=$v\"/g" site/*.html

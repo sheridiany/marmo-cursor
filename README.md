@@ -1,4 +1,4 @@
-# 土拨鼠标 Marmo
+# Marmo 鼠标小队
 
 让一只 3D 小动物跟着鼠标走。免费，开源，MIT 许可。
 
@@ -15,13 +15,13 @@
 
 **在线玩：<https://marmo.oofy.si>**
 
-![土拨鼠标](web/og.png)
+![鼠标小队](web/og.png)
 
 ## 放进你的网站
 
 把这句话发给你的 Agent：
 
-> 请阅读 https://marmo.oofy.si/ai ，把土拨鼠标加到我的网站：颜色 lemon，大小 92，跟着鼠标走。
+> 请阅读 https://marmo.oofy.si/ai ，把 Marmo 鼠标小队加到我的网站：选择柠檬土拨鼠（lemon），大小 92，跟着鼠标走。
 
 或者自己贴一行：
 
@@ -35,7 +35,7 @@
 
 ```sh
 curl -fsSL https://marmo.oofy.si/i | sh            # 安装或更新
-curl -fsSL https://marmo.oofy.si/i | sh -s sky     # 顺便选颜色
+curl -fsSL https://marmo.oofy.si/i | sh -s sky     # 选择伙伴或毛色
 curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 ```
 
@@ -43,7 +43,7 @@ curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 
 或者发给你的 Agent：
 
-> 请阅读 https://marmo.oofy.si/ai ，帮我把土拨鼠标装到这台 Mac，颜色 lemon。
+> 请阅读 https://marmo.oofy.si/ai ，帮我把 Marmo 鼠标小队装到这台 Mac，选择柠檬土拨鼠（lemon）。
 
 也可以从 [官网](https://marmo.oofy.si/#get) 下载，解压后拖进“应用程序”。应用没有付费的苹果签名，这样装的第一次打开要到“系统设置 → 隐私与安全性”点“仍要打开”。
 

@@ -1,7 +1,7 @@
 {
   "name": "marmo",
   "version": "1.0.0",
-  "description": "A 3D marmot that replaces your mouse pointer",
+  "description": "Marmo 鼠标小队 · Animated 3D cursor companions for macOS and the web",
   "license": "MIT",
   "private": true,
   "homepage": "https://marmo.oofy.si/",

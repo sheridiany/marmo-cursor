@@ -127,7 +127,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         @discardableResult func add(_ s:String,_ a:Selector?=nil,_ to:NSMenu?=nil,_ on:Bool=false,_ tag:Int=0)->NSMenuItem {
             let m=NSMenuItem(title:s,action:a,keyEquivalent:"");m.target=self;m.tag=tag;m.state=on ? .on:.off;(to ?? menu).addItem(m);return m
         }
-        add("土拨鼠标 Marmo · "+(failed ? "绘制失败，已恢复系统指针":paused ? "已暂停":fallback ? "已保留系统指针":marmot.names[marmot.coat]))
+        add("Marmo 鼠标小队 · "+(failed ? "绘制失败，已恢复系统指针":paused ? "已暂停":fallback ? "已保留系统指针":marmot.names[marmot.coat]))
         add((paused ? "继续陪伴":"暂停并恢复系统指针")+(shortcut?.ref != nil ? "    ⌃⌥⌘M":""),#selector(togglePause))
         add("替换系统指针",#selector(toggleReplace),nil,replace);menu.addItem(.separator())
         let c=NSMenu(),s=NSMenu(),m=NSMenu()
@@ -137,7 +137,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         add("打字时，它也敲键盘",#selector(toggleKeys),nil,keys)
         add("用麦克风时，它也说话",#selector(toggleMic),nil,mic)
         add("叫声",#selector(toggleSound),nil,sound);add("闲下来会睡着",#selector(toggleNaps),nil,naps);menu.addItem(.separator())
-        add("打开试玩页",#selector(playroom));add("退出土拨鼠标",#selector(quit))
+        add("打开试玩页",#selector(playroom));add("退出 Marmo 鼠标小队",#selector(quit))
     }
     @objc func togglePause() {paused.toggle();stop();start();rebuild()}
     @objc func toggleReplace() {replace.toggle();if !testing {prefs.set(replace,forKey:"replace")};stop();start()}

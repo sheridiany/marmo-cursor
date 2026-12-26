@@ -3,8 +3,8 @@ const $=s=>document.querySelector(s),{names,palettes,bg}=MarmoRig,TILT=.29,calm=
 const dpr=Math.min(devicePixelRatio||1,2),SMALL=400,small=marmotRenderer(MarmoMesh),large=marmotRenderer(MarmoMesh)
 let conf={coat:0};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
 let coat=Kit.clamp(conf.coat|0,0,names.length-1)
-const theme=()=>{const r=document.documentElement.style;conf.fur='#'+palettes[coat][0];conf.stage=bg[coat];r.setProperty('--fur',conf.fur);r.setProperty('--stage',conf.stage);$('#coatName').textContent=names[coat];const animal=MarmoRig.pets[MarmoRig.pet[coat]]
-  $('#animal').textContent=animal.label
+const theme=()=>{const r=document.documentElement.style;conf.fur='#'+palettes[coat][0];conf.stage=bg[coat];r.setProperty('--fur',conf.fur);r.setProperty('--stage',conf.stage);const animal=MarmoRig.pets[MarmoRig.pet[coat]]
+  $('#coatName').textContent=coat<8?names[coat]+animal.label:animal.label
   $('#model').href=(MarmoRig.pet[coat]?animal.key:'Marmo')+'.glb'
   $('#model').textContent=animal.label+' 3D 模型'}
 theme()
@@ -71,10 +71,10 @@ function company(c,dt){const w=c.cv.clientWidth,n=Kit.clip(c.kind,MarmoRig.pet[c
 // ---- install and embed: words follow the choice
 const HOME='https://marmo.oofy.si/',choice={coat:keys[coat],size:92,mode:'follow'},frame=$('#try')
 const modes={follow:['跟着鼠标','跟着鼠标走'],corner:['站在角落','站在页面右下角'],inline:['站在页面里','站在页面里的一个合适位置（mode 用 inline）']}
-function install(){const c=keys[coat];$('#command').textContent=`curl -fsSL ${HOME}i | sh -s ${c}`;$('#ask').textContent=`请阅读 ${HOME}ai ，帮我把土拨鼠标装到这台 Mac，伙伴 ${c}（${names[coat]}）。`}
+function install(){const c=keys[coat];$('#command').textContent=`curl -fsSL ${HOME}i | sh -s ${c}`;$('#ask').textContent=`请阅读 ${HOME}ai ，帮我把 Marmo 鼠标小队装到这台 Mac，伙伴 ${c}（${names[coat]}）。`}
 function show(){
   const {coat:c,size,mode}=choice
-  $('#snippet').textContent=`请阅读 ${HOME}ai ，把土拨鼠标加到我的网站：\n伙伴 ${c}（${names[keys.indexOf(c)]}），大小 ${size}，${modes[mode][1]}。\n加完打开页面检查：它会动，原来的按钮和输入框都正常。`
+  $('#snippet').textContent=`请阅读 ${HOME}ai ，把 Marmo 鼠标小队加到我的网站：\n伙伴 ${c}（${names[keys.indexOf(c)]}），大小 ${size}，${modes[mode][1]}。\n加完打开页面检查：它会动，原来的按钮和输入框都正常。`
   $('#code').textContent=`${mode==='inline'?'<div id="marmo"></div>\n':''}<script src="${HOME}marmo.js"\n  data-coat="${c}" data-size="${size}" data-mode="${mode}"${mode==='inline'?'\n  data-target="#marmo"':''} defer></script>`
   frame.contentWindow?.postMessage({...choice},'*')
 }

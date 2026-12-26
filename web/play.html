@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>在线玩 · 土拨鼠标 Marmo</title>
-<meta name="description" content="在浏览器里和一只 3D 土拨鼠玩：它跟着鼠标跑，会拍爪、钻洞、尖叫、啃饼干。">
+<title>在线玩 · Marmo 鼠标小队</title>
+<meta name="description" content="挑一位 3D 伙伴，带它跑、喂它吃，或连点七下看招牌动作。">
 <meta name="theme-color" content="#bfe9fb">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
@@ -23,7 +23,7 @@
 <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 </defs></svg>
-<main id="room" aria-label="移动鼠标，土拨鼠会跟过来">
+<main id="room" aria-label="移动鼠标，伙伴会跟过来">
   <div class="sky" aria-hidden="true"><i class="orb"></i><i class="stars"></i></div>
   <svg id="clouds" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><path id="cloud" d="M30 60a28 28 0 0 1 8-55 42 42 0 0 1 78-6 32 32 0 0 1 42 30 16 16 0 0 1-4 31z"/></defs><g fill="var(--cloud)"><use href="#cloud" x="240" y="190" opacity=".9"/><use href="#cloud" x="1130" y="150" opacity=".75"/><use href="#cloud" x="730" y="245" opacity=".5"/></g></svg>
   <svg id="hills" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -35,12 +35,12 @@
   </svg>
   <div id="air" aria-hidden="true"></div>
   <canvas id="stage"></canvas>
-  <button id="cookie" aria-label="丢一块饼干"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
-  <p id="tip"><span class="fine-only">左键拍爪，右键钻洞，滚轮蹦跳。连点七下试试。</span><span class="touch-only">点它拍爪，拖着它跑。连点七下试试。</span></p>
+  <button id="cookie" aria-label="投喂零食"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
+  <p id="tip"><span class="fine-only">移动鼠标带它跑，点零食喂它。连点七下看绝活。</span><span class="touch-only">拖着它跑，点零食喂它。连点七下看绝活。</span></p>
 </main>
 <header>
-  <h1><a class="focus" href="./" aria-label="土拨鼠标，回首页"><svg><use href="#i-back"/></svg>土拨鼠标</a></h1>
-  <div class="who"><div id="coats" role="group" aria-label="毛色和场景"></div><p id="place" aria-live="polite"></p></div>
+  <h1><a class="focus" href="./" aria-label="鼠标小队，回首页"><svg><use href="#i-back"/></svg>鼠标小队</a></h1>
+  <div class="who"><div id="coats" role="group" aria-label="伙伴和场景"></div><p id="place" aria-live="polite"></p></div>
   <nav aria-label="工具">
     <div class="tools">
       <button id="sound" class="btn" data-variant="ghost" data-size="icon-lg" data-side="bottom" data-tooltip="叫声" aria-label="叫声" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>

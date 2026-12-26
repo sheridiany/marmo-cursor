@@ -7,6 +7,8 @@ const animals=['penguin','corgi','redpanda']
     const p=await b.newPage({viewport:{width:1152,height:740}}),errors=[]
     p.on('pageerror',e=>{console.error(e);errors.push(e.message)})
     await p.goto(base+'index.html')
+    assert.match(await p.title(),/Marmo 鼠标小队/)
+    assert.equal(await p.locator('h1').textContent(),'给你的鼠标挑个小伙伴')
     for(const [i,key] of animals.entries()){
       await p.locator('#coats button').nth(i+8).click()
       await p.waitForFunction(i=>hero.pet===i+1&&pet.pet===i+1&&worn===i+8,i)

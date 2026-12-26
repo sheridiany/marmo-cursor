@@ -1,6 +1,6 @@
 // web/marmo.js: everything a web page needs in one file. Adds a single global, Marmo.
 const fs=require('fs'),path=require('path'),web=path.join(__dirname,'../web'),read=f=>fs.readFileSync(path.join(web,f+'.js'),'utf8')+'\n;'
-fs.writeFileSync(web+'/marmo.js',`/*! Marmo 土拨鼠标 | MIT | https://github.com/sheridiany/marmo-cursor */
+fs.writeFileSync(web+'/marmo.js',`/*! Marmo 鼠标小队 | MIT | https://github.com/sheridiany/marmo-cursor */
 (function(root){
 if(root.Marmo)return
 const tag=document.currentScript

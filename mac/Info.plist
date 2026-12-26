@@ -4,7 +4,7 @@
 <key>CFBundleIdentifier</key><string>studio.marmo.cursor</string>
 <key>CFBundleExecutable</key><string>Marmo</string>
 <key>CFBundleName</key><string>Marmo</string>
-<key>CFBundleDisplayName</key><string>土拨鼠标 Marmo</string>
+<key>CFBundleDisplayName</key><string>Marmo 鼠标小队</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>CFBundleShortVersionString</key><string>1.0.0</string>
