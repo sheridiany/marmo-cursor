@@ -1,0 +1,59 @@
+# 土拨鼠标 Marmo
+
+一只 3D 土拨鼠，代替你的鼠标箭头。免费，开源，MIT 许可。
+
+- 桌面版：macOS 14 以上，Apple 芯片。`⌃⌥⌘M` 随时暂停并恢复箭头。
+- 网页版：任何支持 WebGL 2 的浏览器。
+- 8 种颜色，每种一个配饰；15 个动作，另有蹒跚和飞奔两种步态。
+
+**在线玩：<https://marmo.oofy.si>**
+
+![土拨鼠标](web/og.png)
+
+## 放进你的网站
+
+把这句话发给你的 Agent：
+
+> 请阅读 https://marmo.oofy.si/llms.txt，把土拨鼠标加到我的网站：颜色 lemon，大小 92，跟着鼠标走。
+
+或者自己贴一行：
+
+```html
+<script src="https://marmo.oofy.si/marmo.js" data-coat="lemon" data-size="92" data-mode="follow" defer></script>
+```
+
+玩法有三种：`follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面里。全部选项见 [`web/llms.txt`](web/llms.txt)。
+
+## 装到 Mac
+
+从 [官网](https://marmo.oofy.si/#get) 下载，解压后拖进“应用程序”。应用没有付费的苹果签名，第一次打开要到“系统设置 → 隐私与安全性”点“仍要打开”。
+
+## 目录
+
+| 位置 | 内容 |
+|---|---|
+| `design/looks/cub.js` | 身体、脸和比例 |
+| `design/looks/bright.js` | 8 种颜色和配饰，想改样子从这里开始 |
+| `web/rig.js` | 全部动作：通道、弹簧、骨骼解算。网页和桌面用同一份 |
+| `web/view.js`、`mac/Marmo.metal` | 渲染：贴纸描边、地面阴影 |
+| `web/index.html`、`web/play.html` | 官网、模拟页 |
+| `web/embed.js`、`web/llms.txt` | 给别的网站用的 `marmo.js`；写给 Agent 的说明 |
+| `mac/` | 桌面版，Swift + Metal |
+
+## 自己动手
+
+需要 Node 20、Google Chrome，桌面版还需要 Xcode 命令行工具。
+
+```sh
+npm install
+npm run bake   # 由代码生成模型和图标
+npm run app    # 生成 dist/Marmo.app
+npm run site   # 生成 site/，放到任意静态服务器即可
+npm test
+```
+
+加一种颜色：在 `design/looks/bright.js` 的 `C` 里加一行，再运行 `npm run bake`。
+
+桌面版用了一个系统未公开的接口在后台隐藏箭头（见 `mac/Cursor.swift`）。接口不可用时会自动保留系统箭头。
+
+标题字体是站酷快乐体的子集，采用 SIL Open Font License 1.1。

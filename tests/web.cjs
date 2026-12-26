@@ -1,0 +1,26 @@
+// node tests/web.cjs [shots dir] -> drives the playground with a real mouse
+const path=require('path'),{chromium}=require('playwright-core'),dir=process.argv[2]
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--allow-file-access-from-files']});let bad=0;const check=(s,ok,x='')=>{console.log(ok?'PASS':'FAIL',s,x);if(!ok)bad++}
+try{
+ const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:2}),errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>m.type()==='error'&&errors.push(m.text()))
+ await p.goto('file://'+path.join(__dirname,'../web/play.html'));const kind=()=>p.evaluate(()=>pet.kind),wait=ms=>p.waitForTimeout(ms),settle=()=>p.waitForFunction(()=>!pet.kind,null,{timeout:9000}),shot=n=>dir&&p.screenshot({path:path.join(dir,n+'.png')})
+ await settle()
+ await p.mouse.move(300,560);await p.mouse.move(980,600,{steps:12});await wait(900)
+ check('follows the mouse',await p.evaluate(()=>Math.hypot(pet.x-980,pet.y-600)<4));await shot('follow')
+ await p.mouse.click(980,600);check('left click taps',await kind()==='tap');await settle()
+ await p.mouse.click(980,600,{button:'right'});check('right click digs',await kind()==='dig');await settle()
+ await p.mouse.wheel(0,120);await wait(60);check('wheel hops',await kind()==='hop');await settle();await wait(1800)
+ for(let i=0;i<7;i++){await p.mouse.click(980+i%2,600);await wait(70)}
+ check('seven clicks scream',await kind()==='scream');await wait(500);await shot('scream');await settle()
+ for(const k of await p.evaluate(()=>dock)){await p.click(`#dock [data-k=${k}]`);const got=await kind();if(got!==k)check('dock '+k,false,got)}
+ check('all dock buttons',true);await p.evaluate(()=>Kit.play(pet,'startle'));await settle()
+ await p.click('#cookie');await p.waitForFunction(()=>pet.kind==='munch',null,{timeout:3000});check('cookie is caught and eaten',true);await wait(700);await shot('cookie');await settle()
+ for(let i=0;i<4;i++){await p.locator('#coats button').nth(i).click();if(await p.evaluate(()=>conf.coat)!==i)check('coat '+i,false)}
+ check('four coats',true);await shot('coat');await p.locator('#coats button').first().click()
+ await p.click('#pause');const t=await p.evaluate(()=>pet.T);await wait(200);check('pause freezes',await p.evaluate(()=>pet.T)===t);await p.click('#pause')
+ await p.click('#open');await p.click('#clips [data-k=dash]');await wait(300);check('3D view opens',await p.evaluate(()=>$('sheet').open&&view.kind==='dash'));await p.click('#close')
+ const fps=await p.evaluate(()=>new Promise(r=>{const d=[];let l=performance.now(),e=l+3000,i=0;const f=t=>{d.push(t-l);l=t;Kit.aim(pet,640+400*Math.sin(t/400),600);t<e?requestAnimationFrame(f):r(d.slice(2).sort((a,b)=>a-b))};requestAnimationFrame(f)}))
+ console.log('     frames',fps.length,'median ms',fps[fps.length>>1].toFixed(1),'p99 ms',fps[Math.floor(fps.length*.99)].toFixed(1));
+ await p.setViewportSize({width:390,height:844});await wait(500);check('phone width has no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));check('stays on screen after shrinking',await p.evaluate(()=>pet.x>0&&pet.x<innerWidth&&pet.y<innerHeight));await shot('phone')
+ check('no page errors',!errors.length,errors.join('|'))
+}finally{await b.close()}process.exit(bad?1:0)})()

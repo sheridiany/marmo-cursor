@@ -1,0 +1,32 @@
+// Model and motion invariants: node tests/motion.cjs
+const A=require('node:assert/strict');require('../web/joints.js');require('../web/mesh.js');require('../web/rig.js')
+const {list,id}=Kit,{vertices:v,indices}=MarmoMesh,ok=s=>console.log('PASS',s)
+A.ok(list.length<=60);list.forEach((j,i)=>A.ok(j.parent<i))
+for(let i=0;i<v.length;i+=19){for(let k=0;k<19;k++)A.ok(Number.isFinite(v[i+k]));A.ok(Math.abs(v[i+10]+v[i+11]+v[i+12]+v[i+13]-1)<1e-4)}
+A.ok(indices.every(i=>i<v.length/19));ok('mesh finite, weights sum to 1')
+const at=n=>{const m=Kit.matrices,b=list[id[n]].bind,o=id[n]*16;return [0,1,2].map(k=>m[o+k]*b[0]+m[o+4+k]*b[1]+m[o+8+k]*b[2]+m[o+12+k])}
+const track=['Head','Hand-1','Hand1','Foot-1','Foot1','Tail3','Hips']
+for(const k of ['follow','waddle','dash',...Kit.actions]){
+  let prev=null,peak=0;const f=Kit.clip(k)
+  for(let i=0;i<f.length;i++){Kit.solve(f[i].c,{...f[i],yaw:0});A.ok(Kit.matrices.every(Number.isFinite),k);const now=track.map(at);if(prev)now.forEach((p,j)=>peak=Math.max(peak,Math.hypot(...p.map((x,q)=>x-prev[j][q]))));prev=now}
+  A.ok(peak<.55,`${k} jumps ${peak.toFixed(2)} in one frame`);console.log('     ',k.padEnd(9),'largest step per frame',peak.toFixed(3))
+}
+ok('all clips finite, no snapping')
+// Interrupt every action with every other one at an awkward moment.
+let worst=0;for(const a of Kit.actions)for(const b of Kit.actions){
+  const s=Kit.create();s.glued=true;const step=()=>{Kit.advance(s,1/60,100);Kit.draw(s);return track.map(at)}
+  for(let i=0;i<10;i++)step();Kit.play(s,a);let p;for(let i=0;i<23;i++)p=step();Kit.play(s,b);for(let i=0;i<12;i++){const n=step();n.forEach((x,j)=>worst=Math.max(worst,Math.hypot(...x.map((y,q)=>y-p[j][q]))));p=n}}
+A.ok(worst<.6,'interrupt jump '+worst);ok(`${Kit.actions.length**2} interruptions stay continuous, worst ${worst.toFixed(3)}`)
+{const s=Kit.create();s.glued=true;const run=(n,vx)=>{for(let i=0;i<n;i++){if(vx)Kit.aim(s,s.tx+vx*100/60,0);Kit.advance(s,1/60,100)}}
+ run(30,1);A.ok(s.go>.8&&s.run<.1);run(30,7);A.ok(s.run>.8);run(90,0);A.ok(s.run<.05&&s.go<.05);ok('walks when slow, gallops when fast, settles')
+ s.idle=30;run(60*8,0);A.equal(s.kind,'sleep');Kit.aim(s,s.tx+5,0);A.equal(s.kind,'startle');ok('falls asleep, wakes with a start')}
+{const s=Kit.create();s.glued=true;Kit.advance(s,1/60,100);for(let i=0;i<7;i++){Kit.play(s,'tap');for(let j=0;j<9;j++)Kit.advance(s,1/60,100)};A.equal(s.kind,'scream');ok('seven quick clicks make him scream')}
+{const s=Kit.create();s.glued=true;for(let i=0;i<90&&s.kind!=='dizzy';i++){Kit.aim(s,s.tx+(Math.floor(i/5)%2?45:-45),0);Kit.advance(s,1/60,100)}A.equal(s.kind,'dizzy');ok('shaking makes him dizzy')}
+{const s=Kit.create();s.glued=true;for(const n of [0,.1,.1,.001,.1])Kit.advance(s,n,100);Kit.draw(s);A.ok(Kit.matrices.every(Number.isFinite));ok('stable at uneven frame times')}
+// A planted foot slides back under the body, a lifted one swings forward. Otherwise he moonwalks.
+for(const [k,feet] of [['waddle',['Foot-1','Foot1']],['dash',['Foot-1','Foot1','Hand-1','Hand1']]])for(const n of feet){
+  const p=Kit.clip(k).map(f=>{const r=Kit.solve(f.c,{...f,yaw:0}).P[id[n]];return [r[1],r[2]]}),low=Math.min(...p.map(q=>q[0])),top=Math.max(...p.map(q=>q[0]));let down=0,up=0
+  for(let i=1;i<p.length;i++){const h=((p[i][0]+p[i-1][0])/2-low)/(top-low),d=p[i][1]-p[i-1][1];if(h<.05)down+=d;else if(h>.5)up+=d}
+  A.ok(down<0&&up>0,`${k} ${n} moonwalks: planted ${down.toFixed(2)}, lifted ${up.toFixed(2)}`)
+}
+ok('planted feet push back, lifted feet swing forward')

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>接入预览 · 土拨鼠标</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:34px 38px;font:16px/1.6 ui-rounded,"PingFang SC",system-ui,sans-serif;color:#33231a;background:#fff;overflow:hidden}
+h1{font-size:26px;margin:0 0 6px}p{margin:0 0 20px;color:#6d5a4c;max-width:24em}
+form{display:flex;gap:10px;flex-wrap:wrap}input,button{font:inherit;height:44px;border-radius:12px;padding:0 16px;border:1.5px solid #d8cdbd;background:#fff;color:inherit}input{width:190px}button.ok{background:#33231a;border-color:#33231a;color:#fff}
+#slot{margin-top:18px}
+</style>
+</head>
+<body>
+<h1>这里是你的网站</h1><p>按钮照样能点，输入框照样能打字。</p>
+<form><input aria-label="试着打字" placeholder="试着打字"><button class="ok">点我</button></form><div id="slot"></div>
+<script src="marmo.js" data-manual></script>
+<script>
+let pet,n=0
+document.querySelector('form').onsubmit=e=>{e.preventDefault();e.target.lastElementChild.textContent='点了 '+ ++n+' 下'}
+function wear(o){if(pet)pet.destroy();pet=Marmo.create({...o,target:'#slot'})}
+addEventListener('message',e=>{if(e.source===parent)wear(e.data)})
+if(parent===self)wear({});else parent.postMessage('marmo-ready','*')
+</script>
+</body>
+</html>

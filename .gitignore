@@ -1,0 +1,5 @@
+dist/
+site/
+node_modules
+web/marmo.js
+.DS_Store

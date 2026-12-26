@@ -1,0 +1,16 @@
+#!/bin/bash
+# Builds dist/Marmo.app (Apple silicon, ad-hoc signed). Run bake.cjs and icons.cjs first.
+set -eu
+cd "$(dirname "$0")/.."
+app="dist/Marmo.app"; res="$app/Contents/Resources"
+rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$res"
+xcrun swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 mac/*.swift -o "$app/Contents/MacOS/Marmo"
+cp mac/Info.plist "$app/Contents/"; cp mac/Marmo.metal mac/Marmo.icns mac/menubar.png "$res/"
+cp web/{joints,mesh,rig,view,room}.js web/play.{css,html} web/*.wav web/icon.png web/favicon.svg web/favicon-32.png web/touch-icon.png "$res/"
+node -e '
+require("./web/mesh.js");const fs=require("fs"),d=process.argv[1]
+for(const k of ["vertices","indices"])fs.writeFileSync(d+"/"+k+".bin",Buffer.from(MarmoMesh[k].buffer))
+fs.writeFileSync(d+"/data.js","globalThis.MarmoRig="+JSON.stringify(MarmoRig))' "$res"
+codesign --force --sign - "$app"; codesign --verify --deep --strict "$app"
+ditto -c -k --keepParent "$app" dist/Marmo-Mac.zip
+du -sh "$app" dist/Marmo-Mac.zip
