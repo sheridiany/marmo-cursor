@@ -7,7 +7,7 @@
   "homepage": "https://marmo.oofy.si/",
   "repository": "github:sheridiany/marmo-cursor",
   "scripts": {
-    "bake": "node scripts/bake.cjs && node scripts/icons.cjs && node scripts/favicon.cjs",
+    "bake": "node scripts/bake.cjs && node scripts/icons.cjs && node scripts/favicon.cjs && node scripts/hero.cjs",
     "test": "node tests/motion.cjs && node tests/web.cjs && node tests/embed.cjs && node tests/site.cjs && bash tests/install.sh",
     "app": "bash scripts/build.sh",
     "site": "node scripts/glb.cjs dist/Marmo.glb && bash scripts/site.sh"

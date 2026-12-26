@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>在线玩 · 土拨鼠标 Marmo</title>
+<meta name="description" content="在浏览器里和一只 3D 土拨鼠玩：它跟着鼠标跑，会拍爪、钻洞、尖叫、啃饼干。">
+<meta name="theme-color" content="#bfe9fb">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="touch-icon.png">
@@ -27,17 +29,18 @@
     <g fill="none" stroke="#6fb548" stroke-width="5" stroke-linecap="round"><path d="M170 700l-7-15m7 15 2-19m-2 19 10-13M1390 675l-7-15m7 15 2-19m-2 19 10-13M420 815l-7-15m7 15 2-19m-2 19 10-13M1180 800l-7-15m7 15 2-19m-2 19 10-13M690 660l-6-12m6 12 2-15m-2 15 8-10"/></g>
     <g><g fill="#fffdf4"><circle cx="292" cy="650" r="6"/><circle cx="303" cy="657" r="6"/><circle cx="299" cy="669" r="6"/><circle cx="286" cy="669" r="6"/><circle cx="282" cy="657" r="6"/><circle cx="1262" cy="722" r="6"/><circle cx="1273" cy="729" r="6"/><circle cx="1269" cy="741" r="6"/><circle cx="1256" cy="741" r="6"/><circle cx="1252" cy="729" r="6"/></g><circle cx="292" cy="661" r="5" fill="#f3b73f"/><circle cx="1262" cy="733" r="5" fill="#f3b73f"/></g>
   </svg>
+  <svg id="clouds" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><path id="cloud" d="M30 60a28 28 0 0 1 8-55 42 42 0 0 1 78-6 32 32 0 0 1 42 30 16 16 0 0 1-4 31z"/></defs><g fill="#fffdf5"><use href="#cloud" x="240" y="170" opacity=".85"/><use href="#cloud" x="1130" y="130" opacity=".7"/><use href="#cloud" x="730" y="225" opacity=".5"/></g></svg>
   <canvas id="stage"></canvas>
-  <button id="cookie" aria-label="丢一块饼干"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
-  <p id="tip">左键拍爪 · 右键钻洞 · 滚轮蹦跳 · 连点 7 下试试</p>
+  <button id="cookie" title="丢一块饼干" aria-label="丢一块饼干"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
+  <p id="tip"><span class="fine-only">左键拍爪 · 右键钻洞 · 滚轮蹦跳 · 连点 7 下试试</span><span class="touch-only">点它拍爪 · 拖着它跑 · 连点 7 下试试</span></p>
 </main>
 <header>
-  <h1><a href="./">土拨鼠标 <span>Marmo</span></a></h1>
+  <h1><a href="./"><img src="icon-256.png" width="40" height="40" alt="">土拨鼠标 <span>Marmo</span></a></h1>
   <div id="coats" role="group" aria-label="毛色"></div>
   <nav>
-    <button id="sound" aria-label="叫声" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
-    <button id="pause" aria-label="暂停" aria-pressed="false"><svg><use href="#i-pause"/></svg></button>
-    <button id="open" aria-label="3D 图鉴"><svg><use href="#i-cube"/></svg></button>
+    <button id="sound" title="叫声" aria-label="叫声" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+    <button id="pause" title="暂停（空格）" aria-label="暂停" aria-pressed="false"><svg><use href="#i-pause"/></svg></button>
+    <button id="open" title="3D 图鉴" aria-label="3D 图鉴"><svg><use href="#i-cube"/></svg></button>
     <a id="mac" href="Marmo-Mac.zip" download><svg><use href="#i-mac"/></svg>Mac 版</a>
     <a class="gh" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
   </nav>

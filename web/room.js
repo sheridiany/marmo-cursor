@@ -60,7 +60,7 @@ function frame(dt){
   ctx.drawImage(c,pet.x-tx*unit-side/2,pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT))*unit-side/2,side,side)
   if(shown!==pet.kind){shown=pet.kind;for(const b of $('dock').children)b.setAttribute('aria-pressed',b.dataset.k===shown);if(shown==='scream')$('tip').style.opacity=0}
 }
-const view={kind:'dig',u:0,yaw:-.5,tilt:TILT,rate:1,hold:false};let grab=null
+const view={kind:'wave',u:0,yaw:-.5,tilt:TILT,rate:1,hold:false};let grab=null
 function refreshView(){$('title').textContent=labels[view.kind];for(const b of $('clips').children)b.setAttribute('aria-pressed',b.dataset.k===view.kind)}
 $('open').onclick=()=>{refreshView();$('sheet').showModal()};$('close').onclick=()=>$('sheet').close()
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()}
@@ -71,7 +71,8 @@ $('orbit').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);grab=[e.cli
 $('orbit').onpointermove=e=>{if(grab){view.yaw+=(e.clientX-grab[0])*.012;view.tilt=clamp(view.tilt+(e.clientY-grab[1])*.01,-.2,1.3);grab=[e.clientX,e.clientY]}}
 $('orbit').onlostpointercapture=()=>grab=null
 function inspect(dt){
-  const n=Kit.clip(view.kind).length/60;if(!view.hold){view.u=(view.u+dt*view.rate/n)%1;$('seek').value=view.u*1000}
+  const n=Kit.clip(view.kind).length/60;if(!view.hold){view.u=(view.u+dt*view.rate/n)%1;$('seek').value=view.u*1000}$('seek').style.setProperty('--at',view.u*100+'%')
+  for(const b of $('angles').children)b.setAttribute('aria-pressed',Math.abs(view.yaw-b.dataset.yaw)<.01)
   const p=Kit.sample(view.kind,view.u,view.yaw),c=draw(Kit.matrices,{size:900,span:3.1,center:1.0,tilt:view.tilt,coat:conf.coat});orbit.clearRect(0,0,900,900);orbit.globalAlpha=$('bones').checked?.5:1;orbit.drawImage(c,0,0);orbit.globalAlpha=1
   if($('bones').checked){
     const m=Kit.matrices,at=i=>{const b=Kit.list[i].bind,o=i*16,q=k=>m[o+k]*b[0]+m[o+4+k]*b[1]+m[o+8+k]*b[2]+m[o+12+k],y=(q(1)-1.0)*Math.cos(view.tilt)-q(2)*Math.sin(view.tilt);return [450+q(0)*900/3.1,450-y*900/3.1]}
