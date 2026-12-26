@@ -1,19 +1,24 @@
 'use strict'
 const $=s=>document.getElementById(s),{clamp,labels}=Kit,room=$('room'),stage=$('stage'),ctx=stage.getContext('2d'),orbit=$('orbit').getContext('2d')
 const draw=marmotRenderer(MarmoMesh),pet=Kit.create(),SPAN=4,CENTER=1.33,TILT=.29
-const dock=['tap','scream','dig','hop','munch','type','talk','cute','dance','wave','look','sleep'],all=['follow','waddle','dash',...Kit.actions]
-const still={trick:.42,follow:.2,waddle:.12,dash:.2,tap:.26,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,type:.5,talk:.3,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
+const dock=['tap','trick','dig','hop','munch','type','talk','cute','dance','wave','look','sleep'],all=['follow','waddle','dash',...Kit.actions]
+const still={trick:.37,follow:.2,waddle:.12,dash:.2,tap:.26,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,type:.5,talk:.3,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
 let conf={coat:0,sound:false};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
-conf.coat=clamp(conf.coat|0,0,MarmoRig.names.length-1)
+conf.coat=Kit.preference(conf)
 const requested=new URLSearchParams(location.search).get('pet')
-const selected=MarmoRig.pets.findIndex(p=>p.key===requested)
-if(selected>=0)conf.coat=MarmoRig.pet.indexOf(selected)
+const selected=MarmoRig.keys.indexOf(requested)
+if(selected>=0)conf.coat=selected
 const save=()=>{try{localStorage.marmo=JSON.stringify(conf)}catch{}}
-let hot=null,hotAt=0,w,h,ratio,tall,paused=false,touched=false,toss=null,last=0,shown=''
+let floorY,ceilingY,hot=null,hotAt=0,w,h,ratio,tall,paused=false,touched=false,toss=null,last=0,shown=''
 const voices={scream:new Audio('scream.wav'),chirp:new Audio('chirp.wav')}
 function resize(){
   w=room.clientWidth;h=room.clientHeight;ratio=Math.min(devicePixelRatio||1,2);stage.width=w*ratio;stage.height=h*ratio
-  tall=Math.max(90,Math.min(h*.33,w*.34,270));if(!touched){pet.x=pet.tx=w/2;pet.y=pet.ty=h*.655}else go(pet.tx,pet.ty)
+  floorY=h-$('dock').offsetHeight-30
+  const top=document.querySelector('header').offsetHeight
+  tall=Math.max(56,Math.min(h*.33,w*.34,270,(floorY-top)*.84))
+  ceilingY=Math.min(floorY,top+tall*.96)
+  if(!touched){pet.x=pet.tx=w/2;pet.y=pet.ty=clamp(h*.655,ceilingY,floorY)}else go(pet.tx,pet.ty)
+  if(toss)resetFood()
 }
 const button=(box,label,fn)=>{const b=document.createElement('button');b.type='button';b.onclick=fn;if(label)b.append(label);box.append(b);return b}
 function portrait(cv,kind,opt={}){
@@ -21,16 +26,16 @@ function portrait(cv,kind,opt={}){
   Kit.sample(kind,opt.u??still[kind],yaw,opt.coat??conf.coat);g.clearRect(0,0,n,cv.height)
   const c=draw(Kit.matrices,{size:n,span:opt.span||2.75,center:opt.center||.95,tilt:TILT,coat:opt.coat??conf.coat});g.drawImage(c,0,(cv.height-n)/2)
 }
-const look=k=>/hop|scream|cute|talk/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
+const look=k=>/hop|scream|cute|talk|trick/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c}
-MarmoRig.names.forEach((name,i)=>{const b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{conf.coat=i;if(requested)history.replaceState(null,'',location.pathname);theme();save();refresh();act(pet.pet?'trick':'wave')});else act(pet.pet?'trick':'wave')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
+MarmoRig.names.forEach((name,i)=>{const b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{if(toss)resetFood();conf.coat=i;if(requested)history.replaceState(null,'',location.pathname);theme();save();refresh();act('trick')});else act('trick')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
 for(const k of dock){const b=button($('dock'),'',()=>act(b.dataset.k));b.dataset.k=k;b.title=dock.indexOf(k)<10?'按 '+((dock.indexOf(k)+1)%10):'';b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,b.dataset.k,look(b.dataset.k));hot=null};b.append(canvas(200,172),labels[k])}
 for(const k of all){const b=button($('clips'),labels[k],()=>{view.kind=k;view.u=0;view.hold=false;refreshView()});b.dataset.k=k}
 // Every coat has a world of its own: sky, hills and what is in the air.
-const worlds=[['正午的草甸','cloud'],['黄昏的沙丘','sun'],['早春的坡地','petal'],['下雪天','snow'],['有萤火虫的夜里','fly'],['樱花开了','petal'],['秋天的山','leaf'],['云的上面','cloud'],['浮冰海湾','snow'],['风吹麦田','cloud'],['竹林深处','leaf']]
+const worlds=[['浮冰海湾','snow'],['薄荷山坡','petal'],['樱花小径','petal'],['萤火之夜','fly'],['风吹麦田','cloud'],['落日沙丘','sun'],['枫叶山谷','leaf'],['云端草甸','cloud']]
 function theme(){
-  const root=document.documentElement,[place,air]=worlds[conf.coat];conf.fur='#'+MarmoRig.palettes[conf.coat][0];conf.stage=MarmoRig.bg[conf.coat]
-  root.style.setProperty('--fur',conf.fur);root.dataset.world=conf.coat;$('place').textContent=place;$('air').className=air;$('air').replaceChildren()
+  const root=document.documentElement,[place,air]=worlds[conf.coat];conf.style=MarmoRig.keys[conf.coat];conf.fur='#'+MarmoRig.palettes[conf.coat][0];conf.stage=MarmoRig.bg[conf.coat]
+  root.style.setProperty('--fur',conf.fur);root.dataset.world=conf.coat;$('place').textContent=MarmoRig.names[conf.coat]+' · '+place;$('air').className=air;$('air').replaceChildren()
   if(/petal|snow|fly|leaf/.test(air))for(let i=0;i<26;i++){const e=document.createElement('i'),r=n=>(i*n%97)/97;e.style.cssText=`left:${r(37)*100}%;top:${r(53)*100}%;--s:${.6+r(29)*.9};--d:${9+r(61)*9}s;--w:${r(71)*-18}s`;$('air').append(e)}
 }
 theme()
@@ -41,45 +46,45 @@ function travel(from,change){
   const r=from.getBoundingClientRect(),s=document.documentElement.style;s.setProperty('--x',r.x+r.width/2+'px');s.setProperty('--y',r.y+r.height/2+'px');document.startViewTransition(change)
 }
 function refresh(){
-  pet.pet=MarmoRig.pet[conf.coat]
-  dock[1]=pet.pet?'trick':'scream'
-  $('dock').children[1].dataset.k=dock[1]
+  Kit.dress(pet,conf.coat)
   for(const b of $('dock').children)b.lastChild.textContent=Kit.label(b.dataset.k,conf.coat)
   for(const b of $('clips').children){
-    b.hidden=b.dataset.k==='trick'&&!pet.pet
     b.textContent=Kit.label(b.dataset.k,conf.coat)
   }
-  if(!pet.pet&&view.kind==='trick')view.kind='scream'
   snack();
   [...$('coats').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===conf.coat));for(const b of $('dock').children)portrait(b.firstChild,b.dataset.k,look(b.dataset.k))
   $('sound').setAttribute('aria-pressed',conf.sound);$('sound').querySelector('use').setAttribute('href',conf.sound?'#i-sound':'#i-mute')}
 function act(k){if(paused)pause();Kit.play(pet,k);pet.auto=false}
 function pause(){paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'继续':'暂停');$('pause').querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause')}
 $('pause').onclick=pause
-$('sound').onclick=()=>{conf.sound=!conf.sound;save();refresh();if(conf.sound)act('scream')}
-function go(x,y){touched=true;Kit.aim(pet,clamp(x,tall*.35,w-tall*.35),clamp(y,tall*1.05,h-12))}
+$('sound').onclick=()=>{conf.sound=!conf.sound;save();refresh();if(conf.sound)act('trick')}
+function go(x,y){touched=true;Kit.aim(pet,clamp(x,tall*.35,w-tall*.35),clamp(y,ceilingY,floorY))}
 room.onpointermove=e=>{if(!paused&&!toss)go(e.clientX,e.clientY)}
 room.onpointerdown=e=>{
-  if(paused||e.target.closest('button'))return
+  if(paused||toss&&!toss.done||e.target.closest('button'))return
   go(e.clientX,e.clientY);if(e.button===1)e.preventDefault()
   act(e.button===2?'dig':e.button===1?'wave':e.detail===2?'double':'tap')
 }
 room.oncontextmenu=e=>e.preventDefault()
 let wheel=0;room.onwheel=()=>{const t=performance.now();if(!paused&&t-wheel>1000&&!['dig','scream','trick'].includes(pet.kind)){wheel=t;act('hop')}}
 addEventListener('keydown',e=>{if($('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'&&e.target===document.body){e.preventDefault();pause()}if(/^\d$/.test(e.key))act(dock[(+e.key+9)%10]);else if(e.code!=='Space'&&(e.key.length===1||e.key==='Process'))Kit.press(pet)})
-const biscuit=$('cookie').innerHTML
 function snack(){
-  const food=['','<path fill="#62abdb" d="M13 24 29 34Q46 12 69 40Q46 68 29 46L13 56Z"/><circle cx="54" cy="37" r="3"/>','<path stroke="#ffe1a6" stroke-width="14" d="M23 40H57"/><g fill="#ffe1a6"><circle cx="22" cy="33" r="10"/><circle cx="22" cy="47" r="10"/><circle cx="58" cy="33" r="10"/><circle cx="58" cy="47" r="10"/></g>','<path stroke="#85b449" stroke-width="11" d="M25 62 53 18"/><path fill="#329563" d="M40 39Q12 35 20 15Q40 23 40 39M40 39Q61 29 66 40Q53 55 40 39"/>'][pet.pet]
-  $('cookie').innerHTML=food?'<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/>'+food+'</svg>':biscuit
-  $('cookie').setAttribute('aria-label','投喂'+['饼干','小鱼','骨头','竹子'][pet.pet])
+  const food=['<path fill="#62abdb" d="M13 24 29 34Q46 12 69 40Q46 68 29 46L13 56Z"/><circle cx="54" cy="37" r="3"/>','<path stroke="#cf782c" stroke-width="14" d="M23 40H57"/><g fill="#cf782c"><circle cx="22" cy="33" r="10"/><circle cx="22" cy="47" r="10"/><circle cx="58" cy="33" r="10"/><circle cx="58" cy="47" r="10"/></g>'][pet.pet]
+  $('cookie').innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/>'+food+'</svg>'
+  $('cookie').setAttribute('aria-label','投喂'+['小鱼','骨头'][pet.pet])
 }
 // Throw the cookie: he runs over and eats it.
-$('cookie').onclick=()=>{if(toss||paused)return;const c=$('cookie'),x=c.offsetLeft+30,y=c.offsetTop+30,to=x>w/2?w*.27:w*.73;toss={x,y,to,ty:h*.66,t:0};go(to,h*.66)}
+$('cookie').onclick=()=>{if(toss||paused)return;const c=$('cookie'),x=c.offsetLeft+30,y=c.offsetTop+30,to=x>w/2?w*.27:w*.73;go(to,h*.66);toss={x,y,to:pet.tx,ty:pet.ty,t:0}}
+function resetFood(){
+  const c=$('cookie')
+  c.style.left=toss.to<w/2?'22%':'78%'
+  c.style.top='';c.style.opacity='';c.style.transform='';toss=null
+}
 function fly(dt){
   if(!toss)return;const c=$('cookie'),u=clamp((toss.t+=dt)/.8),x=toss.x+(toss.to-toss.x)*u,y=toss.y+(toss.ty-toss.y)*u-h*.3*4*u*(1-u)
-  c.style.left=x+'px';c.style.top=y+'px';c.style.transform=`rotate(${u*540}deg)`
+  c.style.left=x+'px';c.style.top=y+'px';c.style.transform=`rotate(${u*360}deg)`
   if(u>=1&&!toss.done){toss.done=true;c.style.opacity=0;act('munch')}
-  if(toss.t>1.6){c.style.left=(toss.to<w/2?22:78)+'%';c.style.top='62%';c.style.opacity=1;toss=null}
+  if(toss.done&&pet.kind!=="munch")resetFood()
 }
 function frame(dt){
   if(hot){const k=hot.dataset.k;hotAt+=dt;portrait(hot.firstChild,k,{...look(k),u:hotAt/(Kit.clip(k,pet.pet).length/60)%1})}
@@ -99,6 +104,7 @@ $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()}
 for(const b of $('angles').children)b.onclick=()=>{view.yaw=+b.dataset.yaw;view.tilt=TILT}
 for(const b of $('rates').children)b.onclick=()=>{view.rate=+b.dataset.rate;view.hold=false;for(const x of $('rates').children)x.setAttribute('aria-pressed',x===b)}
 $('seek').oninput=e=>{view.hold=true;view.u=e.target.value/1000}
+$('seek').onchange=()=>{view.hold=false}
 $('orbit').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);grab=[e.clientX,e.clientY]}
 $('orbit').onpointermove=e=>{if(grab){view.yaw+=(e.clientX-grab[0])*.012;view.tilt=clamp(view.tilt+(e.clientY-grab[1])*.01,-.2,1.3);grab=[e.clientX,e.clientY]}}
 $('orbit').onlostpointercapture=()=>grab=null
@@ -113,4 +119,4 @@ function inspect(dt){
 }
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(dt<=0)return;if($('sheet').open)inspect(dt);else if(!paused)frame(dt)}
 if(location.protocol==='file:')for(const a of document.querySelectorAll('header a'))a.href='https://marmo.oofy.si/'+(a.id?'#get':'') // inside the Mac app
-addEventListener('resize',resize);resize();refresh();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)act(pet.pet?'trick':'dig');requestAnimationFrame(loop)
+addEventListener('resize',resize);resize();refresh();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)act('trick');requestAnimationFrame(loop)

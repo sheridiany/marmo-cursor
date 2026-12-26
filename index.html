@@ -4,22 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Marmo 鼠标小队 · 给你的鼠标挑个小伙伴</title>
-<meta name="description" content="Marmo（鼠标小队）是免费开源的 3D 交互式鼠标伙伴应用。选一只土拨鼠、冰蓝企鹅、绿领巾柯基或金铃铛小熊猫，在线试玩、装到 Mac 或嵌入网站。">
+<meta name="description" content="Marmo（鼠标小队）是一款 3D 交互式鼠标伙伴应用。选一只企鹅或柯基，挑选你喜欢的配色，在线试玩、装到 Mac 或嵌入网站。">
 <meta property="og:title" content="Marmo 鼠标小队">
-<meta property="og:description" content="土拨鼠、企鹅、柯基、小熊猫，谁来陪你敲键盘？在线试玩，免费开源。">
+<meta property="og:description" content="企鹅和柯基，谁来陪你敲键盘？灵感来自 Cat cursor。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://marmo.oofy.si/og.png?v=squad">
+<meta property="og:image" content="https://marmo.oofy.si/og.png?v=duo">
 <meta property="og:url" content="https://marmo.oofy.si/">
 <link rel="canonical" href="https://marmo.oofy.si/">
 <link rel="alternate" type="text/plain" href="llms.txt" title="写给 AI Agent 的说明">
 <meta name="theme-color" content="#f5f6f5">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="touch-icon.png">
+<link rel="icon" href="favicon.svg?v=duo" type="image/svg+xml">
+<link rel="alternate icon" href="favicon-32.png?v=duo" sizes="32x32">
+<link rel="apple-touch-icon" href="touch-icon.png?v=duo">
 <link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ui.css?v=e19a06b3">
-<link rel="stylesheet" href="site.css?v=e19a06b3">
-<script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.coat)document.documentElement.classList.add('other')}catch{}</script>
+<link rel="stylesheet" href="ui.css?v=016acf5a">
+<link rel="stylesheet" href="site.css?v=016acf5a">
+<script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.style&&c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.style&&c.coat)document.documentElement.classList.add('other')}catch{}</script>
+<style>
+footer{grid-template-columns:minmax(0,1fr)}
+.credit{display:flex;gap:28px;align-items:center;justify-content:space-between;width:100%;background:#142e2b;color:#fffdf1;border-radius:32px;margin-top:40px;padding:clamp(28px,4vw,56px);text-align:left}
+.credit h2{font:700 clamp(26px,3vw,40px)/1.3 var(--title);margin:0 0 10px}
+.credit p{font-size:17px;line-height:1.75;color:#e0eee8;max-width:26em;text-wrap:pretty}
+.credit p a,.origin a{text-decoration:underline;text-underline-offset:4px;font-weight:650}
+.credit .cat{width:17%;flex:none}
+.credit .btn,.ends .author{background:#ffda62;color:#20231e;font-weight:700;white-space:nowrap}
+.credit .btn:hover,.ends .author:hover{background:#ffe990;transform:translateY(-2px)}
+.credit .btn{padding:0 24px;font-size:17px;height:54px}
+.origin{font-size:14px;font-weight:500}
+.ends{gap:12px}.credit a:focus-visible,.ends .author:focus-visible{outline:3px solid #458ee6;outline-offset:4px}.ends .author{padding:0 15px;font-size:14px}
+.bar nav{color:#283834;gap:24px}.bar nav a{padding:9px 10px;border-radius:20px}.bar nav a:hover{background:#dfebe5}
+@media(max-width:960px){.bar nav{display:none}.bar{grid-template-columns:1fr auto}.credit{flex-direction:column;text-align:center;gap:18px}.credit .cat{width:121px}.credit p{font-size:15px}.credit .btn{font-size:15px;padding:0 18px}}
+@media(max-width:500px){.ends .author{padding:0 10px;font-size:13px}.bar .brand{font-size:16px;gap:5px}.brand img{width:25px;height:25px}.bar .ends{gap:6px}.credit{padding:22px 15px}.credit h2{font-size:22px}.ends .btn:not(.author){padding:0 10px}}
+@media(max-width:390px){.brand span{display:none}.bar .brand{font-size:18px}.ends .author{padding:0 8px}.bar{width:calc(100% - 24px)}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
@@ -27,29 +44,36 @@
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-<symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+
 </defs></svg>
 
 <header class="bar">
-  <a class="brand focus" href="./"><img src="icon-256.png" width="34" height="34" alt="">Marmo 鼠标小队</a>
-  <nav aria-label="页面导航"><a href="#moves">动作</a><a href="#use">放进网站</a><a href="play.html">试玩</a></nav>
-  <div class="ends"><a class="btn gh" data-variant="ghost" href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener" aria-label="GitHub 源代码"><svg><use href="#i-github"/></svg><span>GitHub</span></a><a class="btn" href="#get">安装</a></div>
+  <a class="brand focus" href="./"><img src="icon-256.png?v=duo" width="34" height="34" alt="">Marmo<span>鼠标小队</span></a>
+  <nav aria-label="页面导航"><a href="#moves">动作</a><a href="#use">网页接入</a><a href="play.html">试玩</a></nav>
+  <div class="ends"><a class="btn author" data-variant="ghost" href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">♥ 支持原作者</a><a class="btn" href="#get">安装</a><a class="btn mobilePlay" href="play.html">试玩</a></div>
 </header>
 
 <main>
-<section class="hero" aria-label="介绍">
+<section class="hero" id="start" aria-label="介绍">
   <div class="say">
     <h1>给你的鼠标<br>挑个小伙伴</h1>
-    <p>免费开源的 3D 交互式鼠标伙伴。<br>你动鼠标它就跟，你敲键盘它也敲。</p>
+    <p>企鹅和柯基，各有四种配色。<br>你动鼠标它就跟，你敲键盘它也敲。</p>
     <div class="cta"><a class="btn go" data-size="xl" href="#get">安装到 Mac</a><a class="btn try" data-size="xl" data-variant="secondary" href="play.html">在网页上试玩</a></div>
+    <div class="origin">灵感来自 <a href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">Cat cursor</a></div>
   </div>
-  <div class="show"><img id="poster" src="hero.webp" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 伙伴，点它会拍爪"></canvas></div>
-  <div class="tray"><span id="coatName" aria-live="polite">柠檬</span><div class="coats" id="coats" role="group" aria-label="选择伙伴和毛色"></div></div>
+  <div class="show"><img id="poster" src="hero.webp?v=duo" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 伙伴，点它会拍爪"></canvas></div>
+  <div class="tray">
+    <div class="team" id="team" role="group" aria-label="选择伙伴"></div>
+    <div class="variation"><span id="coatName" aria-live="polite">冰蓝企鹅</span>
+      <div class="coats" id="coats" role="group" aria-label="伙伴配色"></div>
+      <button id="signature"></button>
+    </div>
+  </div>
 </section>
 
 <section id="moves">
   <div class="head"><h2>看看它的拿手好戏</h2>
-    <p>柠檬土拨鼠放声尖叫，戴黄贝雷帽的冰蓝企鹅贴地转圈。绿领巾柯基扭扭屁股，金铃铛小熊猫举起双爪吓你。</p><p><span class="fine-only">在首屏选好伙伴，连点鼠标七下试试。</span><span class="touch-only">点一下动作，看看你选的伙伴怎么演。</span></p></div>
+    <p>企鹅趴在冰面上，滑着转两圈。柯基回头看你一眼，扭扭屁股，露出一颗小爱心。</p><p><span class="fine-only">连点七下鼠标，看看它的拿手好戏。</span><span class="touch-only">点一下动作，看看你选的伙伴怎么演。</span></p></div>
   <div class="demo">
     <div class="acts" role="group" aria-label="动作"></div>
     <div class="screen"><canvas id="demo" role="img" aria-label="动作演示"></canvas><p id="note" aria-live="polite"></p></div>
@@ -65,12 +89,12 @@
 <section id="get">
   <canvas id="peek" aria-hidden="true"></canvas>
   <div class="panel">
-    <div class="intro"><h2>装进你的 Mac</h2><p>免费，开源，MIT 许可。</p><ul><li>Apple 芯片的 Mac</li><li>macOS 14 或更新</li><li>一个安装包，包含四位伙伴</li></ul></div>
+    <div class="intro"><h2>装进你的 Mac</h2><ul><li>Apple 芯片的 Mac</li><li>macOS 14 或更新</li><li>两位伙伴，八种配色，随时可换</li></ul><label class="installChoice">选择伙伴<select id="installPet"></select></label></div>
     <div class="tabs box" id="install">
-      <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">自己下载</button></div>
-      <div role="tabpanel" id="p1" aria-labelledby="t1"><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
+      <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="true">下载应用</button><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button></div>
+      <div role="tabpanel" id="p1" aria-labelledby="t1" hidden><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
       <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="line"><pre id="ask" tabindex="0"></pre><button type="button" class="btn copy" data-copy="ask"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>发给 Claude Code、Codex 这类能操作电脑的 Agent，它会照着说明装好，装之前先问你。</p></div>
-      <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol><li>解压，把 Marmo 拖进“应用程序”。</li><li>首次打开时，系统可能会提示无法验证开发者。</li><li>若被拦截，可在“系统设置 → 隐私与安全性”中选择“仍要打开”。</li><li>从菜单栏的“换伙伴和毛色”挑选伙伴。</li></ol><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=593dbaf5bdee" download><svg><use href="#i-down"/></svg>下载 Mac 版</a></div>
+      <div role="tabpanel" id="p3" aria-labelledby="t3"><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=e9f64bf7854c" download><svg><use href="#i-down"/></svg>下载 Mac 版</a><ol><li>解压后把 Marmo 拖进“应用程序”，打开应用。</li><li>从菜单栏的“换伙伴和配色”选择<span id="manualName"></span>。</li></ol><p>若系统拦截首次启动，可到“系统设置”的“隐私与安全性”选择“仍要打开”。</p></div>
     </div>
   </div>
 </section>
@@ -80,7 +104,7 @@
   <div class="studio">
     <div class="browser"><div class="chrome" aria-hidden="true"><i></i><span>your-site.com</span></div><iframe id="try" title="接入效果预览" loading="lazy" src="try.html"></iframe></div>
     <div class="pick">
-      <div class="opt" role="group" aria-label="伙伴"><b>伙伴</b><div class="dots" id="pickCoat"></div></div>
+      <div class="opt" role="group" aria-label="伙伴"><b>伙伴 · <span id="embedName"></span></b><div class="dots" id="pickCoat"></div></div>
       <div class="opt" role="group" aria-label="大小"><b>大小</b><div class="seg" id="pickSize"></div></div>
       <div class="opt" role="group" aria-label="玩法"><b>玩法</b><div class="seg" id="pickMode"></div></div>
       <div class="tabs out" id="out">
@@ -95,9 +119,8 @@
 <section class="faq">
   <h2>常见问题</h2>
   <div class="accordion">
-    <details name="faq"><summary>为什么系统会拦下它？<svg><use href="#i-more"/></svg></summary><p>苹果会拦下没有付费签名的应用。Marmo 是免费项目，没有买这个签名。代码全部公开，可以自己查，也可以自己编译。</p></details>
+    <details name="faq"><summary>为什么系统会拦下它？<svg><use href="#i-more"/></svg></summary><p>Marmo 尚未通过 Apple 公证，首次打开时，macOS 可能会提示无法验证开发者。请先确认下载来源。</p></details>
     <details name="faq"><summary>Windows 能用吗？<svg><use href="#i-more"/></svg></summary><p>桌面版只有 Mac。网页版在电脑和手机的新版浏览器里都能玩。</p></details>
-    <details name="faq"><summary>能自己设计新伙伴吗？<svg><use href="#i-more"/></svg></summary><p>可以。模型、配饰和动作都按 MIT 许可开源，GitHub 上有制作说明。</p></details>
     <details name="faq"><summary>怎么卸载？<svg><use href="#i-more"/></svg></summary><p>在终端运行 <code>curl -fsSL https://marmo.oofy.si/i | sh -s uninstall</code>。或者从菜单栏退出，再把 Marmo 拖进废纸篓。</p></details>
   </div>
 </section>
@@ -106,9 +129,22 @@
 <footer>
   <canvas id="nap" aria-hidden="true"></canvas>
   <p class="bye">它睡着了。</p>
-  <nav aria-label="页脚"><a href="play.html">试玩</a><a id="model" href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a><span>MIT 许可</span></nav>
+  <nav aria-label="页脚"><a href="play.html">试玩</a><a id="model" href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a></nav>
+  <section class="credit" aria-labelledby="thanks">
+    <svg class="cat" aria-hidden="true" viewBox="0 0 190 138">
+      <path d="M12 38Q74 -17 135 32" fill="none" stroke="#83b6a4" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 9"/>
+      <path fill="#ffda62" d="M159 46C113 20 151 2 159 18C168 2 201 20 159 46ZM10 60l3 9 9 3-9 3-3 9-3-9-7-3 7-3z"/>
+      <path fill="#fff9de" d="M32 77L29 27Q29 21 36 25L72 48Q90 44 104 48L134 24Q140 20 140 27L139 76C176 151 0 154 32 77"/>
+      <path fill="#ff9d82" d="M39 41L42 64 58 54ZM131 40L129 64 114 54Z"/>
+      <g fill="#142e2b"><ellipse cx="67" cy="82" rx="6" ry="9"/><ellipse cx="112" cy="82" rx="6" ry="9"/></g>
+      <path d="M79 96q5 8 11 0 5 8 11 0M43 93L17 90M43 102l-23 6M130 93l29-6M131 102l24 5" fill="none" stroke="#142e2b" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div><h2 id="thanks">谢谢你，Cat cursor</h2>
+    <p>Marmo 的灵感来自那只追着鼠标跑的小猫。欢迎购买 <a href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">Cat cursor</a>，支持原作者。</p></div>
+    <a class="btn" href="https://cat-cursor-xi.vercel.app/" target="_blank" rel="noopener">前往原作官网购买</a>
+  </section>
 </footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="ui.js?v=e19a06b3" defer></script><script src="joints.js?v=e19a06b3" defer></script><script src="mesh.js?v=e19a06b3" defer></script><script src="penguin.js?v=e19a06b3" defer></script><script src="corgi.js?v=e19a06b3" defer></script><script src="redpanda.js?v=e19a06b3" defer></script><script src="rig.js?v=e19a06b3" defer></script><script src="view.js?v=e19a06b3" defer></script><script src="site.js?v=e19a06b3" defer></script>
+<script src="ui.js?v=016acf5a" defer></script><script src="joints.js?v=016acf5a" defer></script><script src="mesh.js?v=016acf5a" defer></script><script src="corgi.js?v=016acf5a" defer></script><script src="rig.js?v=016acf5a" defer></script><script src="view.js?v=016acf5a" defer></script><script src="site.js?v=016acf5a" defer></script>
 </body>
 </html>
