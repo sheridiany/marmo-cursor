@@ -92,3 +92,27 @@ for(const coat of [8,0,4]){
   assert.ok(held[0]==='follow'&&held[5]===0)
 }
 console.log('PASS quick taps at 30/60/120 Hz, release, drag, coat switch, proportional hops, both moving keys, desktop bridge')
+// A focused button blurs after pointerdown. Its blur and descendant leave
+// events must not look like leaving the window with the primary button held.
+{
+  const listeners=[]
+  const target=name=>({addEventListener:(type,fn,{capture})=>listeners.push({name,type,fn,capture})})
+  global.window=target('window')
+  global.document={...target('document'),documentElement:target('html')}
+  const s=Kit.create()
+  Kit.releases(s)
+  function fire(type,name,child=false){
+    const l=listeners.find(l=>l.type===type&&l.name===name)
+    assert.ok(l)
+    if(!child||l.capture)l.fn({button:0,isPrimary:true})
+  }
+  for(const [type,name] of [['blur','window'],['pointerleave','html'],['pointerup','window'],['pointercancel','window'],['visibilitychange','document']]){
+    Kit.down(s)
+    fire('blur','window',true);fire('pointerleave','html',true)
+    assert.ok(s.held)
+    fire(type,name)
+    assert.ok(!s.held)
+  }
+  delete global.window;delete global.document
+  console.log('PASS child focus and element crossing preserve drag, 5 real exit paths release')
+}

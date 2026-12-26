@@ -458,13 +458,15 @@ function up(s){s.held=false}
 // Capture the release even over a child control. Never take pointer capture or
 // prevent default: links, text selection and drag & drop belong to the page.
 function releases(s,signal){
-  const on=(target,type,fn)=>target.addEventListener(type,fn,{capture:true,passive:true,signal})
+  const on=(target,type,fn,capture=true)=>target.addEventListener(type,fn,{capture,passive:true,signal})
   const release=()=>up(s)
   on(window,'pointerup',e=>{if(e.button===0&&e.isPrimary!==false)release()})
   on(window,'pointercancel',release)
-  on(window,'blur',release)
+  // These two events do not bubble. Capturing them would also observe
+  // a child losing focus or a pointer crossing an element inside the page.
+  on(window,'blur',release,false)
   on(document,'visibilitychange',release)
-  on(document.documentElement,'pointerleave',release)
+  on(document.documentElement,'pointerleave',release,false)
   on(window,'pointermove',e=>{if(s.held&&e.pointerType==='mouse'&&!(e.buttons&1))release()})
 }
 function marker(s){return 1-.96*s.contact}
