@@ -32,9 +32,28 @@ const C={
   open:[1,15,.85],happy:[0,15,.9],doze:[0,9,1],swirl:[0,13,.9],gx:[0,13,.85],gy:[0,13,.85],wide:[0,9,.6],
   brow:[0,9,.6],tilt:[0,9,.7],mouth:[0,13,.62],grin:[0,9,.7],puff:[0,8,.5],
   perch:[0,8,.88],liftL:[0,14,.94],liftR:[0,14,.94],reachL:[0,17,1],reachR:[0,17,1],
-  keyL:[0,12,.86],keyR:[0,12,.86],keys:[0,6,.82],talk:[0,6,.8],ear:[0,8,.38],tail:[0,4,.5],wag:[0,5,.6],lie:[0,4,.85],slide:[0,6,.85],spin:[0,2.6,1]
+  keyL:[0,12,.86],keyR:[0,12,.86],keys:[0,6,.82],talk:[0,6,.8],ear:[0,8,.38],tail:[0,4,.5],wag:[0,5,.6],lie:[0,4,.85],drag:[0,6,.84],slide:[0,6,.85],spin:[0,2.6,1]
 }
-const names=Object.keys(C),rest=()=>{const c={};for(const n of names)c[n]=C[n][0];return c}
+const names=Object.keys(C)
+const defaults=Object.fromEntries(names.map(n=>[n,C[n][0]])),rest=()=>({...defaults})
+// Only these springs drive the secondary motion every 1/240 s. All other
+// channels can keep position/velocity in registers for the whole frame.
+const coupled=['y','sq','crouch','bend','side','sway','twist']
+const springs=names.filter(n=>!coupled.includes(n)).map(n=>{
+  const w=TAU*C[n][1];return {n,w,drag:2*C[n][2]*w}
+})
+function integrate(s,target,dt){
+  for(const {n,w,drag} of springs){
+    let x=s.c[n],v=s.v[n]
+    const to=target[n]
+    if(x===to&&v===0)continue
+    for(let left=dt;left>0;){
+      const q=min(left,1/240);left-=q
+      v+=((to-x)*w*w-drag*v)*q;x+=v*q
+    }
+    s.c[n]=x;s.v[n]=v
+  }
+}
 
 // Every animal shares the skeleton's structure; use() swaps in its joint positions and proportions.
 const rig=g.MarmoRig||{pets:[{binds:list.map(j=>j.bind)}],pet:[0]},off={}
@@ -181,7 +200,16 @@ function targets(o){
   if(body.rest)[c.lx,c.ly,c.lz]=[c.rx,c.ry,c.rz]=body.rest
   if(body.four){c.quad=go<.3&&(keys||sits.includes(o.kind))?0:1;if(!c.quad){c.sq-=.105;c.crouch+=.60;c.bend+=.05}}
   c.sq+=.013*b;c.ly+=.012*b;c.ry+=.012*b;c.hp+=.012*sin(T*TAU*.36-.7);c.hr+=.022*sin(T*.9);c.sway+=.012*sin(T*.73);c.wag+=.14*sin(T*1.9)
-  c.gx+=o.gx;c.gy+=o.gy;c.hy+=o.gx*.20;c.hp-=o.gy*.07
+  // A glance leads the slower head turn. Keep sleep free of random head turns.
+  if(o.kind!=='sleep'){
+    c.gx+=o.gx;c.gy+=o.gy;c.hy+=o.gx*.20;c.hp-=o.gy*.07
+    if(!o.kind&&!keys&&!o.talking&&o.pointer){
+      const attention=1-go
+      c.gx+=o.trackX*attention;c.gy+=o.trackY*attention
+      c.hy+=.17*o.trackX*attention;c.hp-=.09*o.trackY*attention
+      c.brow+=.32*hypot(o.trackX,o.trackY)*attention
+    }
+  }
   // waddle: hips roll over the planted foot. dash: a rolling bound
   const w=body.four?0:go*(1-o.run),r=go*o.run,p=o.phase,h=sin(p)
   c.side+=.21*h*w;c.sway+=.085*h*w;c.hr-=.13*h*w;c.twist+=.16*cos(p)*w;c.y+=.05*abs(cos(p))*w;c.bend+=.10*w;c.wag+=.7*h*w
@@ -194,22 +222,31 @@ function targets(o){
   if(body.slide&&o.kind==='sleep'){c.lie=c.quad=0;c.hp=.24+.04*b;c.hr=.10;c.side+=.05*sin(T*.8)} // penguins nod off standing
   const typing=keys,talking=o.kind==='talk'||!o.kind&&o.talking
   if(typing && go<.15){
-    const p=TAU*3.65*T+.48*sin(T*8),beat=sin(p)
+    // Live presses have independent impacts. The gallery has no input source.
+    const p=TAU*3.65*T+.48*sin(T*8),age=T-o.keyAt
+    const live=!o.kind&&Number.isFinite(age)
+    const beat=live?o.keySide*bump(age,0,.038,.072,.155):sin(p)
     c.keys=1;c.hp+=.16;c.gy=-.82;c.bend+=.055;c.hr+=.045*beat;c.brow+=.32
     c.lx=c.rx=.245+.04*sin(5*T);c.lz=c.rz=.70
     c.ly=1.05+.15*beat;c.ry=1.05-.15*beat
     c.keyL=ease((-.08-beat)/.71);c.keyR=ease((beat-.08)/.71)
-    c.ear+=.18*cos(p);c.sq+=.018*cos(2*p);c.wag+=.32*sin(T*6)
+    c.ear+=.18*(live?beat:cos(p));c.sq+=.018*(live?-abs(beat):cos(2*p));c.wag+=.32*sin(T*6)
   }
   if(talking){
     // Uneven syllables with a short breath at the end of each phrase.
+    // The OS exposes a device-active flag only. Alternate speaking and listening
+    // without pretending to measure sound, amplitude or real speech.
+    const phrase=(o.voiceAge||0)%5.3,listen=o.kind?0:bump(phrase,2.8,3.09,4.92,5.28)
+    const nod=bump(phrase,3.26,3.49,3.53,3.8)+.46*bump(phrase,3.7,3.93,3.96,4.25)
     const breath=ease((sin(T*2.7+.6*sin(T*1.8))+.95)*4)
     const pulse=.5+.5*sin(26*T+1.2*sin(7*T)+.32*sin(13*T))
-    c.talk=1;c.mouth=breath*(.19+1.05*pulse)*(.88+.12*cos(9*T))
-    c.brow+=.46*sin(6*T);c.hp+=.07*sin(8*T)-.05;c.hr+=.085*sin(3*T);c.puff+=.17*pulse
+    c.talk=1-listen;c.mouth=c.talk*breath*(.19+1.05*pulse)*(.88+.12*cos(9*T))
+    c.brow+=mix(.46*sin(6*T),.35,listen)
+    c.hp+=mix(.07*sin(8*T)-.05,.135*nod-.055,listen)
+    c.hr+=mix(.085*sin(3*T),body.slide?.15:-.09,listen);c.puff+=.17*pulse*c.talk
     if(!typing && go<.15){
-      const a=.5+.5*sin(4*T)
-      c.rx+=.27*a;c.ry+=.29*a;c.rz+=.10*a;c.twist+=.13*sin(4*T);c.ear+=.22*sin(8*T)
+      const a=c.talk*(.5+.5*sin(4*T))
+      c.rx+=.27*a;c.ry+=.29*a;c.rz+=.10*a;c.twist+=.13*sin(4*T)*c.talk;c.ear+=.22*sin(8*T)*c.talk-.18*nod
     }
   }
   // Small secondary motions have different rhythms from the main stride.
@@ -228,7 +265,7 @@ function targets(o){
 // ---- solver: channels -> joints -------------------------------------------------
 const L=n=>len(off[n])
 const matrices=new Float32Array(60*16)
-function solve(c,o){
+function solve(c,o,record=true){
   use(o.pet);if(c.spin)o={...o,yaw:o.yaw+c.spin}
   const P=new Array(N),R=new Array(N).fill(Q),S=new Array(N).fill(null)
   const put=(n,p,q,s)=>{const i=id[n];P[i]=p;R[i]=q;if(s!==undefined)S[i]=typeof s==='number'?[s,s,s]:s}
@@ -315,7 +352,11 @@ function solve(c,o){
     if(four){bound[0]=s*body.stand[0];bound[1]=fb[1]+.18*body.k*max(0,sin(gp))*r*stride;bound[2]=body.stand[1]-.30*cos(gp)*r*stride-.10*lie}
     if(sl){bound[0]=mix(bound[0],s*.21,sl);bound[1]=mix(bound[1],.24+.05*sin(phase*1.7+s),sl);bound[2]=mix(bound[2],-.86*body.k-.24,sl)}
     const foot=lerp(walk,bound,ease(quad))
-    if(c.y>.12)foot[1]-=.0
+    if(c.drag>.001){
+      const step=o.dragPhase+(s>0?0:PI)
+      foot[1]+=.125*max(0,sin(step))*c.drag
+      foot[2]-=.145*cos(step)*c.drag
+    }
     limb('Leg'+s,'Shin'+s,'Foot'+s,foot,[s*.45,.15,1],euler(.45*lift*w+.75*max(0,sin(gp))*r+.35*clamp((c.y-.15)*2)*(1-r)+1.25*sl,s*(.10+.12*w),0),hq,four?2.4:1.45)
   }
   // tail hangs off the pelvis but keeps level with the ground, each link lags
@@ -347,7 +388,9 @@ function solve(c,o){
     }
     matrices[j+15]=1
   }
-  out={P,R,S};effects(o,c);out=null
+  if(record)out={P,R,S}
+  effects(o,c);out=null
+  if(!record)return
   const local=()=>list.map((j,i)=>{
     if(i===id.Root)return {p:P[i],q:R[i],s:S[i]}
     const k=j.parent,flat=k<=id.Root,q=flat?Q:inv(R[k]);return {p:flat?P[i]:rot(q,sub(P[i],P[k])),q:qm(q,R[i]),s:(S[i]||[1,1,1]).map(v=>max(1e-4,v))}})
@@ -377,7 +420,8 @@ function padPoint(hand){
 function handMid(){const a=id['Hand-1'],b=id.Hand1,f=(i,k)=>{const j=i*16,q=list[i].bind;return matrices[j+k]*q[0]+matrices[j+4+k]*q[1]+matrices[j+8+k]*q[2]+matrices[j+12+k]};return [0,1,2].map(k=>(f(a,k)+f(b,k))/2)}
 function effects(o,c){
   const k=o.kind,t=o.t,cy=cos(o.yaw),sy=sin(o.yaw)
-  const none=n=>prop(n,[0,0,0],0)
+  // solve() has already zeroed hidden matrices. Only GLB export needs local transforms.
+  const none=n=>{if(out)prop(n,[0,0,0],0)}
   if(c.talk>.012)prop('Speech',[-.83-.044*c.mouth,.95+.04*sin(o.T*8),.28],c.talk*(.48+.56*c.mouth),PI)
   else none('Speech')
   if(c.keys>.012){
@@ -434,7 +478,7 @@ const floorf=Math.floor
 // ---- live character ---------------------------------------------------------------
 function create(x=0,y=0,coat=0){
   const v={};for(const n of names)v[n]=0
-  return {x,y,tx:x,ty:y,vx:0,vy:0,T:0,c:rest(),v,kind:'',t:0,hand:1,bias:1,held:false,pressAge:0,side:1,contact:0,seed:0,phase:0,go:0,run:0,yaw:-.32,yv:0,heading:0,speed:0,idle:0,next:3.2,blinkAt:1.6,blink:0,gx:0,gy:0,gaze:1,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,tp:0,ty2:0,tv:0,tw:0,ax:0,az:0,ly:0,clicks:[],turns:[],coat,sounds:[],glued:false,naps:true,last:'',until:0,pet:rig.pet[coat]}
+  return {trackX:0,trackY:0,voiceAge:0,dragPhase:0,keyAt:-Infinity,keySide:1,x,y,tx:x,ty:y,vx:0,vy:0,T:0,c:rest(),v,kind:'',t:0,hand:1,bias:1,held:false,pressAge:0,side:1,contact:0,seed:0,phase:0,go:0,run:0,yaw:-.32,yv:0,heading:0,speed:0,idle:0,next:3.2,blinkAt:1.6,blink:0,gx:0,gy:0,gaze:1,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,tp:0,ty2:0,tv:0,tw:0,ax:0,az:0,ly:0,clicks:[],turns:[],coat,sounds:[],glued:false,naps:true,last:'',until:0,pet:rig.pet[coat]}
 }
 function dress(s,coat){
   // Keep the pointer and momentum, but don't transfer a slide, dive or spin
@@ -454,7 +498,12 @@ function down(s,button=0,side=1){
   play(s,'tap')
   s.held=s.kind==='tap'
 }
-function up(s){s.held=false}
+function up(s){
+  if(s.held && s.kind==='tap' && s.c.drag>.12){s.unload=s.T;s.load=s.c.drag}
+  s.held=false
+}
+// Once facing inward, require a little extra space before turning back.
+function facing(s,margin){return margin<0?-1:margin<.15?s.side:1}
 // Capture the release even over a child control. Never take pointer capture or
 // prevent default: links, text selection and drag & drop belong to the page.
 function releases(s,signal){
@@ -522,6 +571,7 @@ function advance(s,dt,h){
   dt=clamp(dt,0,.1);if(!dt)return s
   const px=s.x,py=s.y
   s.T+=dt;s.t+=dt;s.idle+=dt
+  s.voiceAge=s.talking?s.voiceAge+dt:0
   s.bias=mix(s.bias??s.side,s.side,1-exp(-dt*14))
   if(s.kind==='tap'){
     s.pressAge+=dt
@@ -536,6 +586,11 @@ function advance(s,dt,h){
   const ux=(s.x-px)/dt/h,uy=(s.y-py)/dt/h,f=1-exp(-dt*16),wx=s.wx||0,wy=s.wy||0
   s.wx=mix(wx,ux,f);s.wy=mix(wy,uy,f);s.speed=hypot(s.wx,s.wy)
   if(s.speed>.25)s.heading=atan2(s.wx,s.wy)
+  if(s.pointer){
+    const fade=exp(-dt*7)
+    s.trackX=clamp(s.trackX*fade+(s.x-px)*4.5/h,-.85,.85)
+    s.trackY=clamp(s.trackY*fade-(s.y-py)*4/h,-.74,.74)
+  }
   if(s.kind&&s.t>=lengths[s.kind]&&s.kind!=='sleep'){const k=s.kind;s.kind='';s.t=0;if(k==='yawn'&&s.auto&&s.naps)play(s,'sleep');else s.auto=false}
   // two gaits with hysteresis; actions in place win over feet
   const busy=s.kind==='tap'||['dig','scream','trick','dizzy','cute','startle','dance'].includes(s.kind),moving=s.speed>(s.go>.3?.22:.45)&&!busy
@@ -550,15 +605,17 @@ function advance(s,dt,h){
   const yf=TAU*(s.kind==='tap'?5.6:moving?2.5:1.7);let left=dt;while(left>0){const q=min(left,1/240);left-=q;const e=atan2(sin(want-s.yaw),cos(want-s.yaw));s.yv+=(e*yf*yf-2*.74*yf*s.yv)*q;s.yaw+=s.yv*q}
   // idle life
   if(s.T>s.blinkAt){const u=(s.T-s.blinkAt)/.15;s.blink=u<1?sin(PI*u):0;if(u>=1)s.blinkAt=s.T+(random()<.2?.12:1.6+random()*3)}
-  if(s.T>s.gaze){s.gaze=s.T+.7+random()*2.2;const q=random();s.gx=q<.5?0:(random()*2-1)*.9;s.gy=q<.5?0:(random()*2-1)*.6}
+  if(s.T>s.gaze && s.kind!=='sleep'){s.gaze=s.T+.7+random()*2.2;const q=random();s.gx=q<.5?0:(random()*2-1)*.9;s.gy=q<.5?0:(random()*2-1)*.6}
   if(moving){s.gx=mix(s.gx,0,f);s.gy=mix(s.gy,0,f)}
   if(s.kind==='tap')s.auto=false
   if(s.typing||s.talking||s.T<s.until){
     s.idle=0
-    if(s.auto){s.kind='';s.auto=false}
+    if(s.auto||s.kind==='sleep'){s.kind='';s.auto=false}
   }
   if(!s.kind&&!moving&&s.idle>s.next){
-    let k=s.naps&&s.idle>24?'yawn':['look','munch','sniff','scratch','look','dance'][floorf(random()*5.35)];if(k===s.last)k='sniff'
+    const pool=s.pet===1?['sniff','scratch','munch','sniff','look']:s.pet===0?['look','dance','munch','scratch','sniff']:['look','munch','sniff','scratch','look','dance']
+    let k=s.naps&&s.idle>24?'yawn':pool[floorf(random()*pool.length)%pool.length]
+    if(k===s.last)k=k==='sniff'?'look':'sniff'
     const i=s.idle;play(s,k);s.last=k;s.auto=true;s.idle=i;s.next=i+lengths[k]+1.6+random()*3.2
   }
   if(s.idle<.1)s.next=2.6+random()*2
@@ -575,7 +632,16 @@ function advance(s,dt,h){
   }
   if(moving)s.brakeAt=undefined
   if(s.kind==='tap'&&s.held){
-    target.hr+=.052*clamp(s.wx,-1,1);target.tail+=.12*clamp(s.wy,-1,1)
+    const load=ease((s.pressAge-.13)/.12)*ease((s.speed-.12)/1.7)
+    s.dragPhase+=min(hypot(ux,uy)*11,17)*dt*load
+    target.drag=load
+    target.hr+=.075*clamp(s.wx,-1,1);target.tail+=.18*clamp(s.wy,-1,1)
+    target.gx+=.58*s.trackX;target.gy+=.38*s.trackY
+    target.sway+=.044*load*sin(s.dragPhase);target.brow-=.36*load
+    target.sq-=.023*load;target.ear+=.28*load
+  }else if(s.kind==='tap'&&s.unload!==undefined){
+    const spring=s.load*bump(s.T-s.unload,0,.085,.10,.24)
+    target.sq+=.043*spring;target.hp-=.085*spring;target.ear-=.38*spring
   }
   // Resolve completed turns before applying spring force. Otherwise two full
   // turns generate an enormous backwards impulse on the first idle frame.
@@ -584,10 +650,11 @@ function advance(s,dt,h){
   const ax=clamp((s.wx-wx)/dt,-45,45),ay=clamp((s.wy-wy)/dt,-45,45),cy=cos(s.yaw),sy=sin(s.yaw),fwd=ax*sy+ay*cy,lat=ax*cy-ay*sy
   const inertia=s.kind==='tap'?.12:1
   target.bend+=inertia*clamp(fwd*.016,-.35,.35);target.side+=inertia*clamp(lat*.014,-.3,.3)
+  integrate(s,target,dt)
   left=dt
   while(left>0){
     const q=min(left,1/240);left-=q
-    for(const n of names){const [,hz,z]=C[n],w=TAU*hz;s.v[n]+=((target[n]-s.c[n])*w*w-2*z*w*s.v[n])*q;s.c[n]+=s.v[n]*q}
+    for(const n of coupled){const [,hz,z]=C[n],w=TAU*hz;s.v[n]+=((target[n]-s.c[n])*w*w-2*z*w*s.v[n])*q;s.c[n]+=s.v[n]*q}
     const J=(x,v,force,w,z)=>{s[v]+=(force-s[x]*w*w-2*z*w*s[v])*q;s[x]+=s[v]*q}
     const vy=s.v.y+s.v.sq*1.5-s.v.crouch*.17,ay2=clamp((vy-s.ly)/q,-60,60);s.ly=vy
     J('jx','jvx',-lat*.10-s.v.side*1.1-s.v.sway*2,TAU*3.6,.24);J('jy','jvy',-ay2*.35,TAU*3.8,.26);J('jz','jvz',-fwd*.08-s.v.bend*.7,TAU*3.6,.26)
@@ -597,8 +664,8 @@ function advance(s,dt,h){
   return s
 }
 let rnd=12345;const random=()=>{rnd=(rnd*1103515245+12345)&0x7fffffff;return rnd/0x7fffffff}
-function draw(s){
-  const result=solve(s.c,{hand:s.hand,pressAge:s.pressAge,pet:s.pet,T:s.T,t:s.t,kind:s.kind,phase:s.phase,go:s.go,run:s.run,yaw:s.yaw,seed:s.seed||0,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})
+function draw(s,record=true){
+  const result=solve(s.c,{hand:s.hand,pressAge:s.pressAge,pet:s.pet,T:s.T,t:s.t,kind:s.kind,phase:s.phase,dragPhase:s.dragPhase,go:s.go,run:s.run,yaw:s.yaw,seed:s.seed||0,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2},record)
   const reach=max(s.c.reachR,s.c.reachL)
   s.contact=ease((reach-.52)/.45)
   if(reach>.001||s.c.liftL>.001||s.c.liftR>.001)s.pad=padPoint(s.c.reachR>s.c.reachL?1:-1)
@@ -628,7 +695,7 @@ function clip(kind,pet=0){
   const keep=rnd;rnd=777
   const s=create();s.pet=pet;s.glued=true;s.naps=false;s.blinkAt=99;s.gaze=99
   const loco=kind==='waddle'||kind==='dash',v=kind==='dash'?6:1.1,dur=kind==='follow'?4:loco?1.6:lengths[kind],frames=[]
-  const run=(n,on)=>{for(let i=0;i<n;i++){s.next=1e9;if(loco){s.tx+=0;s.ty+=v*100/120}advance(s,1/120,100);if(on&&i%2===1)frames.push(JSON.parse(JSON.stringify({pet,c:s.c,T:s.T,t:s.t,pressAge:s.pressAge,kind:s.kind,phase:s.phase,go:s.go,run:s.run,seed:s.seed,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})))}}
+  const run=(n,on)=>{for(let i=0;i<n;i++){s.next=1e9;if(loco){s.tx+=0;s.ty+=v*100/120}advance(s,1/120,100);if(on&&i%2===1)frames.push({pet,c:{...s.c},T:s.T,t:s.t,pressAge:s.pressAge,kind:s.kind,phase:s.phase,dragPhase:s.dragPhase,go:s.go,run:s.run,seed:s.seed,jx:s.jx,jy:s.jy,jz:s.jz,tp:s.tp,ty:s.ty2})}}
   run(loco?160:kind==='sleep'?0:60,false);if(!loco&&kind!=='follow'){play(s,kind);s.auto=false}
   run(Math.round(dur*120),true);if(!loco&&kind!=='follow'&&kind!=='sleep')run(30,true)
   rnd=keep;return cache[key]=frames
@@ -642,9 +709,11 @@ function shade(o,c){
   return [.065+sin(o.yaw)*lean,.10+cos(o.yaw)*lean,(.70+.42*q*a+.09*press)*h*mix(1,body.k,.45),(.25+.13*q*b+.06*press)*h*mix(1,body.k,.45),(.29+.07*press)*h*k*(1-ease(abs(c.perch)*2.4))]
 }
 let pet
-function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0,held=false,side=1,scroll=100,clearance=2){
+function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0,held=false,side=1,scroll=100,clearance=2,keyPulse=false){
   if(!pet||reset){pet=create(x,y,coat);pet.glued=true}
   if(pet.coat!==coat)dress(pet,coat)
+  if(!side)side=pet.side
+  if(typing&&keyPulse)strike(pet)
   pet.typing=typing;pet.talking=talking
   pet.naps=naps!==false;edge(pet,clearance,side)
   aim(pet,x,y)
@@ -652,10 +721,23 @@ function desktop(x,y,dt,h,action,reset,naps,typing=false,talking=false,coat=0,he
   else if(action==='scroll')wheel(pet,scroll)
   else if(action)play(pet,action)
   if(!held)up(pet)
-  advance(pet,dt,h);draw(pet)
+  advance(pet,dt,h);draw(pet,false)
   const [tx,tz]=toes(pet);return [pet.kind||'follow',tx,tz,pet.sounds.shift()||'',pet.idle,pet.contact]
 }
-const press=s=>{s.until=s.T+.85} // a key went down
+// One JavaScriptCore call per tick. Keep the desktop() return format for
+// embedders and tests, but send native numbers in one contiguous buffer.
+const stats=new Float64Array(10)
+function nativeStep(...args){
+  const [k,x,z,sound,idle,contact]=desktop(...args)
+  stats[0]=x;stats[1]=z;stats[2]=idle;stats[3]=contact;stats[4]=pet.t
+  stats.set(shade(pet,pet.c),5)
+  return sound?k+'|'+sound:k
+}
+function strike(s){
+  if(s.T-s.keyAt<.05)return
+  s.keyAt=s.T;s.keySide=-s.keySide
+}
+const press=s=>{strike(s);s.until=s.T+.85}
 // The website presents the marmots first. Keep mesh indices and saved IDs stable.
 const firstCoat=max(0,rig.keys?.indexOf('lemon')??0)
 const styleOrder=rig.pet.map((_,i)=>(firstCoat+i)%rig.pet.length)
@@ -676,5 +758,17 @@ function watchStyle(apply){
   addEventListener('pageshow',sync)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }
-g.Kit={edge,jointPoint,down,up,wheel,wheelDelta,marker,releases,styleOrder,preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
+// Throttle only settled animation. Events still get the very next display tick.
+function interval(s){
+  if(s.held || s.idle<.8 || s.speed>.025 || s.go>.01 || s.typing || s.talking || s.T<s.until)return 0
+  if(s.kind==='sleep'&&s.t>1.4)return 62
+  if(s.kind || s.blink || s.blinkAt-s.T<.08 || s.gaze-s.T<.06)return 0
+  return 39
+}
+function frameTime(s,ms){
+  // Don't charge the last skipped sleep frames to a brand new tap.
+  if(s.idle<.05 && ms>48)return 1/60
+  return min(.1,ms/1000)
+}
+g.Kit={frameTime,facing,interval,stats,nativeStep,edge,jointPoint,down,up,wheel,wheelDelta,marker,releases,styleOrder,preference,watchStyle,dress,press,shadow:()=>shade(pet,pet.c),shade,list,id,matrices,lengths,labels,names,create,play,doubleClick,aim,advance,draw,toes,clip,sample,solve,desktop,clamp,mix,ease,actions:Object.keys(act),actionsOf:coat=>Object.keys(act).filter(k=>k!=='trick'||rig.pets[rig.pet[coat]].key!=='marmot'),label:(k,coat=0)=>rig.pets[rig.pet[coat]].words?.[k]||labels[k]}
 })(globalThis)

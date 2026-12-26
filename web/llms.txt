@@ -17,7 +17,7 @@
 
 | 属性 | 可选值 | 默认 |
 |---|---|---|
-| `data-coat` | `penguin` 冰蓝企鹅、`penguin-mint` 薄荷企鹅、`penguin-berry` 莓果企鹅、`penguin-night` 极夜企鹅、`corgi` 黄油柯基、`corgi-cocoa` 可可柯基、`corgi-cream` 奶油柯基、`corgi-slate` 烟灰柯基、`lemon` 柠檬土拨鼠、`peach` 蜜桃土拨鼠、`mint` 薄荷土拨鼠、`sky` 晴空土拨鼠、`grape` 葡萄土拨鼠、`berry` 草莓土拨鼠、`orange` 橘子土拨鼠、`milk` 牛奶土拨鼠 | `penguin` |
+| `data-coat` | `penguin` 冰蓝企鹅、`penguin-mint` 薄荷企鹅、`penguin-berry` 莓果企鹅、`penguin-night` 极夜企鹅、`corgi` 黄油柯基、`corgi-cocoa` 可可柯基、`corgi-cream` 奶油柯基、`corgi-slate` 烟灰柯基、`lemon` 柠檬土拨鼠、`peach` 蜜桃土拨鼠、`mint` 薄荷土拨鼠、`sky` 晴空土拨鼠、`grape` 葡萄土拨鼠、`berry` 草莓土拨鼠、`orange` 橘子土拨鼠、`milk` 牛奶土拨鼠 | `lemon` |
 | `data-size` | 40 到 400，身高，单位像素 | `92` |
 | `data-mode` | `follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面某个元素里 | `follow` |
 | `data-target` | CSS 选择器，只在 `inline` 时需要 | 无 |

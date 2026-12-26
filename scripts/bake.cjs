@@ -1,4 +1,4 @@
-// node scripts/bake.cjs -> web/mesh.js (what the rig knows about every animal, and the penguin) and one file per other animal
+// node scripts/bake.cjs -> web/mesh.js (rig metadata and decoder) plus one file per animal
 const fs=require('fs'),path=require('path'),web=path.join(__dirname,'../web/')
 require('../web/joints.js')
 const {sculptor}=require('./sculpt.js'),props=require('./props.js'),pets=require('../design/pets.js'),rest=Joints.list.map(j=>j.bind)
@@ -34,7 +34,7 @@ fs.writeFileSync(web+'mesh.js',`(function(g){
 g.MarmoRig=${JSON.stringify(rig)}
 if(!g.atob)return // the Mac app reads its own copy
 const unpack=(t,n,m,scale)=>{let p=0
-const one=()=>{const x=t.charCodeAt(p++)-35;return x>57?x-1:x},byte=()=>{const x=one();return x<89?x:(x-89?180:89)+one()},bytes=n=>Uint8Array.from({length:n},byte)
+const one=()=>{const x=t.charCodeAt(p++)-35;return x>57?x-1:x},byte=()=>{const x=one();return x<89?x:(x-89?180:89)+one()},bytes=n=>{const b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=byte();return b}
 const read=(T,bits)=>{const a=new T(n),lo=bytes(n),hi=bits>8?bytes(n):0;let last=0;for(let i=0;i<n;i++){const z=lo[i]|(hi?hi[i]<<8:0);a[i]=last+=z>>1^-(z&1)}return a}
 const w=Array.from({length:7},()=>read(Int16Array,16)),s=Array.from({length:12},()=>read(Int8Array,8)),lo=bytes(m),hi=bytes(m),v=new Float32Array(n*19),indices=new Uint32Array(m)
 for(let i=0,top=0;i<m;i++){indices[i]=top-(lo[i]|hi[i]<<8);if(indices[i]===top)top++}
@@ -42,9 +42,11 @@ for(let i=0;i<n;i++){const o=i*19,slot=s[11][i];let sum=0;for(let k=0;k<4;k++)su
   for(let k=0;k<3;k++){v[o+k]=w[k][i]/scale;v[o+3+k]=s[k][i]/127}
   for(let k=0;k<4;k++){v[o+6+k]=s[3+k][i];v[o+10+k]=s[7+k][i]/sum;v[o+15+k]=w[3+k][i]/(slot?1000:20000)}v[o+14]=slot}
 return {vertices:v,indices}}
-g.MarmoMeshes=[unpack("${packed[0][0]}",${packed[0].slice(1)})]
-g.MarmoMesh=g.MarmoMeshes[0]
-// The other animals come in their own files; whatever has arrived is unpacked on the next call.
-g.marmoArrived=()=>{const w=globalThis,q=w.MarmoPets||[];for(const [k,...a] of q)g.MarmoMeshes[k]||=unpack(...a);return g.MarmoMeshes}
+g.MarmoMeshes=[]
+// A standalone embed has all three payloads. Only unpack the requested mesh.
+g.marmoArrived=k=>{
+  for(const a of g.MarmoPets||[])if((k===undefined||a[0]===k)&&!g.MarmoMeshes[a[0]])g.MarmoMeshes[a[0]]=unpack(a[1],a[2],a[3],a[4])
+  return g.MarmoMeshes
+}
 })(globalThis)\n`)
-pets.forEach((c,k)=>{if(k)fs.writeFileSync(web+c.key+'.js',`(globalThis.MarmoPets=globalThis.MarmoPets||[]).push([${k},"${packed[k][0]}",${packed[k].slice(1)}])\n`)})
+pets.forEach((c,k)=>{fs.writeFileSync(web+c.key+'.js',`(globalThis.MarmoPets=globalThis.MarmoPets||[]).push([${k},"${packed[k][0]}",${packed[k].slice(1)}])\n`)})

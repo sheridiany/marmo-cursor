@@ -1,21 +1,22 @@
 'use strict'
-const $=s=>document.getElementById(s),{clamp,labels}=Kit,room=$('room'),stage=$('stage'),ctx=stage.getContext('2d'),orbit=$('orbit').getContext('2d')
-const draw=marmotRenderer(MarmoMesh),pet=Kit.create(),SPAN=4,CENTER=1.33,TILT=.29
+const $=s=>document.getElementById(s),{clamp,labels}=Kit,room=$('room'),stage=$('stage'),orbit=$('orbit').getContext('2d')
+const draw=marmotRenderer(),onStage=marmotRenderer(stage),pet=Kit.create(),SPAN=4,CENTER=1.33,TILT=.29
 const dock=['tap','trick','dig','hop','munch','type','talk','cute','dance','wave','look','sleep'],all=['follow','waddle','dash',...Kit.actions]
 const still={trick:.37,follow:.2,waddle:.12,dash:.2,tap:.20,scream:.42,dig:.44,hop:.3,munch:.28,cute:.42,type:.5,talk:.3,dance:.42,wave:.45,look:.24,scratch:.4,sniff:.5,yawn:.4,sleep:.6,dizzy:.45,startle:.25}
 let conf={coat:-1,sound:false};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
-conf.coat=Kit.preference(conf)
+conf.coat=Pets.initial
 const requested=new URLSearchParams(location.search).get('pet')
 const selected=MarmoRig.keys.indexOf(requested==='marmot'?'lemon':requested)
-if(selected>=0)conf.coat=selected
+
 const save=()=>{try{localStorage.marmo=JSON.stringify(conf)}catch{}}
 let floorY,ceilingY,hot=null,hotAt=0,w,h,ratio,tall,paused=false,touched=false,toss=null,last=0,shown=''
 const voices={scream:new Audio('scream.wav'),chirp:new Audio('chirp.wav')}
 function resize(){
-  w=room.clientWidth;h=room.clientHeight;ratio=Math.min(devicePixelRatio||1,2);stage.width=w*ratio;stage.height=h*ratio
+  w=room.clientWidth;h=room.clientHeight;ratio=Math.min(devicePixelRatio||1,2);
   floorY=h-$('dock').offsetHeight-30
   const top=document.querySelector('header').offsetHeight
   tall=Math.max(56,Math.min(h*.33,w*.34,270,(floorY-top)*.84))
+  stage.style.width=stage.style.height=SPAN*tall/2.1+'px'
   ceilingY=Math.min(floorY,top+tall*.96)
   if(!touched){pet.x=pet.tx=w/2;pet.y=pet.ty=clamp(h*.655,ceilingY,floorY)}else go(pet.tx,pet.ty)
   if(toss)resetFood()
@@ -28,7 +29,7 @@ function portrait(cv,kind,opt={}){
 }
 const look=k=>k==='tap'?{yaw:-.96}:/hop|scream|cute|talk|trick/.test(k)?{span:3.5,center:1.12}:/sleep|dig/.test(k)?{center:.9}:{}
 const canvas=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c}
-Kit.styleOrder.forEach(i=>{const name=MarmoRig.names[i],b=button($('coats'),'',()=>{if(i!==conf.coat)travel(b,()=>{selectCoat(i);save();act('trick')});else act('trick')}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);portrait(c,'follow',{coat:i,span:1.95,center:1.06,yaw:-.12})})
+Kit.styleOrder.forEach(i=>{const name=MarmoRig.names[i],b=button($('coats'),'',()=>{Pets.choose(i,()=>{if(i!==conf.coat)travel(b,()=>{selectCoat(i);save();act('trick')});else act('trick')})}),c=canvas(150,150);b.setAttribute('aria-label',name);b.title=name;b.append(c);Pets.portrait(c,i,2.38/1.95)})
 for(const k of dock){const b=button($('dock'),'',()=>act(b.dataset.k));b.dataset.k=k;b.title=dock.indexOf(k)<10?'按 '+((dock.indexOf(k)+1)%10):'';b.onpointerenter=()=>{hot=b;hotAt=0};b.onpointerleave=()=>{portrait(b.firstChild,b.dataset.k,look(b.dataset.k));hot=null};b.append(canvas(200,172),labels[k])}
 for(const k of all){const b=button($('clips'),labels[k],()=>{view.kind=k;view.u=0;view.hold=false;refreshView()});b.dataset.k=k}
 // Every coat has a world of its own: sky, hills and what is in the air.
@@ -66,7 +67,7 @@ function selectCoat(i){
   theme();refresh()
   if($('sheet').open)refreshView()
 }
-Kit.watchStyle(i=>{if(i!==conf.coat)selectCoat(i)})
+Kit.watchStyle(i=>Pets.choose(i,()=>{if(i!==conf.coat)selectCoat(i)}))
 function act(k){if(paused)pause();Kit.play(pet,k);pet.auto=false}
 function pause(){Kit.up(pet);paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').setAttribute('aria-label',paused?'继续':'暂停');$('pause').querySelector('use').setAttribute('href',paused?'#i-play':'#i-pause')}
 $('pause').onclick=pause
@@ -83,7 +84,7 @@ room.onpointerdown=e=>{
   if(e.isPrimary===false||paused||toss&&!toss.done||e.target.closest('button,a,dialog,input'))return
   if(toss)resetFood()
   go(e.clientX,e.clientY,e.button===0);if(e.button===1)e.preventDefault()
-  Kit.down(pet,e.button,e.clientX>w-tall*.64?-1:1);pet.auto=false
+  Kit.down(pet,e.button,Kit.facing(pet,(w-e.clientX)/tall-.64));pet.auto=false
 }
 room.ondblclick=e=>{
   if(!paused&&(!toss||toss.done)&&!e.target.closest('button'))Kit.doubleClick(pet)
@@ -133,15 +134,14 @@ function fly(unit,tx,tz){
 function frame(dt){
   if(hot){const k=hot.dataset.k;hotAt+=dt;portrait(hot.firstChild,k,{...look(k),u:hotAt/(Kit.clip(k,pet.pet).length/60)%1})}
   trackFood(dt)
-  Kit.edge(pet,(pet.ty-Math.max(0,ceilingY-tall*.96))/tall,pet.tx>w-tall*.64?-1:1)
-  Kit.advance(pet,dt,tall);Kit.draw(pet)
+  Kit.edge(pet,(pet.ty-Math.max(0,ceilingY-tall*.96))/tall,Kit.facing(pet,(w-pet.tx)/tall-.64))
+  Kit.advance(pet,dt,tall);Kit.draw(pet,false)
   for(const s of pet.sounds.splice(0))if(conf.sound){voices[s].currentTime=0;voices[s].play().catch(()=>{})}
   // The anchor follows the paw during a press and the feet at rest.
   const unit=tall/2.1,side=SPAN*unit,[tx,tz]=Kit.toes(pet),n=Math.min(1600,Math.round(side*ratio))
   fly(unit,tx,tz)
-  const c=draw(Kit.matrices,{size:n,span:SPAN,center:CENTER,tilt:TILT,coat:conf.coat,shadow:Kit.shade(pet,pet.c)})
-  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h)
-  ctx.drawImage(c,pet.x-tx*unit-side/2,pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT))*unit-side/2,side,side)
+  onStage(Kit.matrices,{size:n,span:SPAN,center:CENTER,tilt:TILT,coat:conf.coat,shadow:Kit.shade(pet,pet.c)})
+  stage.style.transform='translate('+(pet.x-tx*unit-side/2)+'px,'+(pet.y-(CENTER*Math.cos(TILT)+tz*Math.sin(TILT))*unit-side/2)+'px)'
   if(shown!==pet.kind){shown=pet.kind;for(const b of $('dock').children)b.setAttribute('aria-pressed',b.dataset.k===shown);if(shown==='scream'||shown==='trick')$('tip').style.opacity=0}
 }
 const view={kind:'wave',u:0,yaw:-.5,tilt:TILT,rate:1,hold:false};let grab=null
@@ -164,6 +164,13 @@ function inspect(dt){
     orbit.lineWidth=5;Kit.list.forEach((j,i)=>{if(i<3||i>Kit.id.Tail3||/Happy|Swirl|Brow|Eye|Mouth/.test(j.name))return;const a=at(j.parent),b=at(i);orbit.strokeStyle='#c4502a';orbit.beginPath();orbit.moveTo(...a);orbit.lineTo(...b);orbit.stroke();orbit.fillStyle='#fffdf5';orbit.beginPath();orbit.arc(...b,7,0,7);orbit.fill();orbit.stroke()})
   }
 }
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(dt<=0)return;if($('sheet').open)inspect(dt);else if(!paused)frame(dt)}
+function loop(t){
+  requestAnimationFrame(loop)
+  const sheet=$('sheet').open
+  if(!sheet&&!hot&&!toss&&!paused&&t-last<Kit.interval(pet))return
+  const dt=Kit.frameTime(pet,t-last);last=t
+  if(dt<=0)return
+  if(sheet)inspect(dt);else if(!paused)frame(dt)
+}
 if(location.protocol==='file:')for(const a of document.querySelectorAll('header a'))a.href='https://marmo.oofy.si/'+(a.id?'#get':'') // inside the Mac app
 addEventListener('resize',resize);resize();refresh();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)act('trick');requestAnimationFrame(loop)

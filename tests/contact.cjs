@@ -1,6 +1,6 @@
 // Project the actual skinned paw vertices with the same tilt and floor as Metal/WebGL.
 const assert=require('node:assert/strict')
-for(const file of ['joints','mesh','corgi','marmot','rig'])require('../web/'+file+'.js')
+for(const file of ['joints','mesh','penguin','corgi','marmot','rig'])require('../web/'+file+'.js')
 const {id,matrices:m}=Kit,meshes=marmoArrived(),sin=Math.sin(.29),cos=Math.cos(.29)
 const paws=meshes.map(({vertices:v})=>[-1,1].map(side=>{
   const indices=[]

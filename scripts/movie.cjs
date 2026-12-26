@@ -3,6 +3,7 @@ const path=require('path'),cp=require('child_process'),{once}=require('events'),
 ;(async()=>{const b=await chromium.launch({channel:'chrome'}),tmp=out+'.silent.mp4',ff=cp.spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate','60','-c:v','mjpeg','-i','pipe:0','-pix_fmt','yuv420p','-c:v','libx264','-crf','16','-preset','fast',tmp],{stdio:['pipe','inherit','inherit']}),cues=[]
 try{
  const p=await b.newPage();p.on('pageerror',e=>console.error(String(e)));await p.goto('file://'+path.join(root,'web/play.html'))
+ await p.waitForFunction(()=>typeof draw==='function');await p.evaluate(()=>Pets.need(0))
  const total=await p.evaluate(()=>{
   const W=1280,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{alpha:false}),s=Kit.create(200,420),tall=205,unit=tall/2.1,cue=[]
   window.requestAnimationFrame=()=>0;s.glued=true

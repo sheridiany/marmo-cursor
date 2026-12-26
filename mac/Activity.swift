@@ -5,9 +5,11 @@ import Foundation
 // Is somebody typing, is a microphone on? Reads a key counter and device flags only: never which key, never any sound.
 final class Activity {
     private(set) var typing=false, talking=false
+    private(set) var strike=false
     private var count:UInt32?, lastKey = -Double.infinity, until=0.0, poll=0.0, micPoll=0.0, asking=false
 
     func sample(_ t:Double,keys:Bool,mic:Bool) {
+        strike=false
         if !keys {typing=false;count=nil;until=0}
         else if t>=poll {poll=t+0.075;update(CGEventSource.counterForEventType(.combinedSessionState,eventType:.keyDown),t)}
         if !mic {talking=false}
@@ -21,7 +23,9 @@ final class Activity {
     }
     // One lone key is a shortcut; two in quick succession are typing.
     func update(_ n:UInt32,_ t:Double) {
+        strike=false
         if let old=count,n != old {
+            strike=true
             if n &- old>1 || t-lastKey<0.55 {until=t+0.85}
             lastKey=t
         }

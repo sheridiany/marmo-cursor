@@ -8,11 +8,16 @@ layout(location=4) in float slot;layout(location=5) in vec4 fields;
 uniform mat4 J[60];uniform vec4 view;uniform float coat;
 out vec3 N;out vec4 F;out float height;flat out int S;
 void main(){
-  mat4 m=J[int(bones.x)]*weights.x+J[int(bones.y)]*weights.y+J[int(bones.z)]*weights.z+J[int(bones.w)]*weights.w;
+  // Most accessories and props are rigid. A collapsed bone has a zero basis.
+  mat4 m=J[int(bones.x)];
+  if((slot>.5&&fields.x>.5&&abs(fields.x-coat)>.5)||(weights.x==1.&&dot(m[0].xyz,m[0].xyz)==0.)){
+    gl_Position=vec4(2.,2.,2.,1.);N=vec3(0.,1.,0.);F=vec4(0.);S=0;height=0.;return;
+  }
+  if(weights.x!=1.)m=m*weights.x+J[int(bones.y)]*weights.y+J[int(bones.z)]*weights.z+J[int(bones.w)]*weights.w;
   vec3 p=(m*vec4(pos,1.)).xyz;
   gl_Position=vec4(p.x*view.x,((p.y-view.z)*view.w-p.z*view.y)*view.x,-.16*(p.z*view.w+p.y*view.y),1.);
   N=mat3(m)*normal;F=fields;S=int(slot+.5);height=p.y;
-  if(slot>.5&&fields.x>.5&&abs(fields.x-coat)>.5)gl_Position=vec4(2.,2.,2.,1.); // another coat's accessory
+
 }`
 const fs=`#version 300 es
 precision highp float;
@@ -47,8 +52,8 @@ void main(){
   result=f+vec4(1.,.992,.965,1.)*rim*(1.-f.a);
   vec2 q=(uv-g.xy)/g.zw;result+=vec4(.10,.09,.08,1.)*a*exp(-1.9*dot(q,q))*(1.-result.a);
 }`
-g.marmotRenderer=function(){
-  const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true})
+g.marmotRenderer=function(cv=document.createElement('canvas')){
+  const gl=cv.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true})
   if(!gl)throw Error('WebGL 2 unavailable')
   function program(a,b){
     const p=gl.createProgram()
@@ -58,7 +63,7 @@ g.marmotRenderer=function(){
   const main=program(vs,fs),post=program(quad,cut),u=(p,n)=>gl.getUniformLocation(p,n)
   const none=gl.createVertexArray(),ready=[]
   function load(k){ // an animal goes to the GPU the first time it is drawn
-  const mesh=(g.MarmoMeshes[k]||g.marmoArrived()[k]);if(!mesh)return null
+  const mesh=(g.MarmoMeshes[k]||g.marmoArrived(k)[k]);if(!mesh)return null
   const vao=gl.createVertexArray();gl.bindVertexArray(vao)
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW)
@@ -66,13 +71,14 @@ g.marmotRenderer=function(){
   return ready[k]={vao,count:mesh.indices.length}}
   const J=u(main,'J[0]'),P=u(main,'palette[0]'),V=u(main,'view'),K=u(main,'coat'),R=u(post,'r'),G=u(post,'g'),A=u(post,'a')
   const colors=g.MarmoRig.palettes.map(p=>new Float32Array(p.flatMap(s=>[...s.match(/../g).map(c=>parseInt(c,16)/255),1])))
+  const buffers=[]
   let size=0,ms,out,tex
   function resize(n){
     size=cv.width=cv.height=n
-    if(ms){gl.deleteFramebuffer(ms);gl.deleteFramebuffer(out);gl.deleteTexture(tex)}
+    if(ms){gl.deleteFramebuffer(ms);gl.deleteFramebuffer(out);gl.deleteTexture(tex);for(const b of buffers)gl.deleteRenderbuffer(b);buffers.length=0}
     ms=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,ms)
     const samples=min(4,gl.getParameter(gl.MAX_SAMPLES))
-    for(const [f,a] of [[gl.RGBA8,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const b=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,f,n,n);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,b)}
+    for(const [f,a] of [[gl.RGBA8,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const b=gl.createRenderbuffer();buffers.push(b);gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,f,n,n);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,b)}
     out=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,out);tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex)
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
     for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR)

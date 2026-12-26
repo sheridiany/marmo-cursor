@@ -6,6 +6,7 @@ const path=require('path'),fs=require('fs'),{chromium}=require('playwright-core'
     const p=await b.newPage()
     await p.goto('file://'+web+'/index.html')
     const pic=await p.evaluate(async()=>{
+      await Promise.all([0,4,8].map(Pets.need))
       const card=document.createElement('canvas'),g=card.getContext('2d'),draw=marmotRenderer()
       card.width=1200;card.height=630
       const gradient=g.createLinearGradient(0,0,0,630)

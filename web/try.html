@@ -13,11 +13,20 @@ form{display:flex;gap:10px;flex-wrap:wrap}input,button{font:inherit;height:44px;
 <body>
 <h1>这里是你的网站</h1><p>按钮照样能点，输入框照样能打字。</p>
 <form><input aria-label="试着打字" placeholder="试着打字"><button class="ok">点我</button></form><div id="slot"></div>
-<script src="joints.js"></script><script src="mesh.js"></script><script src="corgi.js"></script><script src="marmot.js"></script><script src="rig.js"></script><script src="view.js"></script><script src="embed.js"></script>
+<script src="joints.js"></script><script src="mesh.js"></script><script src="rig.js"></script><script src="view.js"></script><script src="load.js"></script><script src="embed.js"></script>
 <script>
 let pet,n=0
 document.querySelector('form').onsubmit=e=>{e.preventDefault();e.target.lastElementChild.textContent='点了 '+ ++n+' 下'}
-function wear(o){if(pet)pet.destroy();pet=Marmo.create({...o,target:'#slot'})}
+let mode
+function wear(o){
+  const i=MarmoRig.keys.indexOf(o.coat||'lemon')
+  if(i<0)return
+  Pets.choose(i,()=>{
+    const next=o.mode||'follow'
+    if(pet&&next===mode){pet.set(o);return}
+    pet?.destroy();mode=next;pet=Marmo.create({...o,target:'#slot'})
+  })
+}
 addEventListener('message',e=>{if(e.source===parent)wear(e.data)})
 // Nobody here yet: he strolls by himself. A real mouse takes over; when it leaves, he goes on.
 const move=(x,y)=>dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:x,clientY:y}))

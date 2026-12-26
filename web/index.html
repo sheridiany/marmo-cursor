@@ -102,7 +102,7 @@ footer{grid-template-columns:minmax(0,1fr)}
 <section id="use">
   <div class="head"><h2>也可以住进你的网站</h2><p>选伙伴、调大小、试玩法。把生成的说明发给 Agent，或复制代码。</p></div>
   <div class="studio">
-    <div class="browser"><div class="chrome" aria-hidden="true"><i></i><span>your-site.com</span></div><iframe id="try" title="接入效果预览" loading="lazy" src="try.html"></iframe></div>
+    <div class="browser"><div class="chrome" aria-hidden="true"><i></i><span>your-site.com</span></div><iframe id="try" title="接入效果预览" loading="lazy" data-src="try.html"></iframe></div>
     <div class="pick">
       <div class="opt" role="group" aria-label="伙伴"><b>伙伴 · <span id="embedName"></span></b><div class="dots" id="pickCoat"></div></div>
       <div class="opt" role="group" aria-label="大小"><b>大小</b><div class="seg" id="pickSize"></div></div>
@@ -145,6 +145,6 @@ footer{grid-template-columns:minmax(0,1fr)}
   </section>
 </footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="ui.js" defer></script><script src="joints.js" defer></script><script src="mesh.js" defer></script><script src="corgi.js" defer></script><script src="marmot.js" defer></script><script src="rig.js" defer></script><script src="view.js" defer></script><script src="site.js" defer></script>
+<script src="ui.js" defer></script><script src="joints.js" defer></script><script src="mesh.js" defer></script><script src="rig.js" defer></script><script src="view.js" defer></script><script src="load.js" data-page="site" defer></script>
 </body>
 </html>

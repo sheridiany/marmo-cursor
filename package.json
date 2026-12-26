@@ -1,6 +1,6 @@
 {
   "name": "marmo",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Marmo 鼠标小队 · Animated 3D cursor companions for macOS and the web",
   "license": "MIT",
   "private": true,
@@ -8,7 +8,7 @@
   "repository": "github:sheridiany/marmo-cursor",
   "scripts": {
     "bake": "node scripts/bake.cjs && node scripts/icons.cjs && node scripts/favicon.cjs && node scripts/hero.cjs",
-    "test": "node tests/motion.cjs && node tests/contact.cjs && node tests/web.cjs && node tests/embed.cjs && node tests/site.cjs && node tests/friends.cjs && bash tests/install.sh",
+    "test": "node tests/motion.cjs && node tests/contact.cjs && node tests/life.cjs && node tests/web.cjs && node tests/embed.cjs && node tests/site.cjs && node tests/friends.cjs && bash tests/install.sh",
     "app": "bash scripts/build.sh",
     "ui": "bash scripts/ui.sh",
     "site": "node scripts/glb.cjs dist/Marmo.glb && bash scripts/site.sh"

@@ -30,7 +30,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"naps":true,"keys":true,"mic":true])
         if !testing {
             let saved=prefs.object(forKey:"companion") as? Int ?? (prefs.integer(forKey:"coat")==9 ? 4:8+min(7,max(0,prefs.integer(forKey:"coat"))))
-            marmot.coat=marmot.names.indices.contains(saved) ? saved:0;size=min(3,max(0,prefs.integer(forKey:"size")))
+            marmot.coat=marmot.names.indices.contains(saved) ? saved:8;size=min(3,max(0,prefs.integer(forKey:"size")))
             keys=prefs.bool(forKey:"keys");mic=prefs.bool(forKey:"mic")
             sound=prefs.bool(forKey:"sound");replace=prefs.bool(forKey:"replace");naps=prefs.bool(forKey:"naps")
         }
@@ -106,16 +106,24 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         if moved {dot.setFrameOrigin(CGPoint(x:p.x-6.5,y:p.y-6.5));point=p}
         watchCursor(t)
         // Full display rate while anything moves, calmer when he only breathes.
-        let calm=beat.idle>0.8 && (beat.kind=="follow" || beat.kind=="sleep")
-        if !moved && action.isEmpty && !fresh && calm && t-last<(beat.kind=="sleep" ? 1/21.0:1/31.0) {return}
+        let resting=beat.kind=="sleep" && beat.age>1.4
+        let calm=resting || (beat.kind=="follow" && beat.idle>0.8)
+        // Keep polling the real pointer at display rate, even during naps.
+        // A click on a quiet frame must start at wind-up, not halfway down.
+        let speaking=beat.kind=="follow" && activity.talking && !activity.typing
+        if !moved && action.isEmpty && !fresh {
+            if calm && t-last<(resting ? 1/16.0:1/25.0) {return}
+            if speaking && t-last<1/31.0 {return}
+        }
         let screen=(NSScreen.screens.first{$0.frame.contains(p)} ?? NSScreen.main)
         let b=screen?.frame ?? CGRect(x:p.x-1000,y:p.y-1000,width:2000,height:2000),px=screen?.backingScaleFactor ?? 2
-        let dt=fresh ? 1/60.0:t-last
+        let dt=fresh ? 1/60.0:(!action.isEmpty || moved && calm ? min(t-last,1/60.0):t-last)
         if !testing {activity.sample(t,keys:keys,mic:mic)}
         // Poll button state so releasing over another app cannot leave a paw latched.
         let held=(NSEvent.pressedMouseButtons & 1) != 0
-        let side=p.x>b.maxX-height*0.80 ? -1:1
-        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking,held:held,side:side,scroll:scroll,clearance:(b.maxY-p.y)/height) else {failed=true;stop();rebuild();return}
+        let margin=(b.maxX-p.x)/height
+        let side=margin<0.80 ? -1:margin<0.95 ? 0:1
+        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking,held:held,side:side,scroll:scroll,clearance:(b.maxY-p.y)/height,strike:activity.strike) else {failed=true;stop();rebuild();return}
         beat=r;action="";if testing {pace.append(dt)}
         if sound,let v=voices[r.sound] {v.stop();v.play()}
         let unit=height/2,s=Double(sin(Marmot.tilt)),c=Double(cos(Marmot.tilt))
@@ -124,7 +132,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         if abs(dot.alphaValue-marker)>0.001 {dot.alphaValue=marker}
         let ground=p.y+r.toe.y*s*unit
         let x=p.x-r.toe.x*unit,y=ground+Double(Marmot.center)*c*unit,f=panel.frame
-        panel.setFrameOrigin(CGPoint(x:((x-f.width/2)*px).rounded()/px,y:((y-f.height/2)*px).rounded()/px))
+        let origin=CGPoint(x:((x-f.width/2)*px).rounded()/px,y:((y-f.height/2)*px).rounded()/px)
+        if f.origin != origin {panel.setFrameOrigin(origin)}
         if !panel.isVisible {panel.orderFrontRegardless()}
         view.draw()
     }

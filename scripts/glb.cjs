@@ -1,7 +1,7 @@
 // node scripts/glb.cjs [out.glb] [coat]  -> rigged glTF 2.0 with every clip at 30 fps
 const fs=require('fs');require('../web/joints.js');require('../web/mesh.js');require('../web/rig.js')
 const coat=+process.argv[3]||0,pet=MarmoRig.pet[coat]
-if(pet)require('../web/'+MarmoRig.pets[pet].key+'.js')
+require('../web/'+MarmoRig.pets[pet].key+'.js')
 const {list,id}=Kit,{vertices:v,indices:every}=marmoArrived()[pet],N=19,n=v.length/N,worn=i=>{const o=i*19;return !v[o+14]||!v[o+15]||v[o+15]===coat+1},indices=every.filter((_,i)=>worn(every[i-i%3]))
 const lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,pal=MarmoRig.palettes[coat].map(c=>c.match(/../g).map(h=>lin(parseInt(h,16)/255)))
 const chunks=[],g={asset:{version:'2.0',generator:'Marmo'},scene:0,scenes:[{nodes:[0,list.length]}],nodes:[],meshes:[],skins:[],accessors:[],bufferViews:[],buffers:[],animations:[],materials:[{name:'Marmo '+MarmoRig.names[coat],doubleSided:true,pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:.95}}]}

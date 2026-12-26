@@ -5,9 +5,12 @@ struct Varying { float4 position [[position]]; float3 normal; float4 fields; flo
 // view: scale, sin tilt, centre height, cos tilt
 vertex Varying bodyVertex(uint i [[vertex_id]], const device Vertex *v [[buffer(0)]], const device float4x4 *joint [[buffer(1)]], constant float4 &view [[buffer(2)]], constant float &coat [[buffer(3)]]) {
     Vertex a=v[i]; float4 w=a.weights,b=a.bones;
-    float4x4 m=joint[int(b.x)]*w.x+joint[int(b.y)]*w.y+joint[int(b.z)]*w.z+joint[int(b.w)]*w.w;
-    float3 p=(m*float4(float3(a.position),1)).xyz;
+
     if(a.slot>.5f&&a.fields.x>.5f&&abs(a.fields.x-coat)>.5f)return {float4(2,2,2,1),float3(0,1,0),float4(0),0,0}; // another coat's accessory
+    float4x4 m=joint[int(b.x)];
+    if(w.x==1.f && dot(m[0].xyz,m[0].xyz)==0.f)return {float4(2,2,2,1),float3(0,1,0),float4(0),0,0};
+    if(w.x!=1.f)m=m*w.x+joint[int(b.y)]*w.y+joint[int(b.z)]*w.z+joint[int(b.w)]*w.w;
+    float3 p=(m*float4(float3(a.position),1)).xyz;
     return {float4(p.x*view.x,((p.y-view.z)*view.w-p.z*view.y)*view.x,.5-.08*(p.z*view.w+p.y*view.y),1),(m*float4(float3(a.normal),0)).xyz,a.fields,p.y,int(a.slot+.5)};
 }
 static float edge(float f){float w=max(fwidth(f)*.8f,.0015f);return smoothstep(-w,w,f);}

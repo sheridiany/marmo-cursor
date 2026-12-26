@@ -1,6 +1,6 @@
 // Model and motion invariants: node tests/motion.cjs
-const A=require('node:assert/strict');require('../web/joints.js');require('../web/mesh.js');require('../web/rig.js')
-const {list,id}=Kit,{vertices:v,indices}=MarmoMesh,ok=s=>console.log('PASS',s)
+const A=require('node:assert/strict');require('../web/joints.js');require('../web/mesh.js');require('../web/penguin.js');require('../web/rig.js')
+const {list,id}=Kit,{vertices:v,indices}=marmoArrived()[0],ok=s=>console.log('PASS',s)
 A.ok(list.length<=60);list.forEach((j,i)=>A.ok(j.parent<i))
 for(let i=0;i<v.length;i+=19){for(let k=0;k<19;k++)A.ok(Number.isFinite(v[i+k]));A.ok(Math.abs(v[i+10]+v[i+11]+v[i+12]+v[i+13]-1)<1e-4)}
 A.ok(indices.every(i=>i<v.length/19));ok('mesh finite, weights sum to 1')

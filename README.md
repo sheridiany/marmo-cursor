@@ -12,6 +12,14 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 - 你打字，它也敲键盘；你用麦克风，它也动嘴，不出声。只看按键次数和麦克风开没开，不读内容，不录音，菜单栏里可以关。
 - 网页版：任何支持 WebGL 2 的浏览器。
 
+
+### 1.3 的小变化
+
+- 光标挪一点，它会先朝那边看。按住拖动时，前爪按在落点，后脚交替跟上。靠近屏幕边缘时轻微晃动，身体会保持朝向。
+- 实际打字时，敲击节奏取决于输入间隔。麦克风开启后，它会在说话和歪头倾听之间切换。动作按时间编排，应用不读取语音或键入的内容。
+- 首页和试玩页按需加载当前伙伴。自托管的单文件嵌入包仍包含全部伙伴，使用时才解码选中的模型。
+- Mac 端只保留当前动物的模型缓冲区。打盹时减少绘制，移动或点击会立即恢复跟随。使用 `node tests/life.cjs` 检查这些行为。
+
 ## 小队成员
 
 官网首次访问默认选中柠檬土拨鼠，再次访问时记住上次选择。土拨鼠八种配色，企鹅和柯基各四种。点名字直接试玩，连点七下或按 `2` 看拿手好戏。
@@ -46,7 +54,7 @@ Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢�
 或者自己贴一行：
 
 ```html
-<script src="https://marmo.oofy.si/marmo.js?v=c808da5203c4" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
+<script src="https://marmo.oofy.si/marmo.js?v=c61071512b98" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
 ```
 
 玩法有三种：`follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面里。全部选项见 [`web/llms.txt`](web/llms.txt)。
