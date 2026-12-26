@@ -13,7 +13,7 @@ form{display:flex;gap:10px;flex-wrap:wrap}input,button{font:inherit;height:44px;
 <body>
 <h1>这里是你的网站</h1><p>按钮照样能点，输入框照样能打字。</p>
 <form><input aria-label="试着打字" placeholder="试着打字"><button class="ok">点我</button></form><div id="slot"></div>
-<script src="joints.js"></script><script src="mesh.js"></script><script src="penguin.js"></script><script src="corgi.js"></script><script src="redpanda.js"></script><script src="rig.js"></script><script src="view.js"></script><script src="embed.js"></script>
+<script src="joints.js"></script><script src="mesh.js"></script><script src="corgi.js"></script><script src="rig.js"></script><script src="view.js"></script><script src="embed.js"></script>
 <script>
 let pet,n=0
 document.querySelector('form').onsubmit=e=>{e.preventDefault();e.target.lastElementChild.textContent='点了 '+ ++n+' 下'}

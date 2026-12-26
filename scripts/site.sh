@@ -4,11 +4,10 @@ set -eu
 cd "$(dirname "$0")/.."
 rm -rf site; mkdir -p site/fonts
 node scripts/embed.cjs
-cp web/{joints,mesh,penguin,corgi,redpanda,rig,view,room,site,ui,embed,marmo}.js web/{site,play,ui}.css web/{index,play,try,404}.html web/hero.webp web/llms.txt web/i web/*.wav web/favicon.svg web/favicon-32.png web/touch-icon.png web/icon-256.png web/icon.png web/og.png site/
+cp web/{joints,mesh,corgi,rig,view,room,site,ui,embed,marmo}.js web/{site,play,ui}.css web/{index,play,try,404}.html web/hero.webp web/llms.txt web/i web/*.wav web/favicon.svg web/favicon-32.png web/touch-icon.png web/icon-256.png web/icon.png web/og.png site/
 cp web/fonts/{marmo.woff2,OFL.txt} site/fonts/; cp dist/Marmo-Mac.zip dist/Marmo.glb site/
-node scripts/glb.cjs site/penguin.glb 8
-node scripts/glb.cjs site/corgi.glb 9
-node scripts/glb.cjs site/redpanda.glb 10
+cp dist/Marmo.glb site/penguin.glb
+node -e 'require("./web/mesh.js");MarmoRig.keys.slice(1).forEach((key,i)=>require("child_process").execFileSync(process.execPath,["scripts/glb.cjs","site/"+key+".glb",String(i+1)]))'
 (cd site && shasum -a 256 Marmo-Mac.zip > Marmo-Mac.zip.sha256)
 # marmo.oofy.si/ai: the same guide as a page, because hosts serve files without an extension as downloads
 { echo '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Marmo 鼠标小队：写给 AI Agent 的说明</title><pre style="white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;max-width:80ch;margin:2em auto;padding:0 1em">'

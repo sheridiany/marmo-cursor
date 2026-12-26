@@ -6,9 +6,9 @@
 <title>在线玩 · Marmo 鼠标小队</title>
 <meta name="description" content="挑一位 3D 伙伴，带它跑、喂它吃，或连点七下看招牌动作。">
 <meta name="theme-color" content="#bfe9fb">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="touch-icon.png">
+<link rel="icon" href="favicon.svg?v=duo" type="image/svg+xml">
+<link rel="alternate icon" href="favicon-32.png?v=duo" sizes="32x32">
+<link rel="apple-touch-icon" href="touch-icon.png?v=duo">
 <link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="play.css">
@@ -35,8 +35,8 @@
   </svg>
   <div id="air" aria-hidden="true"></div>
   <canvas id="stage"></canvas>
-  <button id="cookie" aria-label="投喂零食"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="35" fill="#fffdf5"/><circle cx="40" cy="40" r="29" fill="#e2a55b"/><g fill="#7b4526"><circle cx="29" cy="31" r="5"/><circle cx="50" cy="27" r="4.4"/><circle cx="44" cy="45" r="5.4"/><circle cx="27" cy="50" r="4"/><circle cx="57" cy="49" r="4"/></g></svg></button>
-  <p id="tip"><span class="fine-only">移动鼠标带它跑，点零食喂它。连点七下看绝活。</span><span class="touch-only">拖着它跑，点零食喂它。连点七下看绝活。</span></p>
+  <button id="cookie" aria-label="投喂零食"></button>
+  <p id="tip"><span class="fine-only">移动鼠标带它跑，点零食喂它。连点七下看绝活。</span><span class="touch-only">拖动带它跑，点零食喂它。</span></p>
 </main>
 <header>
   <h1><a class="focus" href="./" aria-label="鼠标小队，回首页"><svg><use href="#i-back"/></svg>鼠标小队</a></h1>
@@ -63,6 +63,6 @@
     <div id="clips"></div>
   </section>
 </div></dialog>
-<script src="joints.js"></script><script src="mesh.js"></script><script src="penguin.js"></script><script src="corgi.js"></script><script src="redpanda.js"></script><script src="rig.js"></script><script src="view.js"></script><script src="room.js"></script>
+<script src="joints.js"></script><script src="mesh.js"></script><script src="corgi.js"></script><script src="rig.js"></script><script src="view.js"></script><script src="room.js"></script>
 </body>
 </html>

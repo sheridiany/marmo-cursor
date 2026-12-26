@@ -11,14 +11,14 @@ check(){ if eval "$2"; then echo "PASS $1"; else echo "FAIL $1 :: $code $out"; b
 A=$T/apps/Marmo.app
 run red;       check 'unknown colour is refused' '[ $code = 1 ] && [ ! -e $A ] && [ ! -s $T/log ]'
 run uninstall; check 'uninstall without an app says so' '[ $code = 1 ] && [ ! -s $T/log ]'
-run sky;       check 'installs, sets the colour, opens' '[ $code = 0 ] && codesign --verify --deep $A && grep -q "coat -int 3" $T/log && grep -q "^open $A" $T/log'
+run penguin-night;       check 'installs, sets the colour, opens' '[ $code = 0 ] && codesign --verify --deep $A && grep -q "companion -int 3" $T/log && grep -q "^open $A" $T/log'
 check 'installed app draws' '"$A/Contents/MacOS/Marmo" --render >$T/r 2>&1 && ! grep -q FAIL $T/r'
-for pair in penguin:8 corgi:9 redpanda:10; do
-  run "${pair%:*}"; check "select ${pair%:*}" "[ \$code = 0 ] && grep -q 'coat -int ${pair#*:}' \$T/log"
+for pair in penguin:0 penguin-mint:1 penguin-berry:2 penguin-night:3 corgi:4 corgi-cocoa:5 corgi-cream:6 corgi-slate:7; do
+  run "${pair%:*}"; check "select ${pair%:*}" "[ \$code = 0 ] && grep -q 'companion -int ${pair#*:}' \$T/log"
 done
 touch "$A/old"; run; check 'update replaces it and keeps the colour' '[ $code = 0 ] && [ ! -e $A/old ] && ! grep -q "defaults write" $T/log'
 run uninstall; check 'uninstall removes it' '[ $code = 0 ] && [ ! -e $A ]'
-mkdir -p "$A/Contents"; echo mine > "$A/Contents/keep"; run sky; check 'another app with that name is left alone' '[ $code = 1 ] && [ -e $A/Contents/keep ] && [ ! -s $T/log ]'
+mkdir -p "$A/Contents"; echo mine > "$A/Contents/keep"; run penguin-night; check 'another app with that name is left alone' '[ $code = 1 ] && [ -e $A/Contents/keep ] && [ ! -s $T/log ]'
 rm -rf "$A"; head -c $(($(wc -c < "$T/i")*3/4)) "$T/i" > "$T/half"; : > "$T/log"; out=$(PATH="$T/bin:$PATH" sh < "$T/half" 2>&1); code=$?; check 'a cut-off script does nothing' '[ ! -e $A ] && [ ! -s $T/log ]'
-if [ -z "${1:-}" ]; then mkdir "$T/bad"; head -c 5000 site/Marmo-Mac.zip > "$T/bad/Marmo-Mac.zip"; cp site/Marmo-Mac.zip.sha256 "$T/bad/"; sed -i '' "s#^site=.*#site=file://$T/bad#" "$T/i"; run sky; check 'a damaged download is refused' '[ $code = 1 ] && [ ! -e $A ] && [ ! -s $T/log ]'; fi
+if [ -z "${1:-}" ]; then mkdir "$T/bad"; head -c 5000 site/Marmo-Mac.zip > "$T/bad/Marmo-Mac.zip"; cp site/Marmo-Mac.zip.sha256 "$T/bad/"; sed -i '' "s#^site=.*#site=file://$T/bad#" "$T/i"; run penguin-night; check 'a damaged download is refused' '[ $code = 1 ] && [ ! -e $A ] && [ ! -s $T/log ]'; fi
 exit $bad

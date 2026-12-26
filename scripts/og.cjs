@@ -1,4 +1,4 @@
-// Render the four live models together for social previews.
+// Render the two live models together for social previews.
 const path=require('path'),fs=require('fs'),{chromium}=require('playwright-core'),web=path.join(__dirname,'../web')
 ;(async()=>{
   const b=await chromium.launch({channel:'chrome',args:['--allow-file-access-from-files']})
@@ -20,10 +20,10 @@ const path=require('path'),fs=require('fs'),{chromium}=require('playwright-core'
       }
       await line('Marmo 鼠标小队',86,46)
       await line('给你的鼠标挑个小伙伴',198,87)
-      for(const [coat,action,t,yaw,x,y] of [[8,'wave',.32,.34,197,406],[10,'trick',.37,-.21,993,395],[0,'wave',.38,.16,452,422],[9,'follow',.41,-.54,731,429]]){
+      for(const [coat,action,t,yaw,x,y] of [[0,'wave',.34,.29,417,397],[4,'follow',.35,-.52,775,397]]){
         Kit.sample(action,t,yaw,coat)
-        const s=494
-        g.save();g.translate(x,y+148);g.scale(1,.14);g.fillStyle='#38582330';g.beginPath();g.arc(0,0,99,0,7);g.fill();g.restore()
+        const s=590
+        g.save();g.translate(x,y+178);g.scale(1,.14);g.fillStyle='#38582330';g.beginPath();g.arc(0,0,99,0,7);g.fill();g.restore()
         g.drawImage(draw(Kit.matrices,{size:988,span:3.32,center:1,tilt:.18,coat}),x-s/2,y-s/2,s,s)
       }
       return card.toDataURL()

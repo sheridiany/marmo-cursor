@@ -1,4 +1,4 @@
-// node scripts/bake.cjs -> web/mesh.js (what the rig knows about every animal, and the marmot itself) and one file per other animal
+// node scripts/bake.cjs -> web/mesh.js (what the rig knows about every animal, and the penguin) and one file per other animal
 const fs=require('fs'),path=require('path'),web=path.join(__dirname,'../web/')
 require('../web/joints.js')
 const {sculptor}=require('./sculpt.js'),props=require('./props.js'),pets=require('../design/pets.js'),rest=Joints.list.map(j=>j.bind)
@@ -19,11 +19,11 @@ function squeeze(m){
   const back=[];for(const i of m.indices){back.push(top-at[i]);if(at[i]===top)top++}text+=pack(back.map(x=>x&255))+pack(back.map(x=>x>>8))
   return [text,order.length,m.indices.length,scale]
 }
-const rig={names:[],palettes:[],bg:[],pet:[],pets:[]},packed=pets.map((c,k)=>{
+const rig={keys:[],names:[],palettes:[],bg:[],pet:[],pets:[]},packed=pets.map((c,k)=>{
   Joints.list.forEach((j,i)=>j.bind=rest[i].slice())
   const S=sculptor(Joints);c.build(S);S.mark(0);props(S,c.snack)
   c.names.forEach((name,i)=>{const p=c.palettes[i];if(p.length!==20||!p.every(x=>/^[0-9a-f]{6}$/i.test(x)))throw Error(name+' needs 20 hex colours')
-    rig.names.push(name);rig.palettes.push(p);rig.bg.push(c.bg[i]);rig.pet.push(k)})
+    rig.keys.push(c.keys[i]);rig.names.push(name);rig.palettes.push(p);rig.bg.push(c.bg[i]);rig.pet.push(k)})
   rig.pets.push({key:c.key,label:c.label,body:c.body,words:c.words,binds:Joints.list.map(j=>j.bind)})
   const s=squeeze(S.done());console.log('baked',c.key,s[1],'vertices',s[2]/3,'triangles',(s[0].length/1e6).toFixed(1)+'MB');return s
 })

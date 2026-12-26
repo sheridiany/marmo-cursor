@@ -1,11 +1,11 @@
 // Public API of marmo.js. scripts/embed.cjs wraps this file together with the rig, the mesh and the renderer.
-const KEYS=['lemon','peach','mint','sky','grape','berry','orange','milk','penguin','corgi','redpanda'],MODES=['follow','corner','inline'],TILT=.29,SPAN=4,CENTER=1.33
+const KEYS=MarmoRig.keys,MODES=['follow','corner','inline'],TILT=.29,SPAN=4,CENTER=1.33
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
-const coatOf=v=>{const i=KEYS.indexOf(v);if(i<0)throw Error(`unknown coat "${v}", use one of: ${KEYS.join(', ')}`);return i}
+const coatOf=v=>{const i=KEYS.indexOf(['lemon','sky','milk','grape','mint','peach','orange','berry'].includes(v)?'penguin':v);if(i<0)throw Error(`unknown coat "${v}", use one of: ${KEYS.join(', ')}`);return i}
 const sizeOf=v=>{const n=Number(v);if(!(n>=40&&n<=400))throw Error(`size must be 40 to 400, got "${v}"`);return n}
 const css=(e,s)=>{e.style.cssText=s;return e}
 
-function create({coat='lemon',size=92,mode='follow',target,cursor='hide'}={}){
+function create({coat='penguin',size=92,mode='follow',target,cursor='hide'}={}){
   if(!MODES.includes(mode))throw Error(`unknown mode "${mode}", use one of: ${MODES.join(', ')}`)
   const host=mode==='inline'?(typeof target==='string'?document.querySelector(target):target):document.body
   if(!host)throw Error(`target "${target}" not found`)
@@ -57,7 +57,7 @@ function create({coat='lemon',size=92,mode='follow',target,cursor='hide'}={}){
   if(!still){if(!follow)play('dig');raf=requestAnimationFrame(frame)}
   return {
     play,
-    set(o){if(o.coat!==undefined){skin=coatOf(o.coat);pet.pet=MarmoRig.pet[skin]}if(o.size!==undefined)tall=sizeOf(o.size);const move=cv.style.transform;[cv,side]=place();cv.style.transform=move;layout()},
+    set(o){if(o.coat!==undefined){skin=coatOf(o.coat);Kit.dress(pet,skin)}if(o.size!==undefined)tall=sizeOf(o.size);const move=cv.style.transform;[cv,side]=place();cv.style.transform=move;layout()},
     destroy(){off.abort();cancelAnimationFrame(raf);nodes.forEach(n=>n.remove());document.documentElement.classList.remove('marmo-on');cv.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext()},
   }
 }

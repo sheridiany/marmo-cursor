@@ -2,9 +2,11 @@
 
 **给你的鼠标挑个小伙伴。**
 
-Marmo（中文名「鼠标小队」）是一款免费开源的 3D 交互式鼠标伙伴应用。你移动鼠标，它跟着跑。你敲键盘，它也跟着敲。可以在浏览器里试玩、装到 Mac，或嵌入自己的网站。
+Marmo（中文名「鼠标小队」）是一款 3D 交互式鼠标伙伴应用。你移动鼠标，它跟着跑。你敲键盘，它也跟着敲。可以在浏览器里试玩、装到 Mac，或嵌入自己的网站。
 
-[官网](https://marmo.oofy.si/) · [在线试玩](https://marmo.oofy.si/play.html) · [Agent 接入指南](https://marmo.oofy.si/ai) · [MIT 许可](LICENSE)
+[官网](https://marmo.oofy.si/) · [在线试玩](https://marmo.oofy.si/play.html) · [Agent 接入指南](https://marmo.oofy.si/ai)
+
+Marmo 的灵感来自 [Cat cursor](https://cat-cursor-xi.vercel.app/)。喜欢那只追着鼠标跑的小猫，欢迎前往原作官网购买，支持原作者继续创作。
 
 - 桌面版：macOS 14 以上，Apple 芯片。`⌃⌥⌘M` 随时暂停并恢复箭头。
 - 你打字，它也敲键盘；你用麦克风，它也动嘴，不出声。只看按键次数和麦克风开没开，不读内容，不录音，菜单栏里可以关。
@@ -12,14 +14,18 @@ Marmo（中文名「鼠标小队」）是一款免费开源的 3D 交互式鼠�
 
 ## 小队成员
 
-默认伙伴是戴圆眼镜的柠檬土拨鼠，可选 8 种毛色。冰蓝企鹅戴着黄色贝雷帽，柯基系着绿领巾，小熊猫挂着金铃铛。点击下表中的名字直接试玩，连点七下或按 `2` 看它的招牌动作。
+默认是戴黄贝雷帽的冰蓝企鹅。点名字直接试玩，连点七下或按 `2` 看拿手好戏。
 
-| 伙伴 | 招牌动作 | 投喂 | 安装参数 / data-coat |
-| --- | --- | --- | --- |
-| [柠檬土拨鼠](https://marmo.oofy.si/play.html?pet=marmot) | 尖叫 | 饼干 | `lemon` |
+| 伙伴 | 招牌动作 | 零食 | 配色参数 |
+|---|---|---|---|
 | [冰蓝企鹅](https://marmo.oofy.si/play.html?pet=penguin) | 转圈滑 | 小鱼 | `penguin` |
-| [绿领巾柯基](https://marmo.oofy.si/play.html?pet=corgi) | 扭屁股 | 骨头 | `corgi` |
-| [金铃铛小熊猫](https://marmo.oofy.si/play.html?pet=redpanda) | 举手吓人 | 竹子 | `redpanda` |
+| [薄荷企鹅](https://marmo.oofy.si/play.html?pet=penguin-mint) | 转圈滑 | 小鱼 | `penguin-mint` |
+| [莓果企鹅](https://marmo.oofy.si/play.html?pet=penguin-berry) | 转圈滑 | 小鱼 | `penguin-berry` |
+| [极夜企鹅](https://marmo.oofy.si/play.html?pet=penguin-night) | 转圈滑 | 小鱼 | `penguin-night` |
+| [黄油柯基](https://marmo.oofy.si/play.html?pet=corgi) | 扭屁股 | 骨头 | `corgi` |
+| [可可柯基](https://marmo.oofy.si/play.html?pet=corgi-cocoa) | 扭屁股 | 骨头 | `corgi-cocoa` |
+| [奶油柯基](https://marmo.oofy.si/play.html?pet=corgi-cream) | 扭屁股 | 骨头 | `corgi-cream` |
+| [烟灰柯基](https://marmo.oofy.si/play.html?pet=corgi-slate) | 扭屁股 | 骨头 | `corgi-slate` |
 
 ![鼠标小队](web/og.png)
 
@@ -27,12 +33,12 @@ Marmo（中文名「鼠标小队」）是一款免费开源的 3D 交互式鼠�
 
 把这句话发给你的 Agent：
 
-> 请阅读 https://marmo.oofy.si/ai ，把 Marmo 鼠标小队加到我的网站：选择柠檬土拨鼠（lemon），大小 92，跟着鼠标走。
+> 请阅读 https://marmo.oofy.si/ai ，把 Marmo 鼠标小队加到我的网站：选择冰蓝企鹅（penguin），大小 92，跟着鼠标走。
 
 或者自己贴一行：
 
 ```html
-<script src="https://marmo.oofy.si/marmo.js" data-coat="lemon" data-size="92" data-mode="follow" defer></script>
+<script src="https://marmo.oofy.si/marmo.js" data-coat="penguin" data-size="92" data-mode="follow" defer></script>
 ```
 
 玩法有三种：`follow` 跟着鼠标，`corner` 站在右下角，`inline` 站在页面里。全部选项见 [`web/llms.txt`](web/llms.txt)。
@@ -41,15 +47,15 @@ Marmo（中文名「鼠标小队」）是一款免费开源的 3D 交互式鼠�
 
 ```sh
 curl -fsSL https://marmo.oofy.si/i | sh            # 安装或更新
-curl -fsSL https://marmo.oofy.si/i | sh -s sky     # 选择伙伴或毛色
+curl -fsSL https://marmo.oofy.si/i | sh -s corgi-cream     # 选择伙伴或毛色
 curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 ```
 
-伙伴和毛色：`penguin` `corgi` `redpanda` `lemon` `peach` `mint` `sky` `grape` `berry` `orange` `milk`。脚本是 [`web/i`](web/i)，会核对 SHA-256，不需要管理员密码。
+参数见上表。脚本是 [`web/i`](web/i)，会核对 SHA-256，不需要管理员密码。
 
 或者发给你的 Agent：
 
-> 请阅读 https://marmo.oofy.si/ai ，帮我把 Marmo 鼠标小队装到这台 Mac，选择柠檬土拨鼠（lemon）。
+> 请阅读 https://marmo.oofy.si/ai ，帮我把 Marmo 鼠标小队装到这台 Mac，选择冰蓝企鹅（penguin）。
 
 也可以从 [官网](https://marmo.oofy.si/#get) 下载，解压后拖进“应用程序”。应用没有付费的苹果签名，这样装的第一次打开要到“系统设置 → 隐私与安全性”点“仍要打开”。
 
@@ -57,9 +63,8 @@ curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 
 | 位置 | 内容 |
 |---|---|
-| `design/looks/cub.js` | 身体、脸和比例 |
-| `design/pets/` | 企鹅、柯基和小熊猫的模型与骨骼参数 |
-| `design/looks/bright.js` | 8 种颜色和配饰，想改样子从这里开始 |
+| `design/pets/` | 企鹅和柯基的模型与骨骼参数 |
+| `design/pets.js` | 8 种颜色和配饰，想改样子从这里开始 |
 | `web/rig.js` | 全部动作：通道、弹簧、骨骼解算。网页和桌面用同一份 |
 | `web/view.js`、`mac/Marmo.metal` | 渲染：贴纸描边、地面阴影 |
 | `web/index.html`、`web/play.html` | 官网、模拟页 |
@@ -80,7 +85,7 @@ npm run site   # 生成 site/，放到任意静态服务器即可
 npm test
 ```
 
-加一种颜色：在 `design/looks/bright.js` 的 `C` 里加一行，再运行 `npm run bake`。
+调整配色时，修改 `design/pets.js` 中对应的颜色值，再运行 `npm run bake`。
 
 桌面版用了一个系统未公开的接口在后台隐藏箭头（见 `mac/Cursor.swift`）。接口不可用时会自动保留系统箭头。
 

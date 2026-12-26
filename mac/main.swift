@@ -7,7 +7,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let coat=marmot.coat
         let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹")]
         return actions.map { item in
-            let key=coat>=8 && item.0=="scream" ? "trick":item.0
+            let key=item.0=="scream" ? "trick":item.0
             return (key,marmot.script.evaluateScript("Kit.label('\(key)',\(coat))")?.toString() ?? item.1)
         }
     }
@@ -29,7 +29,8 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     func applicationDidFinishLaunching(_ n:Notification) {
         prefs.register(defaults:["coat":0,"size":1,"replace":true,"sound":false,"naps":true,"keys":true,"mic":true])
         if !testing {
-            marmot.coat=min(marmot.names.count-1,max(0,prefs.integer(forKey:"coat")));size=min(3,max(0,prefs.integer(forKey:"size")))
+            let saved=prefs.object(forKey:"companion") as? Int ?? (prefs.integer(forKey:"coat")==9 ? 4:0)
+            marmot.coat=marmot.names.indices.contains(saved) ? saved:0;size=min(3,max(0,prefs.integer(forKey:"size")))
             keys=prefs.bool(forKey:"keys");mic=prefs.bool(forKey:"mic")
             sound=prefs.bool(forKey:"sound");replace=prefs.bool(forKey:"replace");naps=prefs.bool(forKey:"naps")
         }
@@ -131,7 +132,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         add((paused ? "继续陪伴":"暂停并恢复系统指针")+(shortcut?.ref != nil ? "    ⌃⌥⌘M":""),#selector(togglePause))
         add("替换系统指针",#selector(toggleReplace),nil,replace);menu.addItem(.separator())
         let c=NSMenu(),s=NSMenu(),m=NSMenu()
-        add("换伙伴和毛色").submenu=c;for (i,n) in marmot.names.enumerated() {add(n,#selector(pickCoat(_:)),c,marmot.coat==i,i)}
+        add("换伙伴和配色").submenu=c;for (i,n) in marmot.names.enumerated() {add(n,#selector(pickCoat(_:)),c,marmot.coat==i,i)}
         add("大小").submenu=s;for (i,n) in sizes.enumerated() {add(n.0,#selector(pickSize(_:)),s,size==i,i)}
         add("做个动作").submenu=m;for (i,n) in moves.enumerated() {add(n.1,#selector(demo(_:)),m,false,i)}
         add("打字时，它也敲键盘",#selector(toggleKeys),nil,keys)
@@ -141,7 +142,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     }
     @objc func togglePause() {paused.toggle();stop();start();rebuild()}
     @objc func toggleReplace() {replace.toggle();if !testing {prefs.set(replace,forKey:"replace")};stop();start()}
-    @objc func pickCoat(_ i:NSMenuItem) {marmot.coat=i.tag;prefs.set(i.tag,forKey:"coat");action="wave"}
+    @objc func pickCoat(_ i:NSMenuItem) {marmot.coat=i.tag;prefs.set(i.tag,forKey:"companion");action="wave"}
     @objc func pickSize(_ i:NSMenuItem) {size=i.tag;prefs.set(size,forKey:"size");action="hop"}
     @objc func demo(_ i:NSMenuItem) {paused=false;action=moves[i.tag].0}
     @objc func toggleSound() {sound.toggle();prefs.set(sound,forKey:"sound");if sound {action="scream"}}
@@ -156,7 +157,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         let dir=ProcessInfo.processInfo.environment["MARMO_RENDER"]
         let saved=marmot.coat
         defer {marmot.coat=saved}
-        for coat in [0,8,9,10] {
+        for coat in marmot.names.indices {
         marmot.coat=coat
         for (k,_) in moves + [("typing",""),("talking",""),("both","")] {
             let typing=k=="typing" || k=="both", talking=k=="talking" || k=="both"

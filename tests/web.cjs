@@ -11,12 +11,12 @@ try{
  await p.mouse.click(980,600,{button:'right'});check('right click digs',await kind()==='dig');await settle()
  await p.mouse.wheel(0,120);await wait(60);check('wheel hops',await kind()==='hop');await settle();await wait(1800)
  for(let i=0;i<7;i++){await p.mouse.click(980+i%2,600);await wait(70)}
- check('seven clicks scream',await kind()==='scream');await wait(500);await shot('scream');await settle()
+ check('seven clicks trick',await kind()==='trick');await wait(500);await shot('trick');await settle()
  for(const k of await p.evaluate(()=>dock)){await p.click(`#dock [data-k=${k}]`);const got=await kind();if(got!==k)check('dock '+k,false,got)}
  check('all dock buttons',true);await p.evaluate(()=>Kit.play(pet,'startle'));await settle()
  await p.click('#cookie');await p.waitForFunction(()=>pet.kind==='munch',null,{timeout:3000});check('cookie is caught and eaten',true);await wait(700);await shot('cookie');await settle()
- for(let i=0;i<4;i++){await p.locator('#coats button').nth(i).click();if(!await p.waitForFunction(i=>conf.coat===i&&document.documentElement.dataset.world===String(i),i,{timeout:1500}).then(()=>1,()=>0))check('coat '+i,false)}
- check('four coats, four worlds',await p.evaluate(()=>document.documentElement.dataset.world)==='3');await p.keyboard.press('2');check('number keys play moves',await kind()==='scream');await settle();await shot('coat');await p.locator('#coats button').first().click()
+ for(let i=0;i<8;i++){await p.locator('#coats button').nth(i).click();if(!await p.waitForFunction(i=>conf.coat===i&&document.documentElement.dataset.world===String(i),i,{timeout:1500}).then(()=>1,()=>0))check('coat '+i,false)}
+ check('eight coats, eight worlds',await p.evaluate(()=>document.documentElement.dataset.world)==='7');await p.keyboard.press('2');check('number keys play moves',await kind()==='trick');await settle();await shot('coat');await p.locator('#coats button').first().click()
  await p.click('#pause');const t=await p.evaluate(()=>pet.T);await wait(200);check('pause freezes',await p.evaluate(()=>pet.T)===t);await p.click('#pause')
  await p.click('#open');await p.click('#clips [data-k=dash]');await wait(300);check('3D view opens',await p.evaluate(()=>$('sheet').open&&view.kind==='dash'&&getComputedStyle($('title')).color!=='rgb(255, 255, 255)'&&$('sheet').firstElementChild.clientWidth>800));await p.click('#close')
  const fps=await p.evaluate(()=>new Promise(r=>{const d=[];let l=performance.now(),e=l+3000,i=0;const f=t=>{d.push(t-l);l=t;Kit.aim(pet,640+400*Math.sin(t/400),600);t<e?requestAnimationFrame(f):r(d.slice(2).sort((a,b)=>a-b))};requestAnimationFrame(f)}))

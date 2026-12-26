@@ -6,7 +6,7 @@ app="dist/Marmo.app"; res="$app/Contents/Resources"
 rm -rf "$app"; mkdir -p "$app/Contents/MacOS" "$res"
 xcrun swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 mac/*.swift -o "$app/Contents/MacOS/Marmo"
 cp mac/Info.plist "$app/Contents/"; cp mac/Marmo.metal mac/Marmo.icns mac/menubar.png "$res/"
-cp web/{joints,mesh,penguin,corgi,redpanda,rig,view,room}.js web/{play,ui}.css web/play.html web/*.wav web/icon.png web/favicon.svg web/favicon-32.png web/touch-icon.png "$res/"
+cp web/{joints,mesh,corgi,rig,view,room}.js web/{play,ui}.css web/play.html web/*.wav web/icon.png web/favicon.svg web/favicon-32.png web/touch-icon.png "$res/"
 mkdir -p "$res/fonts"; cp web/fonts/marmo.woff2 "$res/fonts/"
 node -e '
 require("./web/mesh.js");const fs=require("fs"),d=process.argv[1]

@@ -16,7 +16,7 @@
 @import "../node_modules/basecoat-css/dist/styles/maia.css";
 @font-face{font-family:Marmo;src:url(fonts/marmo.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
-  --fur:#ffd23c;--stage:#38a83b;
+  --fur:#8db7ea;--stage:#89c9ff;
   --background:#f5f6f5;--foreground:#1c1b1a;--card:#fff;--card-foreground:#1c1b1a;--popover:#1c1b1a;--popover-foreground:#fff;
   --primary:#1c1b1a;--primary-foreground:#fff;--secondary:#e9ebe9;--secondary-foreground:#1c1b1a;--muted:#eceeec;--muted-foreground:#61645f;--accent:#eceeec;--accent-foreground:#1c1b1a;
   --border:#dfe2de;--input:#cfd3ce;--ring:#1c1b1a;--radius:1rem;color-scheme:light;
