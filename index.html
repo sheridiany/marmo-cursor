@@ -17,8 +17,8 @@
 <link rel="alternate icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="preload" href="fonts/marmo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ui.css?v=6f3d1520">
-<link rel="stylesheet" href="site.css?v=6f3d1520">
+<link rel="stylesheet" href="ui.css?v=daec8f6d">
+<link rel="stylesheet" href="site.css?v=daec8f6d">
 <script>try{const c=JSON.parse(localStorage.marmo),s=document.documentElement.style;if(c.stage){s.setProperty('--stage',c.stage);s.setProperty('--fur',c.fur)}if(c.coat)document.documentElement.classList.add('other')}catch{}</script>
 </head>
 <body>
@@ -39,12 +39,12 @@
 <main>
 <section class="hero" aria-label="介绍">
   <div class="say">
-    <h1>给你的鼠标<br>养一只土拨鼠</h1>
+    <h1>给你的鼠标<br>养一只<span id="animal">土拨鼠</span></h1>
     <p>它代替箭头，住在你的 Mac 桌面上。<br>你走它跟，你点它拍，你歇着它就睡。</p>
     <div class="cta"><a class="btn go" data-size="xl" href="#get">安装到 Mac</a><a class="btn try" data-size="xl" data-variant="secondary" href="play.html">在网页上试玩</a></div>
   </div>
-  <div class="show"><img id="poster" src="hero.webp" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 土拨鼠，点它会拍爪"></canvas></div>
-  <div class="tray"><span id="coatName" aria-live="polite">柠檬</span><div class="coats" id="coats" role="group" aria-label="选择颜色"></div></div>
+  <div class="show"><img id="poster" src="hero.webp" alt="" width="900" height="900" fetchpriority="high"><canvas id="hero" role="img" aria-label="会动的 3D 伙伴，点它会拍爪"></canvas></div>
+  <div class="tray"><span id="coatName" aria-live="polite">柠檬</span><div class="coats" id="coats" role="group" aria-label="选择伙伴和毛色"></div></div>
 </section>
 
 <section id="moves">
@@ -69,7 +69,7 @@
       <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">自己下载</button></div>
       <div role="tabpanel" id="p1" aria-labelledby="t1"><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
       <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="line"><pre id="ask" tabindex="0"></pre><button type="button" class="btn copy" data-copy="ask"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>发给 Claude Code、Codex 这类能操作电脑的 Agent，它会照着说明装好，装之前先问你。</p></div>
-      <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol><li>解压，把 Marmo 拖进“应用程序”。</li><li>打开它。第一次会被系统拦下，因为没有付费的苹果签名。</li><li>到“系统设置 → 隐私与安全性”，点“仍要打开”。</li></ol><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=d70d6aad93a0" download><svg><use href="#i-down"/></svg>下载 Mac 版</a></div>
+      <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><ol><li>解压，把 Marmo 拖进“应用程序”。</li><li>打开它。第一次会被系统拦下，因为没有付费的苹果签名。</li><li>到“系统设置 → 隐私与安全性”，点“仍要打开”。</li></ol><a class="btn" data-size="xl" href="Marmo-Mac.zip?v=b59d757c6c17" download><svg><use href="#i-down"/></svg>下载 Mac 版</a></div>
     </div>
   </div>
 </section>
@@ -79,7 +79,7 @@
   <div class="studio">
     <div class="browser"><div class="chrome" aria-hidden="true"><i></i><span>your-site.com</span></div><iframe id="try" title="接入效果预览" loading="lazy" src="try.html"></iframe></div>
     <div class="pick">
-      <div class="opt" role="group" aria-label="颜色"><b>颜色</b><div class="dots" id="pickCoat"></div></div>
+      <div class="opt" role="group" aria-label="伙伴"><b>伙伴</b><div class="dots" id="pickCoat"></div></div>
       <div class="opt" role="group" aria-label="大小"><b>大小</b><div class="seg" id="pickSize"></div></div>
       <div class="opt" role="group" aria-label="玩法"><b>玩法</b><div class="seg" id="pickMode"></div></div>
       <div class="tabs out" id="out">
@@ -105,9 +105,9 @@
 <footer>
   <canvas id="nap" aria-hidden="true"></canvas>
   <p class="bye">它睡着了。</p>
-  <nav aria-label="页脚"><a href="play.html">试玩</a><a href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a><span>MIT 许可</span></nav>
+  <nav aria-label="页脚"><a href="play.html">试玩</a><a id="model" href="Marmo.glb" download>3D 模型</a><a href="llms.txt">Agent 说明</a><a href="https://github.com/sheridiany/marmo-cursor" target="_blank" rel="noopener">GitHub</a><span>MIT 许可</span></nav>
 </footer>
 <canvas id="pet" aria-hidden="true"></canvas><i id="dot" aria-hidden="true"></i>
-<script src="ui.js?v=6f3d1520" defer></script><script src="joints.js?v=6f3d1520" defer></script><script src="mesh.js?v=6f3d1520" defer></script><script src="rig.js?v=6f3d1520" defer></script><script src="view.js?v=6f3d1520" defer></script><script src="site.js?v=6f3d1520" defer></script>
+<script src="ui.js?v=daec8f6d" defer></script><script src="joints.js?v=daec8f6d" defer></script><script src="mesh.js?v=daec8f6d" defer></script><script src="penguin.js?v=daec8f6d" defer></script><script src="corgi.js?v=daec8f6d" defer></script><script src="redpanda.js?v=daec8f6d" defer></script><script src="rig.js?v=daec8f6d" defer></script><script src="view.js?v=daec8f6d" defer></script><script src="site.js?v=daec8f6d" defer></script>
 </body>
 </html>

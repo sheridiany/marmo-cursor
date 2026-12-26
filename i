@@ -16,8 +16,9 @@ main(){
   case "${1:-}" in
     '') ;;
     lemon) coat=0;; peach) coat=1;; mint) coat=2;; sky) coat=3;; grape) coat=4;; berry) coat=5;; orange) coat=6;; milk) coat=7;;
+    penguin) coat=8;; corgi) coat=9;; redpanda) coat=10;;
     uninstall) ;;
-    *) stop "不认识“$1”。颜色可选 lemon peach mint sky grape berry orange milk，卸载用 uninstall。";;
+    *) stop "不认识“$1”。颜色可选 lemon peach mint sky grape berry orange milk penguin corgi redpanda，卸载用 uninstall。";;
   esac
   [ "$(uname -s)" = Darwin ] || stop "桌面版只支持 Mac。网页版：$site/play"
   [ -w "$apps" ] || apps="$HOME/Applications"

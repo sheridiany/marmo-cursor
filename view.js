@@ -44,7 +44,7 @@ void main(){
   result=f+vec4(1.,.992,.965,1.)*rim*(1.-f.a);
   vec2 q=(uv-g.xy)/g.zw;result+=vec4(.10,.09,.08,1.)*a*exp(-1.9*dot(q,q))*(1.-result.a);
 }`
-g.marmotRenderer=function(mesh){
+g.marmotRenderer=function(){
   const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:true})
   if(!gl)throw Error('WebGL 2 unavailable')
   function program(a,b){
@@ -53,12 +53,16 @@ g.marmotRenderer=function(mesh){
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
   }
   const main=program(vs,fs),post=program(quad,cut),u=(p,n)=>gl.getUniformLocation(p,n)
-  const vao=gl.createVertexArray(),none=gl.createVertexArray();gl.bindVertexArray(vao)
+  const none=gl.createVertexArray(),ready=[]
+  function load(k){ // an animal goes to the GPU the first time it is drawn
+  const mesh=(g.MarmoMeshes[k]||g.marmoArrived()[k]);if(!mesh)return null
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao)
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW)
   let off=0;[3,3,4,4,1,4].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,76,off);off+=n*4})
+  return ready[k]={vao,count:mesh.indices.length}}
   const J=u(main,'J[0]'),P=u(main,'palette[0]'),V=u(main,'view'),K=u(main,'coat'),R=u(post,'r'),G=u(post,'g'),A=u(post,'a')
-  const colors=mesh.palettes.map(p=>new Float32Array(p.flatMap(s=>[...s.match(/../g).map(c=>parseInt(c,16)/255),1])))
+  const colors=g.MarmoRig.palettes.map(p=>new Float32Array(p.flatMap(s=>[...s.match(/../g).map(c=>parseInt(c,16)/255),1])))
   let size=0,ms,out,tex
   function resize(n){
     size=cv.width=cv.height=n
@@ -77,11 +81,12 @@ g.marmotRenderer=function(mesh){
   return function(matrices,{size:n=512,span=4,center=1.25,tilt=.29,coat=0,outline=.062,shadow}={}){
     if(n!==size)resize(n)
     gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,n,n);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    gl.useProgram(main);gl.bindVertexArray(vao);gl.uniform4f(V,2/span,Math.sin(tilt),center,Math.cos(tilt))
-    gl.uniformMatrix4fv(J,false,matrices);gl.uniform4fv(P,colors[coat]);gl.uniform1f(K,coat+1);gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_INT,0)
+    const k=g.MarmoRig.pet[coat],pet=ready[k]||load(k);if(pet){
+    gl.useProgram(main);gl.bindVertexArray(pet.vao);gl.uniform4f(V,2/span,Math.sin(tilt),center,Math.cos(tilt))
+    gl.uniformMatrix4fv(J,false,matrices);gl.uniform4fv(P,colors[coat]);gl.uniform1f(K,coat+1);gl.drawElements(gl.TRIANGLES,pet.count,gl.UNSIGNED_INT,0)}
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,out);gl.blitFramebuffer(0,0,n,n,0,0,n,n,gl.COLOR_BUFFER_BIT,gl.NEAREST)
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.useProgram(post);gl.bindVertexArray(none);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1f(R,outline/span);
-    if(shadow){const [x,z,rx,rz,a]=shadow;gl.uniform4f(G,.5+x/span,.5-(center*Math.cos(tilt)+z*Math.sin(tilt))/span,rx/span,rz/span*Math.max(.3,Math.sin(tilt)/.286));gl.uniform1f(A,a)}else{gl.uniform4f(G,0,0,1,1);gl.uniform1f(A,0)}gl.drawArrays(gl.TRIANGLES,0,3)
+    if(shadow&&pet){const [x,z,rx,rz,a]=shadow;gl.uniform4f(G,.5+x/span,.5-(center*Math.cos(tilt)+z*Math.sin(tilt))/span,rx/span,rz/span*Math.max(.3,Math.sin(tilt)/.286));gl.uniform1f(A,a)}else{gl.uniform4f(G,0,0,1,1);gl.uniform1f(A,0)}gl.drawArrays(gl.TRIANGLES,0,3)
     return cv
   }
 }

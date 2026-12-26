@@ -105,3 +105,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 30px;font
   .browser{min-height:440px}.dots{gap:9px}.dots button{width:32px;height:32px}.opt .seg>button{padding:0 13px}
   .accordion>details>p{padding-right:4px}
 }
+.dots{flex-wrap:wrap}
+.dots canvas{width:100%;height:100%;border-radius:50%}
+@media(min-width:641px){.coats button{width:clamp(40px,4vw,50px);height:auto;aspect-ratio:1}}
+@media(max-width:640px){.coats{grid-template-columns:repeat(6,1fr);gap:8px}.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}}

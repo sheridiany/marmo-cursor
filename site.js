@@ -3,34 +3,37 @@ const $=s=>document.querySelector(s),{names,palettes,bg}=MarmoRig,TILT=.29,calm=
 const dpr=Math.min(devicePixelRatio||1,2),SMALL=400,small=marmotRenderer(MarmoMesh),large=marmotRenderer(MarmoMesh)
 let conf={coat:0};try{Object.assign(conf,JSON.parse(localStorage.marmo||'{}'))}catch{}
 let coat=Kit.clamp(conf.coat|0,0,names.length-1)
-const theme=()=>{const r=document.documentElement.style;conf.fur='#'+palettes[coat][0];conf.stage=bg[coat];r.setProperty('--fur',conf.fur);r.setProperty('--stage',conf.stage);$('#coatName').textContent=names[coat]}
+const theme=()=>{const r=document.documentElement.style;conf.fur='#'+palettes[coat][0];conf.stage=bg[coat];r.setProperty('--fur',conf.fur);r.setProperty('--stage',conf.stage);$('#coatName').textContent=names[coat];const animal=MarmoRig.pets[MarmoRig.pet[coat]]
+  $('#animal').textContent=animal.label
+  $('#model').href=(MarmoRig.pet[coat]?animal.key:'Marmo')+'.glb'
+  $('#model').textContent=animal.label+' 3D 模型'}
 theme()
 function blit(cv,image,px){if(cv.width!==px)cv.width=cv.height=px;else cv.getContext('2d').clearRect(0,0,px,px);cv.getContext('2d').drawImage(image,0,0,px,px)}
 const seen=new Set(),watch=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{rootMargin:'60px'})
 
 // ---- the big one: looks at the pointer, digs a hole to change coats
-const hero=Kit.create(),heroView=$('#hero');Object.assign(hero,{glued:true,naps:false,gaze:1e9})
+const hero=Kit.create(0,0,coat),heroView=$('#hero');Object.assign(hero,{glued:true,naps:false,gaze:1e9})
 let worn=coat,mouse=null
 function heroFrame(dt){
   const r=heroView.getBoundingClientRect(),px=Math.round(Math.min(1500,r.width*dpr))
   if(mouse){hero.gx=Kit.clamp((mouse[0]-r.left-r.width/2)/r.width*1.5,-1,1);hero.gy=Kit.clamp((r.top+r.height*.48-mouse[1])/r.height*1.4,-1,1)}
-  Kit.advance(hero,dt,300);if(worn!==coat&&(hero.kind!=='dig'||hero.t>.95))worn=coat
+  Kit.advance(hero,dt,300);if(worn!==coat&&(hero.kind!=='dig'||hero.t>.95)){worn=coat;hero.pet=MarmoRig.pet[worn]}
   Kit.draw(hero);hero.sounds.length=0;$('#poster')?.remove();blit(heroView,large(Kit.matrices,{size:px,span:2.75,center:1.0,tilt:TILT,coat:worn,shadow:Kit.shade(hero,hero.c)}),px)
 }
 heroView.onpointerdown=()=>Kit.play(hero,'tap')
 
 // ---- the small one follows the pointer, just like the app
-const TALL=92,SPAN=4,CENTER=1.33,unit=TALL/2.1,side=SPAN*unit,pet=Kit.create(),petView=$('#pet'),dot=$('#dot')
+const TALL=92,SPAN=4,CENTER=1.33,unit=TALL/2.1,side=SPAN*unit,pet=Kit.create(0,0,coat),petView=$('#pet'),dot=$('#dot')
 pet.glued=fine;petView.style.width=petView.style.height=side+'px'
 let home=true
 function aim(x,y){mouse=[x,y];if(calm)return;if(home){home=false;pet.x=pet.tx=x;pet.y=pet.ty=y;document.documentElement.classList.add('haspet');if(fine)document.documentElement.classList.add('mouse')}Kit.aim(pet,x,y)}
 function leave(){home=true;document.documentElement.classList.remove('haspet','mouse')}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.clientY)})
-addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.play(pet,e.button===2?'dig':e.button===1?'wave':e.detail===2?'cute':'tap')})
-addEventListener('dblclick',()=>{if(pet.kind!=='scream')Kit.play(pet,'cute')})
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;aim(e.clientX,e.clientY);Kit.play(pet,e.button===2?'dig':e.button===1?'wave':e.detail===2?'double':'tap')})
+addEventListener('dblclick',()=>{if(!['scream','trick'].includes(pet.kind))Kit.play(pet,'cute')})
 document.documentElement.addEventListener('pointerleave',leave)
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.key.length>1&&e.key!=='Process')return;Kit.press(hero);Kit.press(pet)})
-let hopped=0;addEventListener('wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream'].includes(pet.kind)){hopped=t;Kit.play(pet,'hop')}},{passive:true})
+let hopped=0;addEventListener('wheel',()=>{const t=performance.now();if(t-hopped>1100&&!['dig','scream','trick'].includes(pet.kind)){hopped=t;Kit.play(pet,'hop')}},{passive:true})
 function petFrame(dt){
   if(home)return;Kit.advance(pet,dt,TALL);Kit.draw(pet);pet.sounds.length=0
   const [tx,tz]=Kit.toes(pet),below=pet.y<TALL*1.05?1:0;pet.below=Kit.mix(pet.below||0,below,1-Math.exp(-dt*13)) // under the top edge he hangs below the pointer
@@ -41,11 +44,11 @@ function petFrame(dt){
 
 // ---- coats
 const button=(box,html,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=html;b.onclick=fn;box.append(b);return b}
-const keys=['lemon','peach','mint','sky','grape','berry','orange','milk']
-names.forEach((name,i)=>{const b=button($('#coats'),'<canvas></canvas>',()=>choose(i));b.setAttribute('aria-label',name);b.title=name;Kit.sample('follow',.2,-.12);blit(b.firstChild,small(Kit.matrices,{size:SMALL,span:1.95,center:1.06,tilt:TILT,coat:i}),120)})
+const keys=['lemon','peach','mint','sky','grape','berry','orange','milk','penguin','corgi','redpanda']
+names.forEach((name,i)=>{const b=button($('#coats'),'<canvas></canvas>',()=>choose(i));b.setAttribute('aria-label',name);b.title=name;Kit.sample('follow',.2,-.12,i);blit(b.firstChild,small(Kit.matrices,{size:SMALL,span:1.95,center:1.06,tilt:TILT,coat:i}),120)})
 const press=(box,i)=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
 function choose(i){
-  if(i!==coat){coat=i;conf.coat=i;theme();try{localStorage.marmo=JSON.stringify(conf)}catch{};Kit.play(hero,'dig')}
+  if(i!==coat){coat=i;pet.pet=MarmoRig.pet[i];updateMoves();conf.coat=i;theme();try{localStorage.marmo=JSON.stringify(conf)}catch{};Kit.play(hero,'dig')}
   if(!home)Kit.play(pet,'cute');press($('#coats'),i);choice.coat=keys[i];press($('#pickCoat'),i);install();show()
 }
 
@@ -55,27 +58,27 @@ const demo=$('#demo'),acts=$('.acts');let act=0,time=0,picked=false
 moves.forEach(([kind,how,label],i)=>{const b=button(acts,`<b>${how}</b><span>${label}</span>`,()=>{picked=true;pick(i)});b.dataset.k=kind})
 function pick(i){act=i;time=0;press(acts,i);[...acts.children].forEach(b=>b.style.removeProperty('--done'));$('#note').textContent=moves[i][3]}
 function demoFrame(dt){
-  const kind=moves[act][0],n=Kit.clip(kind).length/60,runs=Math.max(1,Math.round(3.2/n));time+=dt
+  const kind=moves[act][0],n=Kit.clip(kind,MarmoRig.pet[coat]).length/60,runs=Math.max(1,Math.round(3.2/n));time+=dt
   if(!picked){acts.children[act].style.setProperty('--done',Math.min(1,time/n/runs));if(time>n*runs)return pick((act+1)%moves.length)}
-  Kit.sample(kind,calm?.35:time/n%1,kind==='dash'?-.95:kind==='sleep'?-.7:-.28)
+  Kit.sample(kind,calm?.35:time/n%1,kind==='dash'?-.95:kind==='sleep'?-.7:-.28,coat)
   const px=Math.round(Math.min(1200,demo.clientWidth*dpr));blit(demo,large(Kit.matrices,{size:px,span:3.5,center:1.3,tilt:TILT,coat}),px)
 }
 // two that keep the page company
 const loops=[[$('#peek'),'look',-.5,2.7,1.1],[$('#nap'),'sleep',-.7,3,1.15]].map(([cv,kind,yaw,span,center])=>({cv,kind,yaw,span,center,t:0}))
-function company(c,dt){const w=c.cv.clientWidth,n=Kit.clip(c.kind).length/60;c.t+=dt;Kit.sample(c.kind,calm?.5:c.t/n%1,c.yaw);const px=Math.round(Math.min(600,w*dpr)),h=Math.round(px*c.cv.clientHeight/w),g=c.cv.getContext('2d')
+function company(c,dt){const w=c.cv.clientWidth,n=Kit.clip(c.kind,MarmoRig.pet[coat]).length/60;c.t+=dt;Kit.sample(c.kind,calm?.5:c.t/n%1,c.yaw,coat);const px=Math.round(Math.min(600,w*dpr)),h=Math.round(px*c.cv.clientHeight/w),g=c.cv.getContext('2d')
   if(c.cv.width!==px||c.cv.height!==h){c.cv.width=px;c.cv.height=h}else g.clearRect(0,0,px,h);g.drawImage(large(Kit.matrices,{size:px,span:c.span,center:c.center,tilt:TILT,coat}),0,h-px)}
 
 // ---- install and embed: words follow the choice
 const HOME='https://marmo.oofy.si/',choice={coat:keys[coat],size:92,mode:'follow'},frame=$('#try')
 const modes={follow:['跟着鼠标','跟着鼠标走'],corner:['站在角落','站在页面右下角'],inline:['站在页面里','站在页面里的一个合适位置（mode 用 inline）']}
-function install(){const c=keys[coat];$('#command').textContent=`curl -fsSL ${HOME}i | sh -s ${c}`;$('#ask').textContent=`请阅读 ${HOME}ai ，帮我把土拨鼠标装到这台 Mac，颜色 ${c}（${names[coat]}）。`}
+function install(){const c=keys[coat];$('#command').textContent=`curl -fsSL ${HOME}i | sh -s ${c}`;$('#ask').textContent=`请阅读 ${HOME}ai ，帮我把土拨鼠标装到这台 Mac，伙伴 ${c}（${names[coat]}）。`}
 function show(){
   const {coat:c,size,mode}=choice
-  $('#snippet').textContent=`请阅读 ${HOME}ai ，把土拨鼠标加到我的网站：\n颜色 ${c}（${names[keys.indexOf(c)]}），大小 ${size}，${modes[mode][1]}。\n加完打开页面检查：它会动，原来的按钮和输入框都正常。`
+  $('#snippet').textContent=`请阅读 ${HOME}ai ，把土拨鼠标加到我的网站：\n伙伴 ${c}（${names[keys.indexOf(c)]}），大小 ${size}，${modes[mode][1]}。\n加完打开页面检查：它会动，原来的按钮和输入框都正常。`
   $('#code').textContent=`${mode==='inline'?'<div id="marmo"></div>\n':''}<script src="${HOME}marmo.js"\n  data-coat="${c}" data-size="${size}" data-mode="${mode}"${mode==='inline'?'\n  data-target="#marmo"':''} defer></script>`
   frame.contentWindow?.postMessage({...choice},'*')
 }
-function options(box,key,list){list.forEach(([value,label,color],i)=>{const b=button(box,color?'':label,()=>{choice[key]=value;press(box,i);show()});if(color){b.style.setProperty('--bg',color);b.setAttribute('aria-label',label);b.title=label}b.setAttribute('aria-pressed',choice[key]===value)})}
+function options(box,key,list){list.forEach(([value,label,color],i)=>{const b=button(box,color?'':label,()=>{choice[key]=value;press(box,i);show()});if(color){b.style.setProperty('--bg',color);b.setAttribute('aria-label',label);b.title=label;if(i>=8)b.append($('#coats').children[i].firstChild.cloneNode());if(i>=8)b.lastChild.getContext('2d').drawImage($('#coats').children[i].firstChild,0,0)}b.setAttribute('aria-pressed',choice[key]===value)})}
 options($('#pickCoat'),'coat',keys.map((k,i)=>[k,names[i],'#'+palettes[i][0]]));options($('#pickSize'),'size',[[64,'小'],[92,'中'],[140,'大']]);options($('#pickMode'),'mode',Object.entries(modes).map(([k,v])=>[k,v[0]]))
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
   const n=$('#'+b.dataset.copy),say=(t,i)=>{b.lastElementChild.textContent=t;b.querySelector('use').setAttribute('href',i)}
@@ -85,7 +88,25 @@ for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
 // inside the preview another marmot takes over
 frame.addEventListener('pointerenter',leave)
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data==='marmo-ready')show()})
-press($('#coats'),coat);pick(0);install();show()
+const original=moves.map(row=>row.slice())
+function updateMoves(){
+  const species=MarmoRig.pet[coat]
+  moves.forEach((row,i)=>{
+    const key=species && original[i][0]==='scream'?'trick':original[i][0]
+    row[0]=key
+    const button=acts.children[i]
+    button.dataset.k=key
+    button.lastChild.textContent=Kit.label(key,coat)
+    row[3]=species && ({
+      trick:['','趴下，贴着冰面转两圈。','扭扭屁股，给你看一颗小爱心。','举起双爪，努力装得很凶。'][species],
+      munch:['','一口叼住小鱼。','抱着骨头慢慢啃。','抱着竹子嚼两口。'][species],
+      dash:['','肚皮贴地，滑出去一大截。','短腿跑得飞快。','拖着大尾巴蹦跑。'][species],
+      sleep:species===1?'站着打盹，脑袋一点一点。':''
+    })[key] || original[i][3]
+  })
+  pick(act)
+}
+updateMoves();press($('#coats'),coat);pick(0);install();show()
 
 for(const e of [heroView,demo,...loops.map(c=>c.cv)])watch.observe(e)
 let last=0
