@@ -1,13 +1,13 @@
 import AppKit
 
 final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
-    let marmot:Marmot, view:MarmotView, panel,dot:NSPanel, cursor=CursorLease(), menu=NSMenu(), prefs=UserDefaults.standard
+    let marmot:Marmot, stage:Stage, panel:NSPanel, cursor=CursorLease(), menu=NSMenu(), prefs=UserDefaults.standard
     let portraits=Portraits()
     var soundLevel=2
     let sizes=[("迷你",60.0),("标准",84.0),("大号",112.0),("超大",144.0)]
     var moves:[(String,String)] {
         let coat=marmot.coat
-        let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹"),("sniff","闻一闻"),("yawn","打哈欠"),("startle","惊醒")]
+        let actions=[("tap","拍爪"),("scream","尖叫"),("dig","钻洞"),("hop","蹦跳"),("munch","啃饼干"),("cute","撒娇"),("type","敲键盘"),("talk","碎碎念"),("dance","摇摆"),("wave","招手"),("look","放哨"),("scratch","挠肚皮"),("dizzy","转晕"),("sleep","打盹"),("sniff","闻一闻"),("yawn","打哈欠"),("startle","惊醒"),("stir","揉揉眼")]
         return actions.map { item in
             let key=coat<8 && item.0=="scream" ? "trick":item.0
             return (key,marmot.script.evaluateScript("Kit.label('\(key)',\(coat))")?.toString() ?? item.1)
@@ -17,15 +17,18 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     var item:NSStatusItem!, shortcut:Shortcut?, link:CADisplayLink?, monitor:Any?, voices=[String:NSSound](), signals=[DispatchSourceSignal]()
     var size=1, sound=false, replace=true, naps=true, paused=false, away=Set<String>(), menuOpen=false, failed=false
     var activity=Activity(), keys=true, mic=true
+    lazy var updater=Updater(prefs){NSApp.terminate(nil)}
     var fallback=false, fresh=true, action="", beat=Beat()
     var last=0.0, checkAt=0.0, retryAt=0.0, wheel=0.0,scroll=100.0, missed=0, retries=0, pace=[Double](), point=CGPoint(x:-1e4,y:0)
+    var area=CGRect.null, scale=2.0, rate:Float=0, stir:Any?, lag=SIMD2<Double>()
     var active:Bool {!paused && away.isEmpty && !menuOpen && !failed}
     var height:Double {sizes[size].1}
+    var visible:Bool {panel.isVisible && stage.shown}
+    var marked:Bool {visible && !stage.mark.isHidden}
     func now()->Double {ProcessInfo.processInfo.systemUptime}
 
     override init() {
-        marmot=try! Marmot();view=MarmotView(marmot)
-        panel=overlay(view,size:CGSize(width:100,height:100));dot=overlay(DotView(frame:.zero),size:CGSize(width:13,height:13),above:true)
+        marmot=try! Marmot();stage=Stage(marmot);panel=overlay(stage)
         super.init()
     }
     func applicationDidFinishLaunching(_ n:Notification) {
@@ -63,13 +66,15 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
             case .scrollWheel:
                 if self.action.isEmpty && self.now()-self.wheel>0.78 && e.momentumPhase.isEmpty && !["dig","scream","trick","tap"].contains(self.beat.kind) {
                     self.wheel=self.now();self.action="scroll"
-                    self.scroll=Double(hypot(e.scrollingDeltaY,e.scrollingDeltaX))*(e.hasPreciseScrollingDeltas ? 6:25)
+                    self.scroll=Double(hypot(e.scrollingDeltaY,e.scrollingDeltaX))*(e.hasPreciseScrollingDeltas ? 6:25)*(e.scrollingDeltaY>0 ? -1:1)
                 }
             default:break
             }
+            if !self.action.isEmpty {self.hurry()}
         }
+        NotificationCenter.default.addObserver(forName:NSApplication.didChangeScreenParametersNotification,object:nil,queue:.main){[weak self] _ in self?.area = .null}
         for s in [SIGINT,SIGTERM,SIGHUP] {signal(s,SIG_IGN);let d=DispatchSource.makeSignalSource(signal:s,queue:.main);d.setEventHandler{NSApp.terminate(nil)};d.resume();signals.append(d)}
-        if testing {runChecks()} else {action="hop";start()}
+        if testing {runChecks()} else {action="hop";start();updater.start()}
     }
     func applicationShouldHandleReopen(_ s:NSApplication,hasVisibleWindows f:Bool)->Bool {item.button?.performClick(nil);return false}
     func suspend(_ why:String) {away.insert(why);stop()}
@@ -77,72 +82,103 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     // Keeps trying until the arrow is back, unless he took over again meanwhile.
     func restoreCursor() {
         cursor.release()
-        if !cursor.held {dot.orderOut(nil);return}
+        if !cursor.held {stage.mark.isHidden=true;return}
         DispatchQueue.main.asyncAfter(deadline:.now()+0.1){[weak self] in guard let self,!self.active || !self.replace else {return};self.restoreCursor()}
     }
     func stop() {
-        link?.invalidate();link=nil;restoreCursor()
-        panel.orderOut(nil);voices.values.forEach{$0.stop()}
+        link?.invalidate();link=nil;pacing(0);restoreCursor()
+        stage.shown=false;voices.values.forEach{$0.stop()}
     }
     func start() {
         guard active,link==nil else {return}
-        let side=ceil(CGFloat(Marmot.span)*height/2);panel.setContentSize(CGSize(width:side,height:side))
         activity=Activity()
-        fresh=true;dot.alphaValue=1;last=0;fallback=false;missed=0;retries=0;retryAt=0;point=CGPoint(x:-1e4,y:0)
-        let l=view.displayLink(target:self,selector:#selector(tick));l.preferredFrameRateRange=CAFrameRateRange(minimum:30,maximum:120,preferred:120)
-        panel.orderFrontRegardless();link=l;l.add(to:.main,forMode:.common);tick()
+        fresh=true;stage.mark.opacity=1;last=0;area = .null;fallback=false;missed=0;retries=0;retryAt=0;point=CGPoint(x:-1e4,y:0)
+        settle(NSEvent.mouseLocation);stage.shown=true
+        // The window stays for good and only its layers hide. Whenever a window comes or goes under the pointer, the
+        // window server shows the arrow again, sometimes just after it was hidden.
+        if !panel.isVisible {panel.orderFrontRegardless()}
+        let l=stage.displayLink(target:self,selector:#selector(refresh(_:)));link=l;pacing(120);l.add(to:.main,forMode:.common);tick(now())
         guard active else {return}
         if replace { // the replacement marker is on screen before the arrow disappears
-            dot.orderFrontRegardless();dot.displayIfNeeded()
-            if cursor.acquire() {checkAt=now()+0.1} else {fallback=true;dot.orderOut(nil)}
+            stage.mark.isHidden=false;CATransaction.flush()
+            if cursor.acquire() {checkAt=now()+0.1} else {fallback=true;stage.mark.isHidden=true}
         }
     }
     func watchCursor(_ t:Double) {
         if cursor.held && t>checkAt {
-            checkAt=t+0.35;if !dot.isVisible {dot.orderFrontRegardless()}
-            missed=cursor.arrowVisible || !dot.isVisible ? missed+1:0;if missed==0 {retries=0}
-            if missed>=2 {cursor.release();if !cursor.held {dot.orderOut(nil)};fallback=true;retryAt=t+min(12,Double(retries)*1.8);missed=0}
+            checkAt=t+0.35;if !panel.isVisible {panel.orderFrontRegardless()}
+            missed=cursor.arrowVisible || !panel.isVisible ? missed+1:0;if missed==0 {retries=0}
+            if missed==1 && panel.isVisible {cursor.release();cursor.acquire();checkAt=t+0.1} // hide it again at once
+            if missed>=3 {cursor.release();if !cursor.held {stage.mark.isHidden=true};fallback=true;retryAt=t+min(12,Double(retries)*1.8);missed=0}
         }
         if replace && fallback && !cursor.held && t>=retryAt {
-            dot.orderFrontRegardless();if cursor.acquire() {checkAt=t+0.22;fallback=false} else {dot.orderOut(nil);retryAt=t+20};retries+=1
+            stage.mark.isHidden=false;if cursor.acquire() {checkAt=t+0.22;fallback=false} else {stage.mark.isHidden=true;retryAt=t+20};retries+=1
         }
     }
-    @objc func tick() {
-        guard active else {return}
-        let t=now(),p=NSEvent.mouseLocation,moved=p != point
-        if moved {dot.setFrameOrigin(CGPoint(x:p.x-6.5,y:p.y-6.5));point=p}
+    // Full display rate while anything moves, 30 when he only breathes, 15 asleep (rig.js decides, see calm()). The display link itself
+    // slows down, so a quiet pet does not wake the processor. The first pointer event brings the full rate back.
+    func pacing(_ hz:Float) {
+        guard hz != rate else {return}
+        rate=hz
+        if hz>0 {link?.preferredFrameRateRange=hz>30 ? CAFrameRateRange(minimum:60,maximum:120,preferred:120):CAFrameRateRange(minimum:hz*0.6,maximum:hz*1.2,preferred:hz)}
+        if hz==0 || hz>30 {if let stir {NSEvent.removeMonitor(stir)};stir=nil}
+        else if stir==nil {stir=NSEvent.addGlobalMonitorForEvents(matching:[.mouseMoved,.leftMouseDragged,.rightMouseDragged,.otherMouseDragged]){[weak self] _ in self?.hurry()}}
+    }
+    func hurry() {
+        guard active,link != nil,rate<=30 else {return}
+        // The last quiet frame was timed up to 1/15 s ahead. Start from now, or this one would be skipped.
+        pacing(120);last=now()-1/120.0;tick(now())
+    }
+    // Time the pose for the moment it will be seen, not for whenever this callback got to run.
+    @objc func refresh(_ l:CADisplayLink) {tick(l.targetTimestamp)}
+    func tick(_ t:Double) {
+        guard active,fresh || t>last else {return}
+        let p=NSEvent.mouseLocation,moved=p != point
+        point=p
         watchCursor(t)
-        // Full display rate while anything moves, calmer when he only breathes.
-        let resting=beat.kind=="sleep" && beat.age>1.4
-        let calm=resting || (beat.kind=="follow" && beat.idle>0.8)
-        // Keep polling the real pointer at display rate, even during naps.
-        // A click on a quiet frame must start at wind-up, not halfway down.
-        let speaking=beat.kind=="follow" && activity.talking && !activity.typing
-        if !moved && action.isEmpty && !fresh {
-            if calm && t-last<(resting ? 1/16.0:1/25.0) {return}
-            if speaking && t-last<1/31.0 {return}
-        }
-        let screen=(NSScreen.screens.first{$0.frame.contains(p)} ?? NSScreen.main)
-        let b=screen?.frame ?? CGRect(x:p.x-1000,y:p.y-1000,width:2000,height:2000),px=screen?.backingScaleFactor ?? 2
-        let dt=fresh ? 1/60.0:(!action.isEmpty || moved && calm ? min(t-last,1/60.0):t-last)
+        settle(p)
+        if moved {stage.mark.position=CGPoint(x:p.x-area.minX,y:p.y-area.minY)}
+        // A click or a move on a quiet frame must start at wind-up, not halfway down.
+        let dt=fresh ? 1/60.0:rate<=30 && (moved || !action.isEmpty) ? min(t-last,1/60.0):t-last
         if !testing {activity.sample(t,keys:keys,mic:mic)}
         // Poll button state so releasing over another app cannot leave a paw latched.
         let held=(NSEvent.pressedMouseButtons & 1) != 0
-        let margin=(b.maxX-p.x)/height
+        let margin=(area.maxX-p.x)/height
         let side=margin<0.80 ? -1:margin<0.95 ? 0:1
-        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking,held:held,side:side,scroll:scroll,clearance:(b.maxY-p.y)/height,strike:activity.strike) else {failed=true;stop();rebuild();return}
+        guard let r=marmot.step(p,dt,height,action,fresh,naps,activity.typing,activity.talking,held:held,side:side,scroll:scroll,clearance:(area.maxY-p.y)/height,strike:activity.strike) else {failed=true;stop();rebuild();return}
         beat=r;action="";if testing {pace.append(dt)}
         if sound && !r.sound.isEmpty {playVoice(r.sound)}
-        let unit=height/2,s=Double(sin(Marmot.tilt)),c=Double(cos(Marmot.tilt))
+        place(p,r,dt,fresh)
         fresh=false;last=t
         let marker=1-0.95*r.contact
-        if abs(dot.alphaValue-marker)>0.001 {dot.alphaValue=marker}
-        let ground=p.y+r.toe.y*s*unit
-        let x=p.x-r.toe.x*unit,y=ground+Double(Marmot.center)*c*unit,f=panel.frame
-        let origin=CGPoint(x:((x-f.width/2)*px).rounded()/px,y:((y-f.height/2)*px).rounded()/px)
-        if f.origin != origin {panel.setFrameOrigin(origin)}
-        if !panel.isVisible {panel.orderFrontRegardless()}
-        view.draw()
+        if abs(Double(stage.mark.opacity)-marker)>0.004 {stage.mark.opacity=Float(marker)}
+        stage.draw()
+        pacing(moved || held ? 120:[120,30,15][r.calm])
+    }
+    // The window covers the screen the pointer is on and only moves when the pointer changes screens.
+    func settle(_ p:CGPoint) {
+        guard !NSMouseInRect(p,area,false) else {return}
+        let screen=NSScreen.screens.first{NSMouseInRect(p,$0.frame,false)} ?? NSScreen.main
+        let next=screen?.frame ?? CGRect(x:p.x-1000,y:p.y-1000,width:2000,height:2000)
+        if next==area {return}
+        area=next;scale=Double(screen?.backingScaleFactor ?? 2)
+        panel.setFrame(area,display:false);checkAt=min(checkAt,now()+0.05)
+        stage.fit(CGSize(width:ceil(Double(Marmot.span.x)*height/2),height:ceil(Double(Marmot.span.y)*height/2)),scale)
+        stage.mark.position=CGPoint(x:p.x-area.minX,y:p.y-area.minY)
+    }
+    // The feet or the paw belong exactly on the pointer. A layer moves on the next screen refresh, but a new picture
+    // needs up to three, so an anchor that moves the layer makes the paw slide. The layer only follows the pointer
+    // and a slow average of the anchor. The picture itself carries the rest.
+    func place(_ p:CGPoint,_ r:Beat,_ dt:Double,_ reset:Bool) {
+        let unit=height/2,s=Double(sin(Marmot.tilt)),c=Double(cos(Marmot.tilt))
+        let want=SIMD2(-Double(r.toe.x),Double(r.toe.y)*s+Double(Marmot.center)*c),room=SIMD2(1.1,0.18)
+        lag=reset ? want:lag+(want-lag)*(1-exp(-dt/0.35))
+        lag=pointwiseMin(want+room,pointwiseMax(want-room,lag))
+        let size=stage.picture.bounds.size,at=CGPoint(x:p.x-area.minX,y:p.y-area.minY)
+        let x=((at.x+lag.x*unit-size.width/2)*scale).rounded()/scale+size.width/2,y=((at.y+lag.y*unit-size.height/2)*scale).rounded()/scale+size.height/2
+        stage.picture.position=CGPoint(x:x,y:y)
+        // Measured from the rounded position, so the paw never jitters by a pixel.
+        marmot.shift=SIMD2<Float>(Float(want.x-(x-at.x)/unit),Float(want.y-(y-at.y)/unit))
     }
     func menuWillOpen(_ m:NSMenu) {menuOpen=true;stop();rebuild()}
     func menuDidClose(_ m:NSMenu) {
@@ -179,6 +215,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
     func runChecks() {
         var bad=0
         func check(_ s:String,_ ok:Bool) {print(ok ? "PASS":"FAIL",s);if !ok {bad+=1}}
+        if !cursor.arrowVisible {print("SKIP: another app is hiding the arrow, most do while you type. Leave the keyboard alone and run this again.");exit(3)}
         check("system arrow visible before start",cursor.arrowVisible);check("hot key registered",shortcut?.ref != nil);check("mouse monitor",monitor != nil)
         let a=Activity();a.update(2,1);a.update(3,2);let lone=a.typing;a.update(4,2.2);let burst=a.typing;a.update(4,3.2);let rest=a.typing;a.update(7,4);a.sample(4.01,keys:false,mic:false)
         check("typing: one key no, two keys yes, rests, switch turns it off",!lone && burst && !rest && !a.typing)
@@ -196,7 +233,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         check("menu follows every coat and species",choices)
         check("menu commands have symbols",menu.items.filter{$0.action != nil || $0.submenu != nil}.allSatisfy{$0.image != nil})
         marmot.coat=saved;action="";rebuild()
-        check("windows let clicks through",panel.ignoresMouseEvents && dot.ignoresMouseEvents)
+        check("window lets clicks through",panel.ignoresMouseEvents)
         renderAll(check)
         for coat in [8,0,4] {
             marmot.coat=coat
@@ -212,17 +249,25 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         }
         marmot.coat=8
         start()
+        var bed=CGPoint.zero
         let steps:[()->Void]=[
-            {[self] in check("marmot and marker on screen",panel.isVisible && dot.isVisible && marmot.submitted>0);check("arrow hidden from background",cursor.held && !cursor.arrowVisible && !NSApp.isActive)
-                check("marker on the real pointer",abs(dot.frame.midX-point.x)<=1 && abs(dot.frame.midY-point.y)<=1);togglePause()},
-            {[self] in check("pause restores arrow",cursor.arrowVisible && !panel.isVisible && !dot.isVisible);togglePause()},
+            {[self] in check("marmot and marker on screen",visible && marked && marmot.submitted>0);check("arrow hidden from background",cursor.held && !cursor.arrowVisible && !NSApp.isActive)
+                check("marker on the real pointer",abs(stage.mark.position.x+area.minX-point.x)<=1 && abs(stage.mark.position.y+area.minY-point.y)<=1);togglePause()},
+            {[self] in check("pause restores arrow",cursor.arrowVisible && !visible && !marked);togglePause()},
             {[self] in check("resume hides arrow",cursor.held && !cursor.arrowVisible);toggleReplace()},
-            {[self] in check("companion mode keeps arrow",cursor.arrowVisible && !dot.isVisible && panel.isVisible);toggleReplace()},
+            {[self] in check("companion mode keeps arrow",cursor.arrowVisible && !marked && visible);toggleReplace()},
             {[self] in check("replace again",cursor.held && !cursor.arrowVisible);menuWillOpen(menu)},
-            {[self] in check("menu shows arrow",cursor.arrowVisible && !dot.isVisible);menuDidClose(menu)},
+            {[self] in check("menu shows arrow",cursor.arrowVisible && !marked);menuDidClose(menu)},
             {[self] in check("menu closed hides arrow",cursor.held && !cursor.arrowVisible);suspend("system");suspend("screen")},
             {[self] in check("system sleep restores arrow",cursor.arrowVisible && !cursor.held);wake("screen");check("stays away until every reason ends",cursor.arrowVisible && link==nil);wake("system")},
-            {[self] in check("wake hides arrow",cursor.held && !cursor.arrowVisible);pace=[];action="dance"},{},{},{},{},{},{},{},
+            {[self] in check("wake hides arrow",cursor.held && !cursor.arrowVisible);panel.orderOut(nil);panel.orderFrontRegardless()},{},
+            {[self] in check("arrow stays hidden when a window comes and goes",cursor.held && !cursor.arrowVisible)},
+            {[self] in for _ in 0..<5 {togglePause();togglePause()}},{},
+            {[self] in check("quick pauses leave no arrow behind",cursor.held && !cursor.arrowVisible && visible);action="sleep";bed=NSEvent.mouseLocation},{},{},{},{},{},{},
+            {[self] in if beat.kind != "sleep" && point != bed {print("SKIP asleep checks: the pointer moved");return}
+                check("asleep at a low frame rate",beat.kind=="sleep" && rate==15)
+                action="tap";hurry();check("a click on a sleeper lands on the very next frame",beat.kind=="tap" && beat.age<0.02 && rate==120)},
+            {[self] in pace=[];action="dance"},{},{},{},{},{},{},{},
             {[self] in let v=pace.dropFirst(3).sorted(),hz=Double(panel.screen?.maximumFramesPerSecond ?? 60) // two seconds of dancing at full rate
                 let mid=v[v.count/2]*1000,late=v[v.count*99/100]*1000;print("      display",hz,"Hz, frames",v.count,String(format:"median %.1f ms, p99 %.1f ms",mid,late))
                 check("smooth on the real desktop",mid<1100/min(hz,120)+0.5 && late<34);stop()},
@@ -230,6 +275,7 @@ final class App:NSObject,NSApplicationDelegate,NSMenuDelegate {
         for (i,s) in steps.enumerated() {DispatchQueue.main.asyncAfter(deadline:.now()+Double(i+1)*0.3){s()}}
     }
 }
+if let i=CommandLine.arguments.firstIndex(of:"--update"),CommandLine.arguments.count>i+2 {Update.command(Array(CommandLine.arguments[(i+1)...]))}
 let app=NSApplication.shared
 if CommandLine.arguments.contains("--render") {var bad=0;App().renderAll{print($1 ? "PASS":"FAIL",$0);if !$1 {bad+=1}};exit(bad>0 ? 2:0)} // GPU only, never touches the cursor
 app.setActivationPolicy(.accessory)

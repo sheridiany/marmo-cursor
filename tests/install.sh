@@ -6,7 +6,7 @@ mkdir -p "$T/bin" "$T/apps"
 for c in pkill pgrep open defaults; do printf '#!/bin/sh\necho "%s $*" >> "%s/log"\n[ %s != pgrep ]\n' $c "$T" $c > "$T/bin/$c"; done; chmod +x "$T"/bin/*
 if [ -n "${1:-}" ]; then curl -fsSL "$base/i" -o "$T/raw" || exit 1; else cp web/i "$T/raw"; fi
 sed "s#^site=.*#site=$base#;s#^apps=.*#apps=$T/apps#" "$T/raw" > "$T/i"
-run(){ : > "$T/log"; out=$(PATH="$T/bin:$PATH" sh -s "$@" < "$T/i" 2>&1); code=$?; }
+run(){ : > "$T/log"; out=$(HOME="$T" PATH="$T/bin:$PATH" sh -s "$@" < "$T/i" 2>&1); code=$?; }
 check(){ if eval "$2"; then echo "PASS $1"; else echo "FAIL $1 :: $code $out"; bad=1; fi; }
 A=$T/apps/Marmo.app
 run red;       check 'unknown colour is refused' '[ $code = 1 ] && [ ! -e $A ] && [ ! -s $T/log ]'

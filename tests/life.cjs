@@ -52,7 +52,10 @@ for(const coat of [8,0,4]){
   console.log('PASS',coat,'isolated key pulses, alternating paws, speaking, listening and resuming')
   const args=[100,200,1/60,84,'',true,true,false,false,coat,false,1,100,2]
   const outcome=Kit.desktop(...args),shadow=Kit.shadow()
-  assert.equal(Kit.nativeStep(...args),'follow')
-  assert.deepEqual(Array.from(Kit.stats),[outcome[1],outcome[2],outcome[4],outcome[5],1/60,...shadow])
+  Kit.input.set([100,200,1/60,84,0,1,1,0,0,coat,0,1,100,2,0]);Kit.nativeStep()
+  assert.deepEqual(Array.from(Kit.stats),[outcome[1],outcome[2],outcome[4],outcome[5],1/60,...shadow,0,-1,0])
+  Kit.input[5]=0;Kit.input[4]=Kit.orders.indexOf('wave');Kit.nativeStep();assert.equal(Kit.kinds[Kit.stats[10]],'wave')
+  Kit.input[4]=0;let cue=-1;for(let i=0;i<30&&cue<0;i++){Kit.nativeStep();cue=Kit.stats[11]}
+  assert.equal(Kit.cues[cue],MarmoRig.pets[MarmoRig.pet[coat]].key+'-wave')
 }
 console.log('PASS typed native packet matches toes, contact, shadow and clocks')

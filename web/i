@@ -28,7 +28,7 @@ main(){
 
   if [ "${1:-}" = uninstall ]; then
     [ -e "$app" ] || stop "没有找到 $app。"
-    quit; rm -rf "$app"; defaults delete "$id" 2>/dev/null || true
+    quit; rm -rf "$app" "$HOME/Library/Caches/$id"; defaults delete "$id" 2>/dev/null || true
     echo "已卸载，鼠标箭头回来了。"; return
   fi
 

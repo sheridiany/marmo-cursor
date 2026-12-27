@@ -19,7 +19,8 @@ let worst=0;for(const a of Kit.actions)for(const b of Kit.actions){
 A.ok(worst<.6,'interrupt jump '+worst);ok(`${Kit.actions.length**2} interruptions stay continuous, worst ${worst.toFixed(3)}`)
 {const s=Kit.create();s.glued=true;const run=(n,vx)=>{for(let i=0;i<n;i++){if(vx)Kit.aim(s,s.tx+vx*100/60,0);Kit.advance(s,1/60,100)}}
  run(30,1);A.ok(s.go>.8&&s.run<.1);run(30,7);A.ok(s.run>.8);run(90,0);A.ok(s.run<.05&&s.go<.05);ok('walks when slow, gallops when fast, settles')
- s.idle=30;run(60*8,0);A.equal(s.kind,'sleep');Kit.aim(s,s.tx+5,0);A.equal(s.kind,'startle');ok('falls asleep, wakes with a start')}
+ s.idle=30;run(60*8,0);A.equal(s.kind,'sleep');Kit.aim(s,s.tx+5,0);A.equal(s.kind,'stir');run(120,0);A.equal(s.kind,'')
+ Kit.play(s,'sleep');run(120,0);run(6,9);A.equal(s.kind,'startle');ok('falls asleep, a nudge wakes him slowly, a sudden move with a start')}
 {const s=Kit.create();s.glued=true;Kit.advance(s,1/60,100);for(let i=0;i<7;i++){Kit.play(s,'tap');for(let j=0;j<9;j++)Kit.advance(s,1/60,100)};A.equal(s.kind,'trick');ok('seven quick clicks trigger a trick')}
 {const s=Kit.create();s.glued=true;for(let i=0;i<90&&s.kind!=='dizzy';i++){Kit.aim(s,s.tx+(Math.floor(i/5)%2?45:-45),0);Kit.advance(s,1/60,100)}A.equal(s.kind,'dizzy');ok('shaking makes him dizzy')}
 {const s=Kit.create();s.glued=true;for(const n of [0,.1,.1,.001,.1])Kit.advance(s,n,100);Kit.draw(s);A.ok(Kit.matrices.every(Number.isFinite));ok('stable at uneven frame times')}
@@ -131,3 +132,45 @@ for(const [i,style] of MarmoRig.keys.entries())A.equal(Kit.preference({style,coa
 for(let coat=0;coat<8;coat++)A.equal(Kit.preference({coat}),8+coat)
 A.equal(Kit.preference({coat:9}),4)
 ok('website defaults to lemon and preserves saved styles and legacy coat IDs')
+// Continuity that a still picture cannot show.
+const scale=n=>{const m=Kit.matrices,o=id[n]*16;return Math.max(Math.hypot(m[o],m[o+1],m[o+2]),Math.hypot(m[o+4],m[o+5],m[o+6]))}
+{ // a prop whose action is cut short may not blink out
+  const props=list.slice(id.Snack).map(j=>j.name).filter(n=>!/Tick|Dirt/.test(n));let worst=0,cuts=0
+  for(const coat of [8,0,4])for(const kind of Kit.actionsOf(coat))for(const at of [20,45,70]){
+    const s=Kit.create(0,0,coat);s.glued=true;const step=()=>{Kit.advance(s,1/60,96);Kit.draw(s,false)}
+    for(let i=0;i<20;i++)step();Kit.play(s,kind);for(let i=0;i<at;i++)step();if(s.kind!==kind)continue
+    cuts++;let was=props.map(scale);Kit.play(s,kind==='sniff'?'look':'sniff') // a click may not cut a scream or a dive
+    for(let i=0;i<20;i++){step();const now=props.map(scale);now.forEach((v,k)=>worst=Math.max(worst,was[k]-v));was=now}
+    A.ok(props.every(n=>!scale(n)),kind+' leaves a prop behind')
+  }
+  A.ok(worst<.45,'prop vanishes by '+worst);ok(`${cuts} cut-off actions put their props away, largest step ${worst.toFixed(2)}`)
+}
+{ // planted feet stay put while the body passes over them
+  const out=[]
+  for(const coat of [8,0,4])for(const [v,limit] of [[.5,.15],[.8,.15],[1.2,.32]]){
+    const s=Kit.create(0,0,coat);s.glued=true;let slip=0,far=0,prev
+    for(let i=0;i<360;i++){
+      Kit.aim(s,s.tx+v*96/60,0);Kit.advance(s,1/60,96);Kit.draw(s,false)
+      const f=['Foot-1','Foot1'].map(at),k=f[0][1]<f[1][1]?0:1
+      if(i>120){far+=v*2.1/60;slip+=Math.abs(f[k][0]-prev[k][0]+v*2.1/60)}
+      prev=f
+    }
+    A.ok(slip/far<limit,`coat ${coat} skates ${(slip/far*100).toFixed(0)}% at ${v}`);out.push((slip/far*100).toFixed(0)+'%')
+  }
+  ok('planted feet hold the ground, slip '+out.join(' '))
+}
+for(const coat of [8,0,4]){ // turning right round shows the face
+  const s=Kit.create(0,0,coat);s.glued=true;const go=(n,v)=>{let back=0;for(let i=0;i<n;i++){Kit.aim(s,s.tx+v*96/60,0);Kit.advance(s,1/60,96);back=Math.max(back,-Math.cos(s.yaw))}return back}
+  go(60,2);A.ok(go(60,-2)<.35);A.ok(go(60,2)<.35)
+}
+ok('a U-turn passes the front')
+{ // each animal sleeps in its own way, quietly in between
+  const eyes=s=>['Eye-1','Eye1'].map(scale),seen={}
+  for(const coat of [8,0,4]){
+    const s=Kit.create(0,0,coat);s.glued=true;Kit.play(s,'sleep');let one=0,both=0,dream=0,quiet=0
+    for(let i=0;i<60*11;i++){s.idle=30;Kit.advance(s,1/60,96);Kit.draw(s,false);const [a,b]=eyes(s).map(v=>v>.5);if(i>120){if(a!==b)one++;if(a&&b)both++;dream=Math.max(dream,s.c.dream);if(Kit.interval(s)===62)quiet++}}
+    A.equal(s.kind,'sleep');A.ok(quiet>300);seen[coat]=[one>40,both>15,dream>.8]
+  }
+  A.deepEqual(seen,{8:[true,false,false],0:[false,true,false],4:[false,false,true]})
+  ok('marmot peeks with one eye, penguin nods off and jerks awake, corgi dreams')
+}

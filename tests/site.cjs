@@ -14,6 +14,7 @@ try{
    document.querySelector('#command').textContent.endsWith(' -s lemon')&&document.querySelector('#code').textContent.includes('data-coat="lemon"')))
  for(const [species,start,count] of [['企鹅',0,4],['柯基',4,4],['土拨鼠',8,8]]){
    await p.locator('#team button').filter({hasText:species}).click()
+   await p.waitForFunction(i=>MarmoRig.pet[coat]===MarmoRig.pet[i],start) // the model loads first
    for(let j=0;j<count;j++){
      await p.locator('#coats button:visible').nth(j).click()
      check('coat '+(start+j),await p.evaluate(()=>coat)===start+j)

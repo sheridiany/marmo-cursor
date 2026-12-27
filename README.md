@@ -75,6 +75,8 @@ curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 
 参数见上表。脚本是 [`web/i`](web/i)，会核对 SHA-256，不需要管理员密码。
 
+1.4 起会自动更新：后台下载并核对新版，等你离开电脑三分钟再替换，伙伴、配色和设置都保留。可以在菜单栏关掉“自动更新”，改用“检查更新”。1.3.1 和更早的版本要先用上面的命令更新一次。
+
 或者发给你的 Agent：
 
 > 请阅读 https://marmo.oofy.si/ai ，帮我把 Marmo 鼠标小队装到这台 Mac，选择冰蓝企鹅（penguin）。
@@ -94,7 +96,7 @@ curl -fsSL https://marmo.oofy.si/i | sh -s uninstall
 | `ui/ui.css` | 界面组件和颜色，用 `scripts/ui.sh` 生成 `web/ui.css` |
 | `web/embed.js`、`web/llms.txt` | 给别的网站用的 `marmo.js`；写给 Agent 的说明，网址 `/ai` |
 | `web/i` | 一行命令的安装脚本，网址 `/i` |
-| `mac/` | 桌面版，Swift + Metal |
+| `mac/` | 桌面版，Swift + Metal；`mac/Updater.swift` 是自动更新 |
 
 ## 自己动手
 
@@ -107,6 +109,8 @@ npm run app    # 生成 dist/Marmo.app
 npm run site   # 生成 site/，放到任意静态服务器即可
 npm test
 ```
+
+发布新版：改 `mac/Info.plist` 的版本号和构建号、`mac/NOTES` 的更新说明，再依次运行 `app` 和 `site`。`site/update.json` 是签过名的更新清单，私钥只在维护者的钥匙串里（`marmo-update-key`），公钥写在 `mac/Updater.swift`。自己发布分支版本时，用 `node scripts/release.cjs --new-key` 换成自己的密钥，并改掉 `mac/Updater.swift` 里的清单地址。
 
 调整配色时，修改 `design/pets.js` 中对应的颜色值，再运行 `npm run bake`。
 

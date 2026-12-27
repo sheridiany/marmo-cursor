@@ -2,16 +2,13 @@
 using namespace metal;
 struct Vertex { packed_float3 position, normal; packed_float4 bones, weights; float slot; packed_float4 fields; };
 struct Varying { float4 position [[position]]; float3 normal; float4 fields; float height; int slot [[flat]]; };
-// view: scale, sin tilt, centre height, cos tilt
-vertex Varying bodyVertex(uint i [[vertex_id]], const device Vertex *v [[buffer(0)]], const device float4x4 *joint [[buffer(1)]], constant float4 &view [[buffer(2)]], constant float &coat [[buffer(3)]]) {
+// view: unused, sin tilt, centre height, cos tilt. place: scale xy, offset xy inside the window
+vertex Varying bodyVertex(uint i [[vertex_id]], const device Vertex *v [[buffer(0)]], constant float4x4 *joint [[buffer(1)]], constant float4 &view [[buffer(2)]], constant float4 &place [[buffer(3)]]) {
     Vertex a=v[i]; float4 w=a.weights,b=a.bones;
-
-    if(a.slot>.5f&&a.fields.x>.5f&&abs(a.fields.x-coat)>.5f)return {float4(2,2,2,1),float3(0,1,0),float4(0),0,0}; // another coat's accessory
     float4x4 m=joint[int(b.x)];
-    if(w.x==1.f && dot(m[0].xyz,m[0].xyz)==0.f)return {float4(2,2,2,1),float3(0,1,0),float4(0),0,0};
     if(w.x!=1.f)m=m*w.x+joint[int(b.y)]*w.y+joint[int(b.z)]*w.z+joint[int(b.w)]*w.w;
     float3 p=(m*float4(float3(a.position),1)).xyz;
-    return {float4(p.x*view.x,((p.y-view.z)*view.w-p.z*view.y)*view.x,.5-.08*(p.z*view.w+p.y*view.y),1),(m*float4(float3(a.normal),0)).xyz,a.fields,p.y,int(a.slot+.5)};
+    return {float4(p.x*place.x+place.z,((p.y-view.z)*view.w-p.z*view.y)*place.y+place.w,.5-.08*(p.z*view.w+p.y*view.y),1),(m*float4(float3(a.normal),0)).xyz,a.fields,p.y,int(a.slot+.5)};
 }
 static float edge(float f){float w=max(fwidth(f)*.8f,.0015f);return smoothstep(-w,w,f);}
 fragment float4 bodyFragment(Varying v [[stage_in]], constant float4 *palette [[buffer(0)]], constant float4 &view [[buffer(1)]]) {
@@ -35,9 +32,9 @@ vertex Quad cover(uint i [[vertex_id]]) { float2 p=float2(i==1?2:0,i==2?2:0); re
 fragment float4 cutout(Quad v [[stage_in]], texture2d<float> shape [[texture(0)]], constant float *u [[buffer(0)]]) {
     constexpr sampler s(filter::linear,address::clamp_to_zero);
     float4 f=shape.sample(s,v.uv); float rim=f.a;
-    if(f.a<.998f)for(int i=0;i<16;i++){float a=6.2831853f*i/16;float2 d=float2(cos(a),sin(a))*u[0];rim=max(rim,max(shape.sample(s,v.uv+d).a,shape.sample(s,v.uv+d*.55f).a));}
-    float2 d=(v.uv-float2(u[1],u[2]))/float2(u[3],u[4]);
-    float shade=u[5]*exp(-1.9f*dot(d,d));
+    if(f.a<.998f)for(int i=0;i<16;i++){float a=6.2831853f*i/16;float2 d=float2(cos(a)*u[0],sin(a)*u[1]);rim=max(rim,max(shape.sample(s,v.uv+d).a,shape.sample(s,v.uv+d*.55f).a));}
+    float2 d=(v.uv-float2(u[2],u[3]))/float2(u[4],u[5]);
+    float shade=u[6]*exp(-1.9f*dot(d,d));
     float4 r=f+float4(1,.992,.965,1)*rim*(1-f.a);
     return r+float4(.10,.09,.08,1)*shade*(1-r.a);
 }

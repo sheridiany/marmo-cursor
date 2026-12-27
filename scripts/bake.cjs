@@ -33,7 +33,7 @@ const rig={keys:[],names:[],palettes:[],bg:[],pet:[],pets:[]},packed=pets.map((c
 fs.writeFileSync(web+'mesh.js',`(function(g){
 g.MarmoRig=${JSON.stringify(rig)}
 if(!g.atob)return // the Mac app reads its own copy
-const unpack=(t,n,m,scale)=>{let p=0
+const unpack=(k,t,n,m,scale)=>{let p=0
 const one=()=>{const x=t.charCodeAt(p++)-35;return x>57?x-1:x},byte=()=>{const x=one();return x<89?x:(x-89?180:89)+one()},bytes=n=>{const b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=byte();return b}
 const read=(T,bits)=>{const a=new T(n),lo=bytes(n),hi=bits>8?bytes(n):0;let last=0;for(let i=0;i<n;i++){const z=lo[i]|(hi?hi[i]<<8:0);a[i]=last+=z>>1^-(z&1)}return a}
 const w=Array.from({length:7},()=>read(Int16Array,16)),s=Array.from({length:12},()=>read(Int8Array,8)),lo=bytes(m),hi=bytes(m),v=new Float32Array(n*19),indices=new Uint32Array(m)
@@ -41,11 +41,23 @@ for(let i=0,top=0;i<m;i++){indices[i]=top-(lo[i]|hi[i]<<8);if(indices[i]===top)t
 for(let i=0;i<n;i++){const o=i*19,slot=s[11][i];let sum=0;for(let k=0;k<4;k++)sum+=s[7+k][i]
   for(let k=0;k<3;k++){v[o+k]=w[k][i]/scale;v[o+3+k]=s[k][i]/127}
   for(let k=0;k<4;k++){v[o+6+k]=s[3+k][i];v[o+10+k]=s[7+k][i]/sum;v[o+15+k]=w[3+k][i]/(slot?1000:20000)}v[o+14]=slot}
-return {vertices:v,indices}}
+return {vertices:v,indices,parts:parts(v,indices),reach:reach(v,k)}}
+// Group triangles that show and hide together: one coat's accessory, or one rigid joint that collapses to nothing.
+// Renderers then skip whole ranges instead of pushing hidden vertices through the GPU every frame.
+const parts=(v,indices)=>{const groups=new Map(),out=[];let at=0
+  for(let i=0;i<indices.length;i+=3){const tri=indices.subarray(i,i+3),o=tri[0]*19,joint=v[o+6]
+    const coat=v[o+14]>.5&&v[o+15]>.5?Math.round(v[o+15]):0,rigid=tri.every(j=>v[j*19+10]===1&&v[j*19+6]===joint)?joint:-1,key=coat*100+rigid+1
+    if(!groups.has(key))groups.set(key,{coat,joint:rigid,list:[]});groups.get(key).list.push(...tri)}
+  for(const [,p] of [...groups].sort((a,b)=>a[0]-b[0])){indices.set(p.list,at);out.push([at,p.list.length,p.coat,p.joint]);at+=p.list.length}
+  return out}
+// How far each joint's vertices reach from it. A posed vertex blends points inside these spheres, so together they bound the picture.
+const reach=(v,k)=>{const b=g.MarmoRig.pets[k].binds,r=new Float32Array(60)
+  for(let o=0;o<v.length;o+=19)for(let j=0;j<4;j++)if(v[o+10+j]){const i=v[o+6+j];r[i]=Math.max(r[i],Math.hypot(v[o]-b[i][0],v[o+1]-b[i][1],v[o+2]-b[i][2]))}
+  return r}
 g.MarmoMeshes=[]
 // A standalone embed has all three payloads. Only unpack the requested mesh.
 g.marmoArrived=k=>{
-  for(const a of g.MarmoPets||[])if((k===undefined||a[0]===k)&&!g.MarmoMeshes[a[0]])g.MarmoMeshes[a[0]]=unpack(a[1],a[2],a[3],a[4])
+  for(const a of g.MarmoPets||[])if((k===undefined||a[0]===k)&&!g.MarmoMeshes[a[0]])g.MarmoMeshes[a[0]]=unpack(...a)
   return g.MarmoMeshes
 }
 })(globalThis)\n`)

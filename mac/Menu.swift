@@ -98,7 +98,7 @@ extension App {
             add(n.0+"  ·  "+String(Int(n.1))+" pt","",#selector(pickSize(_:)),sizesMenu,size==i,i).image=portraits.icon(marmot.coat,CGFloat(13+i*3))
         }
         let actions=group("做个动作","sparkles")
-        let symbols=["hand.tap","bolt.fill","circle.dotted","hare","fork.knife","heart.fill","keyboard","bubble.left","music.note","hand.wave","binoculars","pawprint","tornado","moon.zzz","wind","moon","exclamationmark.bubble"]
+        let symbols=["hand.tap","bolt.fill","circle.dotted","hare","fork.knife","heart.fill","keyboard","bubble.left","music.note","hand.wave","binoculars","pawprint","tornado","moon.zzz","wind","moon","exclamationmark.bubble","eye"]
         for (i,n) in moves.enumerated(){
             if [6,10].contains(i){actions.addItem(.separator())}
             add(n.1,symbols[i],#selector(demo(_:)),actions,false,i)
@@ -119,7 +119,27 @@ extension App {
         add("空闲时打盹","moon.zzz",#selector(toggleNaps),nil,naps).toolTip="移动鼠标即可唤醒"
         menu.addItem(.separator())
         add("打开试玩场","gamecontroller",#selector(playroom))
+        add("自动更新","arrow.triangle.2.circlepath",#selector(toggleUpdates),nil,updater.automatic).toolTip="后台下载，等你离开几分钟后再替换，设置不变"
+        if case let .ready(r,_)=updater.state {add("更新到 "+r.version+" 并重新打开","arrow.down.circle.fill",#selector(updateNow)).toolTip=r.notes}
+        else {add("检查更新  ·  "+updater.version,"arrow.down.circle",#selector(checkUpdates))}
         add("退出 Marmo","power",#selector(quit))
+    }
+    @objc func toggleUpdates() {updater.automatic.toggle()}
+    @objc func updateNow() {updater.install()}
+    @objc func checkUpdates() {
+        Task {@MainActor in
+            await updater.check(asked:true)
+            let box=NSAlert();box.icon=portraits.icon(marmot.coat,64)
+            switch updater.state {
+            case let .ready(r,_):box.messageText="Marmo "+r.version+" 已经准备好";box.informativeText=r.notes+"\n\n更新只需几秒，伙伴、配色和设置都会保留。";box.addButton(withTitle:"现在更新");box.addButton(withTitle:"稍后")
+            case let .failed(why):box.messageText="这次没有更新成功";box.informativeText=why
+            case .busy:box.messageText="正在后台下载新版";box.informativeText="完成后会出现在菜单里。"
+            default:box.messageText="已经是最新版本";box.informativeText="当前版本 "+updater.version+"。"
+            }
+            NSApp.activate(ignoringOtherApps:true)
+            let ready:Bool;if case .ready=updater.state {ready=true} else {ready=false}
+            if box.runModal() == .alertFirstButtonReturn && ready {updater.install()}
+        }
     }
     @objc func level(_ row:NSMenuItem) {
         sound=row.tag>0

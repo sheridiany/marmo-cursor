@@ -82,7 +82,7 @@ footer{grid-template-columns:minmax(0,1fr)}
 
 <section class="facts" aria-label="放心用">
   <div><h3>点击照常</h3><p>它只画在最上层。每一次点击、拖动和滚动，都直接交给下面的应用。</p></div>
-  <div><h3>不看，也不传</h3><p>它只知道鼠标在哪、有没有在打字、麦克风开没开。不读内容，不录音，不联网。</p></div>
+  <div><h3>不看，也不传</h3><p>它只知道鼠标在哪、有没有在打字、麦克风开没开。不读内容，不录音。除了检查有没有新版本，它不联网。</p></div>
   <div><h3>随时换回箭头</h3><p>按 <kbd class="kbd">⌃</kbd> <kbd class="kbd">⌥</kbd> <kbd class="kbd">⌘</kbd> <kbd class="kbd">M</kbd>，箭头马上回来，再按一次它又出现。</p></div>
 </section>
 
@@ -92,9 +92,9 @@ footer{grid-template-columns:minmax(0,1fr)}
     <div class="intro"><h2>装进你的 Mac</h2><ul><li>Apple 芯片的 Mac</li><li>macOS 14 或更新</li><li>三位伙伴，十六种配色，随时可换</li></ul><label class="installChoice">选择伙伴<select id="installPet"></select></label></div>
     <div class="tabs box" id="install">
       <div class="seg" role="tablist" aria-label="安装方式"><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="true">下载应用</button><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">一行命令</button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">交给 Agent</button></div>
-      <div role="tabpanel" id="p1" aria-labelledby="t1" hidden><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。以后更新，再运行一次就行。</p></div>
+      <div role="tabpanel" id="p1" aria-labelledby="t1" hidden><div class="line"><pre id="command" tabindex="0"></pre><button type="button" class="btn copy" data-copy="command"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>打开“终端”，粘贴，回车。它会核对安装包，不需要管理员密码。装好以后会自动更新。</p></div>
       <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="line"><pre id="ask" tabindex="0"></pre><button type="button" class="btn copy" data-copy="ask"><svg><use href="#i-copy"/></svg><span>复制</span></button></div><p>发给 Claude Code、Codex 这类能操作电脑的 Agent，它会照着说明装好，装之前先问你。</p></div>
-      <div role="tabpanel" id="p3" aria-labelledby="t3"><a class="btn" data-size="xl" href="Marmo-Mac.zip" download><svg><use href="#i-down"/></svg>下载 Mac 版</a><ol><li>解压后把 Marmo 拖进“应用程序”，打开应用。</li><li>从菜单栏的“换伙伴和配色”选择<span id="manualName"></span>。</li></ol><p>若系统拦截首次启动，可到“系统设置”的“隐私与安全性”选择“仍要打开”。</p></div>
+      <div role="tabpanel" id="p3" aria-labelledby="t3"><a class="btn" data-size="xl" href="Marmo-Mac.zip" download><svg><use href="#i-down"/></svg>下载 Mac 版</a><ol><li>解压后把 Marmo 拖进“应用程序”，打开应用。</li><li>从菜单栏的“伙伴与配色”选择<span id="manualName"></span>。</li></ol><p>若系统拦截首次启动，可到“系统设置”的“隐私与安全性”选择“仍要打开”。</p></div>
     </div>
   </div>
 </section>
@@ -120,6 +120,7 @@ footer{grid-template-columns:minmax(0,1fr)}
   <h2>常见问题</h2>
   <div class="accordion">
     <details name="faq"><summary>为什么系统会拦下它？<svg><use href="#i-more"/></svg></summary><p>Marmo 尚未通过 Apple 公证，首次打开时，macOS 可能会提示无法验证开发者。请先确认下载来源。</p></details>
+    <details name="faq"><summary>怎么更新？<svg><use href="#i-more"/></svg></summary><p>从 1.4 开始会自动更新。它在后台下载并核对新版，等你离开电脑几分钟再替换，伙伴、配色和设置都保留。想自己决定，可以在菜单栏关掉“自动更新”，再点“检查更新”。更早的版本请重新安装一次。</p></details>
     <details name="faq"><summary>Windows 能用吗？<svg><use href="#i-more"/></svg></summary><p>桌面版只有 Mac。网页版在电脑和手机的新版浏览器里都能玩。</p></details>
     <details name="faq"><summary>怎么卸载？<svg><use href="#i-more"/></svg></summary><p>在终端运行 <code>curl -fsSL https://marmo.oofy.si/i | sh -s uninstall</code>。或者从菜单栏退出，再把 Marmo 拖进废纸篓。</p></details>
   </div>
